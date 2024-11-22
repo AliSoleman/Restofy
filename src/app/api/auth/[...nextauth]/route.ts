@@ -13,6 +13,7 @@ export const authOptions: any = {
         credentials : {
             email  : {label : "Email" , type : "text"},
             password : {label : "Password" , type : "password"},
+            name : { label : "name" , type : "text" },
         },
         async authorize (credentials : any ) {
            await connect ();

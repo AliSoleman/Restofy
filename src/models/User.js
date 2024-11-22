@@ -13,8 +13,15 @@ const userSchema = new Schema(
       type: String,
       required: false,
     },
+    name : {
+      type : String ,
+      required : true,
+    },
+    role : {
+      type : String ,
+      default : "User",
+    },
   },
-  { timestamps: true }
 );
 
 export default mongoose.models.User || mongoose.model("User", userSchema);

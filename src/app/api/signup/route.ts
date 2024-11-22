@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs'
 import { NextResponse } from 'next/server';
 
 export const POST = async ( request : any ) => {
-    const {email , password } = await request.json();
+    const {email , password , name } = await request.json();
     await connect();
     const exist = await User.findOne({email});
     if ( exist ) {
@@ -14,6 +14,7 @@ export const POST = async ( request : any ) => {
     const newUser = new User ({
         email ,
         password : hashPassword,
+        name,
     });
     try {
        await newUser.save ();
