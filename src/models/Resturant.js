@@ -26,6 +26,10 @@ const ResturantSchema = new mongoose.Schema (
             type : String,
             default : "resturant",
         },
+        time : {
+            type : Date,
+        },
+
     }
 );
 const Resturant = mongoose.models.Resturant || mongoose.model("Resturant" , ResturantSchema );
