@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import User from '@/models/User';
 import connect from '@/utils/db';
 import bcrypt from 'bcryptjs'

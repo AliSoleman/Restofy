@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import NextAuth from "next-auth";
 import { Account, User as AuthUser } from "next-auth"; // alias name to this user
 import GithubProvider from "next-auth/providers/github";

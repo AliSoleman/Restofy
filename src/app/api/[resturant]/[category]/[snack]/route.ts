@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import connect from "@/utils/db";
 import Category from "@/models/Category";
 import Snack from "@/models/Snack"

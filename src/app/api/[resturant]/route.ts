@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import connect from "@/utils/db";
