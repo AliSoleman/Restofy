@@ -10,7 +10,7 @@ import Link from 'next/link';
 const HeroMain = () => {
   const autoplayInstance = useRef(
     Autoplay({
-      delay: 3000,
+      delay: 4500,
     })
   );
 
@@ -50,9 +50,9 @@ const HeroMain = () => {
 
                   <div className='top-[50%] left-[50%] z-[2] absolute text-center text-white translate-x-[-50%] translate-y-[-50%]'>
 
-                    <h1 className='flex justify-center font-bold text-[43px]'>{Pic.mainText} <p className='ml-2.5 text-Forange'> {Pic.resNameF}<span className='text-Fwhite'>{Pic.resNameL}</span></p></h1>
-                    <h3 className='mx-auto my-3 w-[90%] font-medium text-2xl'>{Pic.seconderyText}</h3>
-                    <p className='mx-auto mb-5 w-[67%]'>{Pic.lastText}</p>
+                    <h1 className='flex justify-center font-bold text-[43px] cursor-default'>{Pic.mainText} <p className='ml-2.5 text-Forange'> {Pic.resNameF}<span className='text-Fwhite'>{Pic.resNameL}</span></p></h1>
+                    <h3 className='mx-auto my-3 w-[90%] font-medium text-2xl cursor-default'>{Pic.seconderyText}</h3>
+                    <p className='mx-auto mb-5 w-[67%] cursor-default'>{Pic.lastText}</p>
                     <Button variant={'default'} className='bg-Forange hover:bg-FlightGray m-3 px-[40px] py-[20px] font-semibold text-base text-white hover:text-Fbrown transition-colors duration-500 cursor-pointer ease-in-out'>
                         <Link href={Pic.buttonLink} scroll={false} >
                             {Pic.buttonText}               
