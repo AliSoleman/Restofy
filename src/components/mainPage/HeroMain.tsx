@@ -1,0 +1,76 @@
+'use client';
+import React, { useRef } from 'react';
+import { Carousel, CarouselContent, CarouselDots, CarouselItem } from '../ui/carousel';
+import Image from 'next/image';
+import Autoplay from 'embla-carousel-autoplay';
+import { HeroMainPics } from '../../utils/mainHero';
+import { Button } from '../ui/button';
+import Link from 'next/link';
+
+const HeroMain = () => {
+  const autoplayInstance = useRef(
+    Autoplay({
+      delay: 3000,
+    })
+  );
+
+  const handleMouseEnter = () => {
+    autoplayInstance.current.stop(); // Stop autoplay when hovered
+  };
+
+  const handleMouseLeave = () => {
+    autoplayInstance.current.play(); // Resume autoplay when hover ends
+  };
+
+  return (
+    <div className="max-w-screen overflow-hidden">
+      <div
+        className="max-w-screen h-[calc(100vh-70px)] overflow-hidden"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        <Carousel
+          className="h-[calc(100vh-70px)]"
+          plugins={[autoplayInstance.current]} // Pass the autoplay instance here
+          opts={{
+            loop: true,
+          }}
+        >
+          <CarouselContent >
+            {HeroMainPics.map((Pic, index) => (
+              <CarouselItem key={index} >
+                <div className="relative h-[calc(100vh-70px)]" >
+                  <Image
+                    src={Pic.pic}
+                    alt="Hero-Main-Pics"
+                    width={10000}
+                    height={10000}
+                    className="w-full h-full object-center object-cover"
+                  />
+
+                  <div className='top-[50%] left-[50%] z-[2] absolute text-center text-white translate-x-[-50%] translate-y-[-50%]'>
+
+                    <h1 className='flex justify-center font-bold text-[43px]'>{Pic.mainText} <p className='ml-2.5 text-Forange'> {Pic.resNameF}<span className='text-Fwhite'>{Pic.resNameL}</span></p></h1>
+                    <h3 className='mx-auto my-3 w-[90%] font-medium text-2xl'>{Pic.seconderyText}</h3>
+                    <p className='mx-auto mb-5 w-[67%]'>{Pic.lastText}</p>
+                    <Button variant={'default'} className='bg-Forange hover:bg-FlightGray m-3 px-[40px] py-[20px] font-semibold text-base text-white hover:text-Fbrown transition-colors duration-500 cursor-pointer ease-in-out'>
+                        <Link href={Pic.buttonLink} scroll={false} >
+                            {Pic.buttonText}               
+                        </Link>
+                    </Button>
+                  </div>
+
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <div className="bottom-[10%] left-[50%] absolute translate-x-[-50%]">
+            <CarouselDots />
+          </div>
+        </Carousel>
+      </div>
+    </div>
+  );
+};
+
+export default HeroMain;

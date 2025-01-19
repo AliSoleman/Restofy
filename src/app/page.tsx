@@ -1,11 +1,13 @@
-import { NavBar } from '@/components'
+import { HeroMain, NavBar } from '@/components'
 import React from 'react'
 
 const Home = () => {
   return (
-    <div className='font-robo'>
+    <div className='h-[400vh] font-robo'>
       
       <NavBar/>
+
+      <HeroMain/>
 
     </div>
   )
