@@ -10,6 +10,13 @@ const config: Config = {
   theme: {
   	extend: {
   		colors: {
+			Fwhite: "#FAF7F4",
+			Fpink: "#FEE2CF",
+			FlightGray: "#E1E1E1",
+			FdarkGray: "#8D8D8D",
+			Forange: "#F97316",
+			Fbrown: "#362112",
+			Fblack: "#1B1008",
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
@@ -55,7 +62,9 @@ const config: Config = {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
-  		}
+  		},fontFamily: {
+			robo: ['Roboto', 'sans-serif','Arial', 'Helvetica'], // Add Roboto to the default sans stack
+		  },
   	}
   },
   plugins: [require("tailwindcss-animate")],
