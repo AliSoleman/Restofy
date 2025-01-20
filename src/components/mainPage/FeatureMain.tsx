@@ -31,7 +31,7 @@ const FeatureMain = () => {
 
             <div className='flex justify-between mx-auto w-[66%]'>
 
-            <motion.div className='flex flex-col justify-around items-center border-Forange bg-FlightGray p-5 border rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] w-[30%] h-[168px]'
+            <motion.div className='flex flex-col justify-around items-center border-Forange bg-FlightGray p-5 border rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] h-[168px]'
                 
                 initial={{x:"100px"  ,  y:"100px" , opacity:0}}
                 whileInView={{x:"0px" , y:"0px", opacity:1}}      
@@ -50,7 +50,7 @@ const FeatureMain = () => {
            
             </motion.div>
 
-            <motion.div className='flex flex-col justify-around items-center border-Forange bg-FlightGray p-5 border rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] w-[30%] h-[168px]'
+            <motion.div className='flex flex-col justify-around items-center border-Forange bg-FlightGray p-5 border rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] h-[168px]'
             
               initial={{x:"100px"  ,  y:"100px" , opacity:0}}
               whileInView={{x:"0px" , y:"0px", opacity:1}}        
@@ -69,7 +69,7 @@ const FeatureMain = () => {
            
             </motion.div>
 
-            <motion.div className='flex flex-col justify-around items-center border-Forange bg-FlightGray p-5 border rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] w-[30%] h-[168px]'
+            <motion.div className='flex flex-col justify-around items-center border-Forange bg-FlightGray p-5 border rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] h-[168px]'
             
               initial={{x:"100px"  ,  y:"100px" , opacity:0}}
               whileInView={{x:"0px" , y:"0px", opacity:1}}      
