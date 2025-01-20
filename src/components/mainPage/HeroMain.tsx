@@ -6,6 +6,7 @@ import Autoplay from 'embla-carousel-autoplay';
 import { HeroMainPics } from '../../utils/mainHero';
 import { Button } from '../ui/button';
 import Link from 'next/link';
+import { motion } from "motion/react"
 
 const HeroMain = () => {
   const autoplayInstance = useRef(
@@ -54,7 +55,7 @@ const HeroMain = () => {
                     {/* the text and the button */}
                   <div className='top-[50%] left-[50%] z-[3] absolute text-center text-white translate-x-[-50%] translate-y-[-50%]'>
 
-                    <h1 className='flex justify-center font-bold text-[43px] cursor-default'>{Pic.mainText} <p className='ml-2.5 text-Forange'> {Pic.resNameF}<span className='text-Fwhite'>{Pic.resNameL}</span></p></h1>
+                    <h1 className='flex justify-center font-bold text-[43px] cursor-default'>{Pic.mainText} <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='ml-2.5 text-Forange'> {Pic.resNameF}<span className='text-Fwhite'>{Pic.resNameL}</span></motion.p></h1>
                     <h3 className='mx-auto my-3 w-[90%] font-medium text-2xl cursor-default'>{Pic.seconderyText}</h3>
                     <p className='mx-auto mb-5 w-[67%] cursor-default'>{Pic.lastText}</p>
                     <Button variant={'default'} className='bg-Forange hover:bg-FlightGray m-3 px-[40px] py-[20px] font-semibold text-base text-white hover:text-Fbrown transition-colors duration-500 cursor-pointer ease-in-out'>

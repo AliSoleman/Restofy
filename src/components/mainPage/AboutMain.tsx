@@ -98,7 +98,7 @@ const AboutMain = () => {
                 <div className='flex flex-col justify-around w-[45%] h-[calc(330px+258px)]'>
                   <div className='font-semibold text-FdarkGray text-xl leading-9'>
 
-                        <h2 className='mb-2'>Welcome to Delicious food!</h2>
+                        <h2 className='mb-2'>Welcome to Restofy!</h2>
                         <p className='w-[85%] leading-10'>We are a restaurant specializing in serving delicious dishes that combine authentic flavors and high quality. Since our establishment in 2024, we use the best fresh and local ingredients to prepare a varied menu that caters to all tastes.</p>
 
                   </div>
