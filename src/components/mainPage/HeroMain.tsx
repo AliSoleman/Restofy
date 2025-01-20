@@ -48,7 +48,11 @@ const HeroMain = () => {
                     className="w-full h-full object-center object-cover"
                   />
 
-                  <div className='top-[50%] left-[50%] z-[2] absolute text-center text-white translate-x-[-50%] translate-y-[-50%]'>
+                    {/* the backdrip above the pic  */}
+                  <div className='top-0 left-0 z-[2] absolute bg-[rgba(10,10,10,.7)] w-screen h-[calc(100vh-70px)]'/>
+
+                    {/* the text and the button */}
+                  <div className='top-[50%] left-[50%] z-[3] absolute text-center text-white translate-x-[-50%] translate-y-[-50%]'>
 
                     <h1 className='flex justify-center font-bold text-[43px] cursor-default'>{Pic.mainText} <p className='ml-2.5 text-Forange'> {Pic.resNameF}<span className='text-Fwhite'>{Pic.resNameL}</span></p></h1>
                     <h3 className='mx-auto my-3 w-[90%] font-medium text-2xl cursor-default'>{Pic.seconderyText}</h3>

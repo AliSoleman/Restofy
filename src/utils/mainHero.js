@@ -2,7 +2,7 @@
 export const HeroMainPics=[
 
     {
-        pic: "/resources/Hero1.png",
+        pic: "/resources/Hero1.webp",
         mainText:"Welcome to ",
         resNameF:"Resto",
         resNameL:"fy",
@@ -11,7 +11,7 @@ export const HeroMainPics=[
         buttonText:"Browse Restaurant",
         buttonLink:"/restaurants",
     },{
-        pic: "/resources/Hero2.png",
+        pic: "/resources/Hero2.webp",
         mainText:"Welcome to ",
         resNameF:"Resto",
         resNameL:"fy",

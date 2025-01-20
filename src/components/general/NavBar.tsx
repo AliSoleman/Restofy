@@ -8,7 +8,7 @@ import {Pages} from '../../utils/navbar'
 const NavBar = () => {
     const pathname = usePathname()
   return (
-    <div>
+    <div className='bg-transparent'>
         
         <div className='flex justify-between items-center mx-[10%] h-[76px]'>
 
