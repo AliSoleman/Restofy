@@ -23,6 +23,7 @@ const RestaurantMain = () => {
         <Carousel
       opts={{
         align: "start",
+        loop: true,
       }}
       className="mx-auto w-[72.5%]"
     >

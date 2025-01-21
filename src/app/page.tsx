@@ -1,4 +1,4 @@
-import { AboutMain, FeatureMain, HeroMain, NavBar, RestaurantMain } from '@/components'
+import { AboutMain, FeatureMain, HeroMain, NavBar, RestaurantMain, TestimonialMain } from '@/components'
 import React from 'react'
 
 const Home = () => {
@@ -14,6 +14,8 @@ const Home = () => {
       <FeatureMain/>
 
       <RestaurantMain/>
+
+      <TestimonialMain/>
     </div>
   )
 }
