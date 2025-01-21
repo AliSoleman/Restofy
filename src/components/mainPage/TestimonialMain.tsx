@@ -4,7 +4,7 @@ import {TesMain} from '../../utils/mainTestimonial'
 
 const TestimonialMain = () => {
   return (
-    <div>
+    <div className='mb-16'>
         
         <div>
 
