@@ -33,5 +33,5 @@ const ResturantSchema = new mongoose.Schema (
 
     }
 );
-const Resturant = mongoose.models.Resturant || mongoose.model("Resturant" , ResturantSchema );
+const Resturant = mongoose.models.Restaurant || mongoose.model("Restaurant" , ResturantSchema );
 export default Resturant;

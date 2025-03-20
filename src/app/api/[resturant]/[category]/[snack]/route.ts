@@ -3,7 +3,7 @@ import Category from "@/models/Category";
 import Snack from "@/models/Snack"
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
-import Resturant from "@/models/Resturant";
+import Resturant from "@/models/Restaurant";
 
 // show all snacks
 export const GET = async (request: Request) => {

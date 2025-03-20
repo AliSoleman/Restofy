@@ -11,9 +11,9 @@ const CategorySchema = new mongoose.Schema (
         image : {
             type : Image,
         },
-        resturant : {
+        restaurant : {
             type : mongoose.Schema.Types.ObjectId , 
-            ref : "Resturant",
+            ref : "Restaurant",
         }
     }
 );

@@ -2,48 +2,45 @@ import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import connect from "@/utils/db";
 import Category from "@/models/Category";
-import Resturant from "@/models/Resturant";
+import Restaurant from "@/models/Restaurant";
 
-// Show all categories for a specific restaurant
+// Fetch all categories for a specific restaurant
 export const GET = async (request: NextRequest) => {
   try {
-    const { pathname } = new URL(request.url);
-    const pathParts = pathname.split("/");
-    const rest_id = pathParts[3];
-    
+    // Connect to the database
+    await connect();
 
-    // Validate restaurant ID
-    if (!rest_id || !Types.ObjectId.isValid(rest_id)) {
-      return new NextResponse(
-        JSON.stringify({ message: "Invalid restaurant ID" }),
+    const { pathname } = new URL(request.url);
+    const restaurantName = pathname.split('/').pop(); 
+
+    if (!restaurantName) {
+      return NextResponse.json(
+        { message: 'Restaurant name is required' },
         { status: 400 }
       );
     }
 
-    // Connect to the database
-    await connect();
-
-    // Find the restaurant
-    const restaurant = await Resturant.findById(rest_id);
+    const restaurant = await Restaurant.findOne({ name: restaurantName });
     if (!restaurant) {
-      return new NextResponse(
-        JSON.stringify({ message: "Restaurant not found" }),
+      return NextResponse.json(
+        { message: 'Restaurant not found' },
         { status: 404 }
       );
     }
 
-    // Find all categories for the restaurant
-    const categories = await Category.find({ resturant: rest_id });
+    const categories = await Category.find({ restaurant: restaurant._id });
 
-    // Return the list of categories
-    return new NextResponse(
-      JSON.stringify({ message: "Categories fetched successfully", categories }),
+    return NextResponse.json(
+      { message: 'Categories fetched successfully', categories },
       { status: 200 }
     );
-  } catch (error: any) {
-    console.error("Error fetching categories:", error);
-    return new NextResponse(
-      JSON.stringify({ message: "Error fetching categories", error: error.message }),
+  } catch (error: unknown) {
+    
+    console.error('Error fetching categories:', error);
+
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+    return NextResponse.json(
+      { message: 'Error fetching categories', error: errorMessage },
       { status: 500 }
     );
   }
