@@ -1,5 +1,5 @@
 import connect from "@/utils/db";
-import Resturant from "@/models/Resturant";
+import Resturant from "@/models/Restaurant";
 import Snack from "@/models/Snack";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
