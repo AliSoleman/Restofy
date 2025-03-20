@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+//test for push
 const ResturantSchema = new mongoose.Schema (
     {
         email : {
