@@ -15,7 +15,7 @@ const ResturantSchema = new mongoose.Schema (
             required : true,
         },
         logo : {
-            type : Image,
+            type : String,
         },
         info : {
             type : String,
