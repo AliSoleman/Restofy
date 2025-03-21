@@ -1,0 +1,8 @@
+export {default as NavBar} from './general/NavBar'
+export {default as HeroMain} from './mainPage/HeroMain'
+export {default as AboutMain} from './mainPage/AboutMain'
+export {default as FeatureMain} from './mainPage/FeatureMain'
+export {default as RestaurantMain} from './mainPage/RestaurantMain'
+export {default as RestaurantCard} from './mainPage/RestaurantCard'
+export {default as TestimonialMain} from './mainPage/TestimonialMain'
+export {default as Footer} from './general/Footer'

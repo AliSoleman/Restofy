@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import mongoose from "mongoose"
 const connect = async() => {
     if ( mongoose.connections[0].readyState )  return ;
