@@ -64,6 +64,7 @@ export const POST = async (request: Request) => {
     );
   }
 }
+
 // Update a specific category by category name (PATCH)
 export const PATCH = async (request: NextRequest) => {
   try {

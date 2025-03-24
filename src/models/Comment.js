@@ -2,9 +2,6 @@ import mongoose from "mongoose"
 
 const CommentSchema = new mongoose.Schema(
     {
-        name : {
-            type : String ,
-        },
         content : {
             type : String,
             default : "",
@@ -12,10 +9,14 @@ const CommentSchema = new mongoose.Schema(
         time : {
             type : Date,
         },
-        product : {
+        user : {
             type : mongoose.Schema.Types.ObjectId,
-            ref : "Product",
+            ref : "User",
         },
+        restaurant : {
+            type : mongoose.Schema.Types.ObjectId,
+            ref : "Restaurant",
+        }
     }
 );
 

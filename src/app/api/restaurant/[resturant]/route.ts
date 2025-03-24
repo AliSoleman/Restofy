@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Types } from "mongoose";
 import connect from "@/utils/db";
 import Category from "@/models/Category";
 import Restaurant from "@/models/Restaurant";
@@ -25,7 +24,6 @@ export const POST = async (request: NextRequest) => {
       );
     }
 
-    // Check if the category already exists for this restaurant
     const existingCategory = await Category.findOne({ name, restaurant: restaurant._id });
     if (existingCategory) {
       return NextResponse.json(
@@ -34,7 +32,6 @@ export const POST = async (request: NextRequest) => {
       );
     }
 
-    // Create the new category
     const newCategory = new Category({
       name,
       info,
@@ -62,7 +59,6 @@ export const POST = async (request: NextRequest) => {
 // Fetch all categories for a specific restaurant
 export const GET = async (request: NextRequest) => {
   try {
-    // Connect to the database
     await connect();
 
     const { pathname } = new URL(request.url);
