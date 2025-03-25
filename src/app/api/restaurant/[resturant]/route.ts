@@ -85,7 +85,7 @@ export const GET = async (request: NextRequest) => {
       { message: 'Categories fetched successfully', categories },
       { status: 200 }
     );
-  } catch (error: unknown) {
+  } catch (error: any) {
 
     console.error('Error fetching categories:', error);
 

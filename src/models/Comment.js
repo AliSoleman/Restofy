@@ -6,16 +6,16 @@ const CommentSchema = new mongoose.Schema(
             type : String,
             default : "",
         },
-        time : {
+        createdAt : {
             type : Date,
         },
         user : {
             type : mongoose.Schema.Types.ObjectId,
             ref : "User",
         },
-        restaurant : {
-            type : mongoose.Schema.Types.ObjectId,
-            ref : "Restaurant",
+        isAvailable : {
+            type : Boolean,
+            default : true,
         }
     }
 );
