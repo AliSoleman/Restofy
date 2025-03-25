@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+//test for push
 const ResturantSchema = new mongoose.Schema (
     {
         email : {
@@ -14,7 +15,7 @@ const ResturantSchema = new mongoose.Schema (
             required : true,
         },
         logo : {
-            type : Image,
+            type : String,
         },
         info : {
             type : String,
@@ -32,5 +33,5 @@ const ResturantSchema = new mongoose.Schema (
 
     }
 );
-const Resturant = mongoose.models.Resturant || mongoose.model("Resturant" , ResturantSchema );
+const Resturant = mongoose.models.Restaurant || mongoose.model("Restaurant" , ResturantSchema );
 export default Resturant;

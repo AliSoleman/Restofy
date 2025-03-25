@@ -2,20 +2,21 @@ import mongoose from "mongoose"
 
 const CommentSchema = new mongoose.Schema(
     {
-        name : {
-            type : String ,
-        },
         content : {
             type : String,
             default : "",
         },
-        time : {
+        createdAt : {
             type : Date,
         },
-        product : {
+        user : {
             type : mongoose.Schema.Types.ObjectId,
-            ref : "Product",
+            ref : "User",
         },
+        isAvailable : {
+            type : Boolean,
+            default : true,
+        }
     }
 );
 

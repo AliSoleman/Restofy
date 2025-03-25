@@ -9,13 +9,13 @@ const CategorySchema = new mongoose.Schema (
             type : String ,
         },
         image : {
-            type : Image,
+           type : String,
         },
-        resturant : {
+        restaurant : {
             type : mongoose.Schema.Types.ObjectId , 
-            ref : "Resturant",
+            ref : "Restaurant",
         }
     }
 );
-const Category = mongoose.models.Category || mongoose.mode ( "Category" , CategorySchema );
+const Category = mongoose.models.Category || mongoose.model ( "Category" , CategorySchema );
 export default Category;

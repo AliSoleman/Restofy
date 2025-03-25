@@ -15,14 +15,13 @@ const ProductSchema = new mongoose.Schema(
             type : String,
         }, 
         rate : {
-            type : Int,
+            type : Number,
         },
         img : {
-            type : Image,
+            type : String,
         },
         price : {
-            type : Float,
-            default : 0.0,
+            type : Number,
         },
         isAvailable : {
             type : Boolean , 
@@ -32,4 +31,4 @@ const ProductSchema = new mongoose.Schema(
 );
 
 const Snack = mongoose.models.Snack || mongoose.model( "Snack" , ProductSchema );
-export default Snak;
+export default Snack;

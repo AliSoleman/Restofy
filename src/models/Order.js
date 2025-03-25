@@ -6,14 +6,19 @@ const OrderSchema = new mongoose.Schema (
             type : mongoose.Schema.Types.ObjectId,
             ref : "User",
         },
-        food : {
-            type : String,
-        },
         resturant : {
             type : mongoose.Schema.Types.ObjectId,
             ref : "Resturant",
         },
-    },
+        amount : {
+            type : Number,
+            required : true,
+        },
+        snacks: {
+            type: [String], // Array of snack names
+        },
+         
+    },  
     { timestamps: true },
 );
 
