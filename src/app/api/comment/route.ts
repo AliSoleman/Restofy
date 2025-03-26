@@ -3,21 +3,20 @@ import connect from "@/utils/db";
 import Category from "@/models/Category";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
-import Comment from "@/models/Comment";
+import CommentHome from "@/models/CommentHome";
 import Order from "@/models/Order"
 
 export const GET = async ( request : NextRequest ) => {
    try {
       await connect();
-      
       // Find all available comments and populate the user's name
-      const comments = await Comment.find({ isAvailable: true })
+      const comments = await CommentHome.find({ isAvailable: true })
          .populate({
             path: 'user',
             select: 'name', // Only select the name field from User
             model: 'User'
          })
-         .sort({ createdAt: -1 }); // Optional: sort by newest first
+         .sort({ createdAt: -1 }); // sort by newest first
 
       return NextResponse.json(
          { comments },

@@ -20,5 +20,5 @@ const CommentSchema = new mongoose.Schema(
     }
 );
 
-const Comment = mongoose.models.Comment || mongoose.model ( "Comment" , CommentSchema );
-export default Comment;
+const CommentHome = mongoose.models.CommentHome || mongoose.model ( "CommentHome" , CommentSchema );
+export default CommentHome;
