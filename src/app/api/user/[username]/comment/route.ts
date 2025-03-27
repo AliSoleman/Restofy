@@ -3,10 +3,10 @@ import connect from "@/utils/db";
 import Category from "@/models/Category";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
-import Comment from "@/models/Comment";
+import CommentHome from "@/models/CommentHome";
 import Order from "@/models/Order"
 
-//add new comment to a specific restaurant
+//add new comment to homepage
 export const POST = async (request: NextRequest, context: { promise: any }) => {
     const username = context.promise.username;
     try {
@@ -22,7 +22,7 @@ export const POST = async (request: NextRequest, context: { promise: any }) => {
         const { content, rest_name } = await request.json();
         const isAvailable = true;
         
-        const comment = new Comment({
+        const comment = new CommentHome({
             content,
             createdAt,
             user: user._id,
