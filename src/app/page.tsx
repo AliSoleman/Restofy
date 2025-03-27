@@ -1,11 +1,10 @@
-import { AboutMain, FeatureMain, Footer, HeroMain, NavBar, RestaurantMain, TestimonialMain } from '@/components'
+import { AboutMain, FeatureMain, HeroMain, RestaurantMain, TestimonialMain } from '@/components'
 import React from 'react'
 
 const Home = () => {
   return (
     <div className='bg-Fwhite font-robo'>
       
-      <NavBar/>
 
       <HeroMain/>
 
@@ -17,7 +16,6 @@ const Home = () => {
 
       <TestimonialMain/>
 
-      <Footer/>
     </div>
   )
 }
