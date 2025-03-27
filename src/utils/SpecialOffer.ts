@@ -6,7 +6,7 @@ export const SpecialOffers:SpecialOffersType[]=[
   {
       image: "/resources/spf1.webp",
       offer:true,
-      newPrice:10,
+      price:10,
       oldPrice:20,
       description:"Lorem ipsum dolor",
       buttonText:"Add to cart",
@@ -18,7 +18,7 @@ export const SpecialOffers:SpecialOffersType[]=[
   },{
     image: "/resources/spf2.webp",
     offer:true,
-    newPrice:10,
+    price:10,
     oldPrice:20,
     description:"Lorem ipsum dolor",
     buttonText:"Add to cart",
@@ -30,7 +30,7 @@ export const SpecialOffers:SpecialOffersType[]=[
   },{
     image: "/resources/spf3.webp",
     offer:true,
-    newPrice:10,
+    price:10,
     oldPrice:20,
     description:"Lorem ipsum dolor",
     buttonText:"Add to cart",

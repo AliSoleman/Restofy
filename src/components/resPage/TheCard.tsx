@@ -22,6 +22,7 @@ const TheCard =  ({ items }: { items: SpecialOffersType }) => {
                         width={10000}
                         height={10000}
                         className="w-full h-full object-center object-cover"
+                        quality={100}
                     />
                 </div>
                 <div className='flex flex-col justify-between items-center mt-5 w-full'>
@@ -40,13 +41,13 @@ const TheCard =  ({ items }: { items: SpecialOffersType }) => {
                 </div>
                 <div className='flex justify-between items-center mt-3 w-full'>
 
-                    <h2 className={`${!items.oldPrice &&'hidden'} font-semibold text-3xl`}><span className='text-Forange'>{items.newPrice}$</span> <span className='ml-3 text-FdarkGray line-through'>{items.oldPrice}$</span></h2>
-                    <p className={`${!items.dish &&' hidden '}text-FdarkGray text-lg`}>{items.dish} Dish</p>
+                    <h2 className={`${!items.price && ' hidden '} font-semibold text-3xl`}><span className='text-Forange'>{items.price}$</span> <span className={`${!items.oldPrice &&'hidden'} ml-3 text-FdarkGray line-through`}>{items.oldPrice}$</span></h2>
+                    <p className={`${!items.dish && ' hidden '} !text-FdarkGray text-lg`}>{items.dish} Dish</p>
                     <p className='text-FdarkGray text-lg'>{items.client} Client</p>
 
                 </div>
-                <div className='flex justify-center items-center mt-3 w-full'>
-                    <Button variant={'default'} className={`${!items.buttonText &&' hidden '} bg-Forange hover:bg-Fbrown px-[40px] py-[23px] w-1/2 font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer`}>
+                <div className={`${!items.buttonText &&' hidden '} flex justify-center items-center mt-3 w-full`}>
+                    <Button variant={'default'} className={` bg-Forange hover:bg-Fbrown px-[40px] py-[23px] w-1/2 font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer`}>
                         {items.link&&<a href={items.link}> 
                             <p className='flex justify-around items-center'>{items.buttonText}</p>
                         </a> 

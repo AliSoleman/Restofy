@@ -1,5 +1,5 @@
 'use client'
-import { AboutMain, Hero, SpecialOffer, TestimonialMain } from '@/components'
+import { AboutMain, Hero, SpecialOffer, TestimonialMain ,MenuRes,PopularRes, ChefRes } from '@/components'
 import React from 'react'
 
 const page = () => {
@@ -20,6 +20,12 @@ const page = () => {
         <AboutMain/>
 
         <SpecialOffer/>
+
+        <MenuRes/>
+
+        <PopularRes/>
+
+        <ChefRes/>
 
         <TestimonialMain/>
 

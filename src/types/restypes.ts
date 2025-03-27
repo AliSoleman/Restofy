@@ -7,7 +7,7 @@ export interface MenuItem {
   export interface SpecialOffersType {
       image: string;
       offer:boolean|null,
-      newPrice:number|null,
+      price:number|null,
       oldPrice:number|null,
       description:string,
       buttonText:string|null,

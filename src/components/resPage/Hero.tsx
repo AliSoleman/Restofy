@@ -38,6 +38,7 @@ interface HeroProps {
                 width={10000}
                 height={10000}
                 className="top-0 left-[-25px] absolute w-[185px] h-[144px] object-cover"
+                quality={100}
             />
             <Image
                 src={ment2}
@@ -45,13 +46,15 @@ interface HeroProps {
                 width={10000}
                 height={10000}
                 className="right-[-25px] bottom-0 absolute w-[248px] h-[165px] object-cover"
+                quality={100}
             />
             <Image
-            src={pic}
-            alt="Hero-Main-Pics"
-            width={10000}
-            height={10000}
-            className="w-full h-full object-center object-cover"
+                src={pic}
+                alt="Hero-Main-Pics"
+                width={10000}
+                height={10000}
+                className="w-full h-full object-center object-cover"
+                quality={100}
             />
 
             {/* the text and the button */}

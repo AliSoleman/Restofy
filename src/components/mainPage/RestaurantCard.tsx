@@ -15,6 +15,7 @@ const RestaurantCard = ({ image , name , starNum , dish , client , link }: { ima
                         width={10000}
                         height={10000}
                         className="w-full h-full object-center object-cover"
+                        quality={100}
                     />
                 </div>
                 <div className='flex flex-col justify-between items-center mt-5 w-full'>
