@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
-import Category from "@/models/Category";
-import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
 import CommentHome from "@/models/CommentHome";
-import Order from "@/models/Order"
-
 //add new comment to homepage
-export const POST = async (request: NextRequest, context: { promise: any }) => {
-    const username = context.promise.username;
+export const POST = async (request: NextRequest) => {
     try {
         await connect();
+        const {pathname} = new URL (request.url);
+        const[,,username,] = pathname.split("/");
         const user = await User.findOne({ name: username });
         if (!user) {
             return NextResponse.json(
@@ -19,7 +16,7 @@ export const POST = async (request: NextRequest, context: { promise: any }) => {
             );
         }
         const createdAt = new Date();
-        const { content, rest_name } = await request.json();
+        const { content } = await request.json();
         const isAvailable = true;
         
         const comment = new CommentHome({
@@ -33,7 +30,7 @@ export const POST = async (request: NextRequest, context: { promise: any }) => {
             { message: "Comment added successfully" },
             { status: 200 },
         );
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.log("Error in fetching comments", error);
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         return NextResponse.json(

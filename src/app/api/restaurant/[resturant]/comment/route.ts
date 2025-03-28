@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
-import Category from "@/models/Category";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
 import CommentRestaurant from "@/models/CommentHome";
 
 //add new comment to restaurant page
-export const POST = async (request: NextRequest, context: { params: { restaurant: string } } ) => {
-    const restname = context.params.restaurant;
+export const POST = async (request: NextRequest ) => {
     try {
         await connect();
+        
+        const {pathname} = new URL ( request.url );
+        const [ , , restname , ] = pathname.split("/");
         const rest = await Restaurant.findOne({ name : restname });
         if (!rest) {
             return NextResponse.json(
@@ -39,7 +40,7 @@ export const POST = async (request: NextRequest, context: { params: { restaurant
             { message: "Comment added successfully" },
             { status: 200 },
         );
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.log("Error in fetching comments", error);
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         return NextResponse.json(
@@ -50,11 +51,11 @@ export const POST = async (request: NextRequest, context: { params: { restaurant
 }
 
 // Get all comments for this restaurant
-export const GET = async (request: NextRequest, context: { params: { restaurant: string } } ) => {
-    const restname = context.params.restaurant;
-    
+export const GET = async (request: NextRequest ) => {
     try {
         await connect();
+        const {pathname} = new URL ( request.url );
+        const [ , , restname , ] = pathname.split("/");
         
         const restaurant = await Restaurant.findOne({ name: restname });
         
@@ -79,7 +80,7 @@ export const GET = async (request: NextRequest, context: { params: { restaurant:
             { status: 200 }
         );
         
-    } catch (error: any) {
+    } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         return NextResponse.json(
             { message: "Something went wrong", errorMessage },

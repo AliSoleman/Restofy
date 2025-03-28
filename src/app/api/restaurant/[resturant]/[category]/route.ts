@@ -54,7 +54,7 @@ export const POST = async (request: Request) => {
       { status: 200 },
     );
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching categories:', error);
 
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
@@ -111,7 +111,7 @@ export const PATCH = async (request: NextRequest) => {
       { message: 'Category updated successfully', category },
       { status: 200 }
     );
-  } catch (error: unknown) {
+  } catch (error : unknown) {
     console.error('Error updating category:', error);
 
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';

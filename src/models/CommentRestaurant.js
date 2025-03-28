@@ -19,5 +19,5 @@ const CommentSchema = new mongoose.Schema(
     }
 );
 
-const CommentRestaurant = mongoose.models.CommentRestaurant || mongoose.model ( "CommentRestaurant" , CommentSchema );
+const CommentHome = mongoose.models.CommentHome || mongoose.model ( "CommentHome" , CommentSchema );
 export default CommentHome;

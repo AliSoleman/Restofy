@@ -45,7 +45,7 @@ export const POST = async (request: NextRequest) => {
       { message: "Category created successfully", category: newCategory },
       { status: 201 },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching categories:', error);
 
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
@@ -85,7 +85,7 @@ export const GET = async (request: NextRequest) => {
       { message: 'Categories fetched successfully', categories },
       { status: 200 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
 
     console.error('Error fetching categories:', error);
 

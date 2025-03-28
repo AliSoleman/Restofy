@@ -2,11 +2,10 @@ import connect from "@/utils/db";
 import Category from "@/models/Category";
 import Snack from "@/models/Snack"
 import { NextRequest, NextResponse } from "next/server";
-import { Types } from "mongoose";
 import Resturant from "@/models/Restaurant";
 
 // show a specific snack
-export const GET = async (request: Request) => {
+export const GET = async (request: NextRequest) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
@@ -51,7 +50,7 @@ export const GET = async (request: Request) => {
             { message: "Snacks fetched successfully", snack },
             { status: 200 }
         );
-    } catch (error: any) {
+    } catch (error: unknown) {
 
         console.error('Error deleting category and snacks:', error);
 
@@ -64,7 +63,7 @@ export const GET = async (request: Request) => {
 }
 
 // edit a snack ...
-export const PATCH = async (request: Request) => {
+export const PATCH = async (request: NextRequest) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
@@ -148,7 +147,6 @@ export const DELETE = async (request: Request) => {
                 { status: 400 },
             )
         }
-        const { name, info, rate, img, price, isAvailable } = await request.json();
         if (!rest_name || !category_name || !snack_name) {
             return NextResponse.json(
                 { message: "Invalid URL" },

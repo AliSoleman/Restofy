@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { isAuthenticated } from '@/lib/auth'
 
 export const config = {
   matcher: '/api/:path*',

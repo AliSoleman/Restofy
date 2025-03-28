@@ -9,7 +9,8 @@ const connect = async() => {
           });
           console.log("Mongo Connection successfully established.");
     }
-    catch ( error ) {
+    catch (error) {
+        console.log(error);
         throw new Error("Error connecting to Mongoose");
     }
 }
