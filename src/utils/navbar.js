@@ -18,3 +18,21 @@ export const Pages=[
     }
 
 ]
+
+export const PagesRes=[
+
+    {
+        name: 'Home',
+        link:'/',
+    },{
+        name: 'About us',
+        link:'/about-us',
+    },{
+        name: 'Menu',
+        link:'/menu',
+    },{
+        name: 'Contact us',
+        link:'/contact-us',
+    }
+
+]

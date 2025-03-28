@@ -47,18 +47,19 @@ const HeroMain = () => {
                     width={10000}
                     height={10000}
                     className="w-full h-full object-center object-cover"
+                    quality={100}
                   />
 
                     {/* the backdrip above the pic  */}
                   <div className='top-0 left-0 z-[2] absolute bg-[rgba(10,10,10,.7)] w-screen h-[calc(100vh-70px)]'/>
 
                     {/* the text and the button */}
-                  <div className='top-[50%] left-[50%] z-[3] absolute text-center text-white translate-x-[-50%] translate-y-[-50%]'>
+                  <div className='top-[50%] left-[50%] z-[3] absolute text-white text-center translate-x-[-50%] translate-y-[-50%]'>
 
                     <h1 className='flex justify-center font-bold text-[43px] cursor-default'>{Pic.mainText} <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='ml-2.5 text-Forange'> {Pic.resNameF}<span className='text-Fwhite'>{Pic.resNameL}</span></motion.p></h1>
                     <h3 className='mx-auto my-3 w-[90%] font-medium text-2xl cursor-default'>{Pic.seconderyText}</h3>
                     <p className='mx-auto mb-5 w-[67%] cursor-default'>{Pic.lastText}</p>
-                    <Button variant={'default'} className='bg-Forange hover:bg-FlightGray m-3 px-[40px] py-[20px] font-semibold text-base text-white hover:text-Fbrown transition-colors duration-500 cursor-pointer ease-in-out'>
+                    <Button variant={'default'} className='bg-Forange hover:bg-FlightGray m-3 px-[40px] py-[20px] font-semibold text-white hover:text-Fbrown text-base transition-colors duration-500 ease-in-out cursor-pointer'>
                         <Link href={Pic.buttonLink} scroll={false} >
                             {Pic.buttonText}               
                         </Link>

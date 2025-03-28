@@ -16,13 +16,13 @@ const AboutMain = () => {
     <div className='relative' >
         <div className='top-0 left-[-2.5%] absolute w-[15%]'>
 
-            <Image src={poteto} alt='About-Poteto-Pic' className='w-full object-cover scale-125' width={10000}  height={10000}/>
+            <Image src={poteto} alt='About-Poteto-Pic' className='w-full object-cover scale-125' width={10000}  height={10000} quality={100}/>
 
         </div>
         <div className='mx-auto mt-5 w-[80%]'>
 
-            <h1 className='font-semibold text-2xl text-center text-Forange'>About</h1>
-            <h2 className='mt-5 mb-10 font-semibold text-3xl text-center text-Fbrown'>Our story experience and innovation in restaurant management</h2>
+            <h1 className='font-semibold text-Forange text-2xl text-center'>About</h1>
+            <h2 className='mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center'>Our story experience and innovation in restaurant management</h2>
 
             <div className='flex justify-between items-center'>
 
@@ -40,7 +40,7 @@ const AboutMain = () => {
                       }}
                     >
 
-                      <Image src={About11} alt='About-Poteto-Pic' className='w-full h-full object-cover' width={10000}  height={10000}/>
+                      <Image src={About11} quality={100} alt='About-Poteto-Pic' className='w-full h-full object-cover' width={10000}  height={10000}/>
 
                     </motion.div>
                     <motion.div className='top-[42px] right-0 absolute rounded-tl-[32px] rounded-tr-[8px] rounded-bl-[8px] rounded-br-[32px] w-[49%] h-[288px] overflow-hidden'
@@ -56,7 +56,7 @@ const AboutMain = () => {
                         }}
                     >
 
-                      <Image src={About12} alt='About-Poteto-Pic' className='w-full h-full object-cover' width={10000}  height={10000}/>
+                      <Image src={About12} quality={100} alt='About-Poteto-Pic' className='w-full h-full object-cover' width={10000}  height={10000}/>
 
                     </motion.div>
                     <motion.div className='bottom-[42px] left-0 absolute rounded-tl-[32px] rounded-tr-[8px] rounded-bl-[8px] rounded-br-[32px] w-[49%] h-[288px] overflow-hidden'
@@ -74,7 +74,7 @@ const AboutMain = () => {
                     
                     >
 
-                      <Image src={About13} alt='About-Poteto-Pic' className='w-full h-full object-cover' width={10000}  height={10000}/>
+                      <Image src={About13} quality={100} alt='About-Poteto-Pic' className='w-full h-full object-cover' width={10000}  height={10000}/>
 
                     </motion.div>
                     <motion.div className='right-0 bottom-0 absolute rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] w-[49%] h-[330px] overflow-hidden'
@@ -91,7 +91,7 @@ const AboutMain = () => {
 
                     >
 
-                      <Image src={About14} alt='About-Poteto-Pic' className='w-full h-full object-cover' width={10000}  height={10000}/>
+                      <Image src={About14} quality={100} alt='About-Poteto-Pic' className='w-full h-full object-cover' width={10000}  height={10000}/>
 
                     </motion.div>
                 </div>
@@ -102,15 +102,15 @@ const AboutMain = () => {
                         <p className='w-[85%] leading-10'>We are a restaurant specializing in serving delicious dishes that combine authentic flavors and high quality. Since our establishment in 2024, we use the best fresh and local ingredients to prepare a varied menu that caters to all tastes.</p>
 
                   </div>
-                  <Button variant={'default'} className='bg-Forange hover:bg-Fbrown -mt-10 px-[40px] py-[23px] w-[35%] font-semibold text-[18.5px] text-white transition-colors duration-500 cursor-pointer ease-in-out'>
+                  <Button variant={'default'} className='bg-Forange hover:bg-Fbrown -mt-10 px-[40px] py-[23px] w-[35%] font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer'>
                         <Link href={`/about`} scroll={false} >
                            Learn More               
                         </Link>
                   </Button>
 
-                  <div className='flex justify-between items-center border-FdarkGray border rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] h-[103px]'>
+                  <div className='flex justify-between items-center border border-FdarkGray rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] h-[103px]'>
 
-                      <div className='border-Fbrown border-r w-[33.3%] text-center text-Fbrown'>
+                      <div className='border-Fbrown border-r w-[33.3%] text-Fbrown text-center'>
 
                           <div className='font-semibold text-[22px]'>
                             <RollingCounter targetNumber={14250} />                          
@@ -118,7 +118,7 @@ const AboutMain = () => {
                           <p className='font-semibold'>Customers</p>
                       </div>
 
-                      <div className='border-Fbrown border-r w-[33.3%] text-center text-Fbrown'>
+                      <div className='border-Fbrown border-r w-[33.3%] text-Fbrown text-center'>
 
                           <div className='font-semibold text-[22px]'>
                             <RollingCounter targetNumber={350} />                          
@@ -126,7 +126,7 @@ const AboutMain = () => {
                           <p className='font-semibold'> Meals</p>
                       </div>
 
-                      <div className='w-[33.3%] text-center text-Fbrown'>
+                      <div className='w-[33.3%] text-Fbrown text-center'>
 
                           <div className='font-semibold text-[22px]'>
                             <RollingCounter targetNumber={12000} />                          
