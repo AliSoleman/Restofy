@@ -2,6 +2,7 @@ import React from 'react'
 import {Menu, TheCard} from '@/components'
 import { MenuTypes} from '@/utils/selectionMenu' 
 import { SpecialOffers} from '@/utils/SpecialOffer' 
+import { motion } from 'motion/react';
 
 const SpecialOffer = () => {
 
@@ -20,9 +21,21 @@ const SpecialOffer = () => {
         <div className='gap-5 grid grid-cols-3 mt-10'>
          {SpecialOffers.map((SpecialOffer, index) => (
 
-            <div key={index} className="p-1 w-[100%]">
+            <motion.div
+            initial={{x:"100px"  ,  y:"100px" , opacity:0}}
+            whileInView={{x:"0px" , y:"0px", opacity:1}}      
+            viewport={{ once: true }}
+            transition={{
+              duration: 1, // Time it takes to complete one animation cycle
+              type:'spring',
+              delay:0.2
+                
+            }}
+             key={index} 
+             className="p-1 w-[100%]"
+             >
               <TheCard items={SpecialOffer}/>
-            </div>
+            </motion.div>
 
           ))}
        </div>

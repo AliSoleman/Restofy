@@ -4,6 +4,7 @@ import { Menu, TheCard } from '@/components';
 import { MenuTypes } from '@/utils/selectionMenu';
 import { ResMenu } from '@/utils/resMenu';
 import { Button } from '../ui/button';
+import { motion } from 'motion/react';
 
 const MenuRes = () => {
   // State to track the number of items to display, starting at 6
@@ -21,9 +22,21 @@ const MenuRes = () => {
       <div className='gap-5 grid grid-cols-3 mt-10'>
         {/* Slice ResMenu to limit items to displayCount */}
         {ResMenu.slice(0, displayCount).map((SpecialOffer, index) => (
-          <div key={index} className="p-1 w-[100%]">
+          <motion.div
+          initial={{x:"100px"  ,  y:"100px" , opacity:0}}
+          whileInView={{x:"0px" , y:"0px", opacity:1}}      
+          viewport={{ once: true }}
+          transition={{
+            duration: 1, // Time it takes to complete one animation cycle
+            type:'spring',
+            delay:0.2
+              
+          }}
+           key={index} 
+           className="p-1 w-[100%]"
+           >
             <TheCard items={SpecialOffer} />
-          </div>
+          </motion.div>
         ))}
       </div>
 
