@@ -6,20 +6,21 @@ import "./globals.css";
 import store from "@/redux/store";
 import { QueryClientProvider } from "@tanstack/react-query";
 import queryClient from "@/query/queryClient";
-
-
-const children = ({children}:{children:any}) => {
-
+import { Footer, NavBar } from "@/components";
+const children =  ({ children }: { children: any }) => {
+  
   return (
-     <Provider store={store}>
+    <div className='bg-Fwhite font-robo'>
+    <Provider store={store}>
       <QueryClientProvider client={queryClient}>
+      <NavBar/>
         {/* <AnimatePresence mode="wait"  > */}
-
           {children}
-        
         {/* </AnimatePresence> */}
+        <Footer/>
       </QueryClientProvider>
-     </Provider>
+    </Provider>
+    </div>
   )
 }
 

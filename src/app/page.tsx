@@ -1,8 +1,22 @@
+import { AboutMain, FeatureMain, HeroMain, RestaurantMain, TestimonialMain } from '@/components'
 import React from 'react'
 
 const Home = () => {
   return (
-    <div>Restofy</div>
+    <div className='bg-Fwhite font-robo'>
+      
+
+      <HeroMain/>
+
+      <AboutMain/>
+
+      <FeatureMain/>
+
+      <RestaurantMain/>
+
+      <TestimonialMain/>
+
+    </div>
   )
 }
 
