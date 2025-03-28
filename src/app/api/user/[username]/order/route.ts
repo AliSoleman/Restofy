@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
-import Category from "@/models/Category";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
 import Order from "@/models/Order"
 
-// Add order to the database
-export const POST = async (request: NextRequest, context: { params: any }) => {
-  const username = context.params.username;
 
+export const POST = async (request: NextRequest) => {
   try {
     await connect();
-
+    
+    const {pathname} = new URL (request.url);
+    const[,,username,] = pathname.split("/");
     const { rest_name, total, snacks } = await request.json();
 
     if (!rest_name || !total || !snacks || snacks.length === 0) {
@@ -51,7 +50,7 @@ export const POST = async (request: NextRequest, context: { params: any }) => {
       { status: 201 }
     );
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error creating order:", error);
 
     // Handle errors gracefully
@@ -63,12 +62,12 @@ export const POST = async (request: NextRequest, context: { params: any }) => {
   }
 };
 // Get all orders made by a user
-export const GET = async (request: NextRequest, context: { params: any }) => {
-  const username = context.params.username;
-
+export const GET = async (request: NextRequest) => {
   try {
     await connect();
-
+    
+    const {pathname} = new URL (request.url);
+    const[,,username,] = pathname.split("/");
     const user = await User.findOne({ name: username });
     if (!user) {
       return NextResponse.json(
@@ -91,7 +90,7 @@ export const GET = async (request: NextRequest, context: { params: any }) => {
       { message: "Orders retrieved successfully", orders },
       { status: 200 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error fetching all orders:", error);
 
     const errorMessage =

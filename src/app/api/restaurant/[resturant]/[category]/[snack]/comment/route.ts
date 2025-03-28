@@ -1,22 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
-import Category from "@/models/Category";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
 import Snack from "@/models/Snack"
 import CommentSnack from "@/models/CommentSnack";
 
-interface RouteParams {
-    restaurant : string,
-    snack : string
-}
-//add new comment to snack page
-export const POST = async (request: NextRequest, {params}: { params : RouteParams } ) => {
-    const { restaurant: restname, snack: snackname } = params;
+// Add new comment to snack page
+export const POST = async (request: NextRequest) => {
     try {
         await connect();
-
-        const rest = await Restaurant.findOne({ name : restname });
+        const {pathname} = new URL(request.url);
+        const [ , , restname , , snackname , ] = pathname.split("/");
+        const rest = await Restaurant.findOne({ name: restname });
         if (!rest) {
             return NextResponse.json(
                 { message: "Invalid Restaurant name" },
@@ -24,7 +19,7 @@ export const POST = async (request: NextRequest, {params}: { params : RouteParam
             );
         }
 
-        const snack = await Snack.findOne({ name : snackname });
+        const snack = await Snack.findOne({ name: snackname });
         if (!snack) {
             return NextResponse.json(
                 { message: "Invalid Snack name" },
@@ -35,8 +30,8 @@ export const POST = async (request: NextRequest, {params}: { params : RouteParam
         const createdAt = new Date();
         const { content, username } = await request.json();
 
-        const user = await User.findOne({name : username});
-        if ( !user ) {
+        const user = await User.findOne({ name: username });
+        if (!user) {
             return NextResponse.json(
                 { message: "Invalid Username" },
                 { status: 400 },
@@ -47,15 +42,15 @@ export const POST = async (request: NextRequest, {params}: { params : RouteParam
             content,
             createdAt,
             user: user._id,
-            restaurant : rest._id,
-            snack : snack._id,
+            restaurant: rest._id,
+            snack: snack._id,
         });
         await comment.save();
         return NextResponse.json(
             { message: "Comment added successfully" },
             { status: 200 },
         );
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.log("Error in fetching comments", error);
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         return NextResponse.json(
@@ -66,12 +61,11 @@ export const POST = async (request: NextRequest, {params}: { params : RouteParam
 }
 
 // Get all comments for this snack
-export const GET = async (request: NextRequest, {params} : { params: RouteParams } ) => {
-    const { restaurant: restname, snack: snackname } = params;
-    
+export const GET = async (request: NextRequest) => {
     try {
         await connect();
-        
+        const {pathname} = new URL(request.url);
+        const [ , , restname , , snackname , ] = pathname.split("/");
         const restaurant = await Restaurant.findOne({ name: restname });
         if (!restaurant) {
             return NextResponse.json(
@@ -80,7 +74,7 @@ export const GET = async (request: NextRequest, {params} : { params: RouteParams
             );
         }
 
-        const snack = await Snack.findOne({ name : snackname });
+        const snack = await Snack.findOne({ name: snackname });
         if (!snack) {
             return NextResponse.json(
                 { message: "Invalid Snack name" },
@@ -89,7 +83,7 @@ export const GET = async (request: NextRequest, {params} : { params: RouteParams
         }
 
         // Find all available comments and populate the user's name
-        const comments = await CommentSnack.find({ restaurant: restaurant._id , snack : snack._id })
+        const comments = await CommentSnack.find({ restaurant: restaurant._id, snack: snack._id })
             .populate({
                 path: 'user',
                 select: 'name', // Only select the name field from User
@@ -102,7 +96,7 @@ export const GET = async (request: NextRequest, {params} : { params: RouteParams
             { status: 200 }
         );
         
-    } catch (error: any) {
+    } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         return NextResponse.json(
             { message: "Something went wrong", errorMessage },

@@ -1,12 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import connect from "@/utils/db";
-import Category from "@/models/Category";
-import Restaurant from "@/models/Restaurant";
-import User from "@/models/User";
 import CommentHome from "@/models/CommentHome";
-import Order from "@/models/Order"
 
-export const GET = async ( request : NextRequest ) => {
+export const GET = async () => {
    try {
       await connect();
       // Find all available comments and populate the user's name
@@ -23,7 +19,7 @@ export const GET = async ( request : NextRequest ) => {
          { status: 200 }
       );
       
-   } catch( error : any ) {
+   } catch( error : unknown ) {
       const errorMessage = error instanceof Error ? error.message : "Unkown error";
       return NextResponse.json(
         {message : "Something went wrong" , errorMessage },
