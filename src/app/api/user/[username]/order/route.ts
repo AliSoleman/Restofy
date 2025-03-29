@@ -3,8 +3,9 @@ import connect from "@/utils/db";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
 import Order from "@/models/Order"
+import Snack from "@/models/Snack"
 
-
+// order snacks
 export const POST = async (request: NextRequest) => {
   try {
     await connect();
@@ -45,6 +46,17 @@ export const POST = async (request: NextRequest) => {
 
     await newOrder.save();
 
+    // Increment numberOfUser for each snack in the order
+    const snackUpdatePromises = snacks.map((snack: { _id : string }) => 
+      Snack.findByIdAndUpdate(
+        snack._id,
+        { $inc: { numberOfUser: 1 } },
+        { new: true }
+      )
+    );
+
+    await Promise.all(snackUpdatePromises);
+
     return NextResponse.json(
       { message: "Order created successfully", orderId: newOrder._id },
       { status: 201 }
@@ -61,6 +73,7 @@ export const POST = async (request: NextRequest) => {
     );
   }
 };
+
 // Get all orders made by a user
 export const GET = async (request: NextRequest) => {
   try {
