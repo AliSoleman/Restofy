@@ -1,50 +1,79 @@
-import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
-import Category from "@/models/Category";
+import Snack from "@/models/Snack"
 import Restaurant from "@/models/Restaurant";
+import { NextRequest, NextResponse } from "next/server";
 
-// add new Category
+// Show all snacks related to this restaurant
+export const GET = async (req: NextRequest) => {
+  try {
+    await connect();
+    const { pathname } = new URL(req.url);
+    const restaurantName = pathname.split('/').pop();
+    const res = await Restaurant.findOne({ name: restaurantName });
+    if (!res) {
+      return NextResponse.json(
+        { message: "Invalid Restaurant Name" },
+        { status: 400 },
+      );
+    }
+    const snacks = await Snack.find({ restaurant: res._id });
+    if (!snacks) {
+      return NextResponse.json(
+        { message: "There is no Snacks to show" },
+        { status: 200 },
+      );
+    }
+    return NextResponse.json(
+      { message: "Snacks : ", snacks },
+      { status: 200 },
+    );
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown Error";
+    return NextResponse.json(
+      { message: "Something went wrong ", errorMessage },
+      { status: 500 },
+    );
+  }
+}
+
+// add a snack...
 export const POST = async (request: NextRequest) => {
   try {
     await connect();
     const { pathname } = new URL(request.url);
-    const [, , rest_name] = pathname.split("/");
-    const { name, info, image } = await request.json();
-    if (!name) {
-      return NextResponse.json(
-        { message: "Name is required" },
-        { status: 400 },
-      );
-    }
-    const restaurant = await Restaurant.findOne({ name: rest_name });
-    if (!restaurant) {
+    const rest_name = pathname.split("/").pop();
+    const { name, info, rate, img, price, isAvailable , type , popular  } = await request.json();
+    const res = await Restaurant.findOne({ name: rest_name });
+    if (!res) {
       return NextResponse.json(
         { message: "Invalid Restaurant name" },
         { status: 404 },
-      );
+      )
     }
-
-    const existingCategory = await Category.findOne({ name, restaurant: restaurant._id });
-    if (existingCategory) {
+    
+    const existingSnack = await Snack.findOne({ name: name , restaurant : res._id });
+    if (existingSnack) {
       return NextResponse.json(
-        { message: "Category already exists for this restaurant" },
-        { status: 409 },
+        { message: "Snack already existing" },
+        { status: 400 },
       );
     }
-
-    const newCategory = new Category({
+    const newSnack = new Snack({
       name,
       info,
-      image,
-      restaurant: restaurant._id,
+      rate,
+      price,
+      isAvailable,
+      img,
+      type,
+      popular
     });
-
-    await newCategory.save();
-
+    await newSnack.save();
     return NextResponse.json(
-      { message: "Category created successfully", category: newCategory },
-      { status: 201 },
+      { message: "Snack created successfully" },
+      { status: 200 },
     );
+
   } catch (error: unknown) {
     console.error('Error fetching categories:', error);
 
@@ -55,44 +84,3 @@ export const POST = async (request: NextRequest) => {
     );
   }
 }
-
-// Fetch all categories for a specific restaurant
-export const GET = async (request: NextRequest) => {
-  try {
-    await connect();
-
-    const { pathname } = new URL(request.url);
-    const restaurantName = pathname.split('/').pop();
-
-    if (!restaurantName) {
-      return NextResponse.json(
-        { message: 'Restaurant name is required' },
-        { status: 400 }
-      );
-    }
-
-    const restaurant = await Restaurant.findOne({ name: restaurantName });
-    if (!restaurant) {
-      return NextResponse.json(
-        { message: 'Restaurant not found' },
-        { status: 404 }
-      );
-    }
-
-    const categories = await Category.find({ restaurant: restaurant._id });
-
-    return NextResponse.json(
-      { message: 'Categories fetched successfully', categories },
-      { status: 200 }
-    );
-  } catch (error: unknown) {
-
-    console.error('Error fetching categories:', error);
-
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
-    return NextResponse.json(
-      { message: 'Error fetching categories', error: errorMessage },
-      { status: 500 }
-    );
-  }
-};
