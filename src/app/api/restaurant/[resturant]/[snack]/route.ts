@@ -1,5 +1,4 @@
 import connect from "@/utils/db";
-import Category from "@/models/Category";
 import Snack from "@/models/Snack"
 import { NextRequest, NextResponse } from "next/server";
 import Resturant from "@/models/Restaurant";
@@ -9,35 +8,20 @@ export const GET = async (request: NextRequest) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
-        const [, , rest_name, category_name, snack_name] = pathname.split("/");
-        if (!rest_name || !category_name || !snack_name) {
-            return NextResponse.json(
-                { message: "Invalid URL" },
-                { status: 400 }
-            )
-        }
-        const restaurant = await Resturant.findOne({ name: rest_name });
-        if (!restaurant) {
+        const [, , rest_name, snack_name] = pathname.split("/");
+
+        const res = await Resturant.findOne({ name: rest_name });
+        if (!res) {
             return NextResponse.json(
                 { message: "Restaurant not found" },
                 { status: 404 }
             );
         }
 
-        const category = await Category.findOne({
-            name: category_name,
-            restaurant: restaurant._id
-        });
-        if (!category) {
-            return NextResponse.json(
-                { message: "Category not found" },
-                { status: 404 }
-            );
-        }
-
+        
         const snack = await Snack.findOne({
             name: snack_name,
-            category: category._id
+            restaurant : res._id
         });
         if (!snack) {
             return NextResponse.json(
@@ -67,42 +51,21 @@ export const PATCH = async (request: NextRequest) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
-        const [, , rest_name, category_name, snack_name] = pathname.split("/");
-        if (!rest_name || !category_name || !snack_name) {
-            return NextResponse.json(
-                { message: "Invalid URL" },
-                { status: 400 },
-            )
-        }
-        const { name, info, rate, img, price, isAvailable } = await request.json();
-        if (!rest_name || !category_name || !snack_name) {
-            return NextResponse.json(
-                { message: "Invalid URL" },
-                { status: 400 }
-            )
-        }
-        const restaurant = await Resturant.findOne({ name: rest_name });
-        if (!restaurant) {
+        const [, , rest_name, snack_name] = pathname.split("/");
+        
+        const { name, info, rate, img, price, isAvailable , discount } = await request.json();
+        
+        const res = await Resturant.findOne({ name: rest_name });
+        if (!res) {
             return NextResponse.json(
                 { message: "Restaurant not found" },
                 { status: 404 }
             );
         }
 
-        const category = await Category.findOne({
-            name: category_name,
-            restaurant: restaurant._id
-        });
-        if (!category) {
-            return NextResponse.json(
-                { message: "Category not found" },
-                { status: 404 }
-            );
-        }
-
         const snack = await Snack.findOne({
             name: snack_name,
-            category: category._id
+            restaurant: res._id
         });
         if (!snack) {
             return NextResponse.json(
@@ -110,12 +73,14 @@ export const PATCH = async (request: NextRequest) => {
                 { status: 404 }
             );
         }
+
         if (name) snack.name = name;
         if (img) snack.img = img;
         if (isAvailable) snack.isAvailable = isAvailable;
         if (price) snack.price = price;
         if (info) snack.info = info;
         if (rate) snack.rate = rate;
+        if (discount) snack.discount = discount;
 
         await snack.save();
 
@@ -140,41 +105,20 @@ export const DELETE = async (request: Request) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
-        const [, , rest_name, category_name, snack_name] = pathname.split("/");
-        if (!rest_name || !category_name || !snack_name) {
-            return NextResponse.json(
-                { message: "Invalid URL" },
-                { status: 400 },
-            )
-        }
-        if (!rest_name || !category_name || !snack_name) {
-            return NextResponse.json(
-                { message: "Invalid URL" },
-                { status: 400 }
-            )
-        }
-        const restaurant = await Resturant.findOne({ name: rest_name });
-        if (!restaurant) {
+        const [, , rest_name, snack_name] = pathname.split("/");
+
+        const res = await Resturant.findOne({ name: rest_name });
+        if (!res) {
             return NextResponse.json(
                 { message: "Restaurant not found" },
                 { status: 404 }
             );
         }
 
-        const category = await Category.findOne({
-            name: category_name,
-            restaurant: restaurant._id
-        });
-        if (!category) {
-            return NextResponse.json(
-                { message: "Category not found" },
-                { status: 404 }
-            );
-        }
 
         const snack = await Snack.findOne({
             name: snack_name,
-            category: category._id
+            restaurant: res._id
         });
         if (!snack) {
             return NextResponse.json(
@@ -182,7 +126,7 @@ export const DELETE = async (request: Request) => {
                 { status: 404 }
             );
         }
-        await Snack.deleteOne({category : category._id});
+        await Snack.deleteOne({restaurant : res._id});
 
         return NextResponse.json(
             { message: "Snack deleted successfully" },
