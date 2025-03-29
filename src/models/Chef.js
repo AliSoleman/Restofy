@@ -1,5 +1,5 @@
 import mongoose from "mongoose"
-const CategorySchema = new mongoose.Schema (
+const ChefSchema = new mongoose.Schema (
     {
         name : {
             type : String,
@@ -14,8 +14,8 @@ const CategorySchema = new mongoose.Schema (
         restaurant : {
             type : mongoose.Schema.Types.ObjectId , 
             ref : "Restaurant",
-        }
+        },
     }
 );
-const Category = mongoose.models.Category || mongoose.model ( "Category" , CategorySchema );
-export default Category;
+const Chef = mongoose.models.Chef || mongoose.model ( "Chef" , CategorySchema );
+export default Chef;

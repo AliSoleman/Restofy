@@ -2,9 +2,12 @@ import mongoose from "mongoose"
 
 const ProductSchema = new mongoose.Schema(
     {
-        category : {
+        restaurant : {
             type : mongoose.Schema.Types.ObjectId,
-            ref : "Category",
+            ref : "Restaurant",
+        },
+        type : {
+          type : String,
         },
         name : {
             type : String,
@@ -21,10 +24,22 @@ const ProductSchema = new mongoose.Schema(
         price : {
             type : Number,
         },
+        discount : {
+            type : Number,
+            default : 0,
+        },
+        numberOfUser : {
+            type : Number , 
+            default : 0,
+        },
         isAvailable : {
             type : Boolean , 
             default : true,
         },
+        popular : {
+            type : Boolean , 
+            default : false,
+        }
     }
 );
 
