@@ -17,5 +17,5 @@ const ChefSchema = new mongoose.Schema (
         },
     }
 );
-const Chef = mongoose.models.Chef || mongoose.model ( "Chef" , CategorySchema );
+const Chef = mongoose.models.Chef || mongoose.model ( "Chef" , ChefSchema );
 export default Chef;

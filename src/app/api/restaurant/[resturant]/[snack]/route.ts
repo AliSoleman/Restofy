@@ -53,7 +53,7 @@ export const PATCH = async (request: NextRequest) => {
         const { pathname } = new URL(request.url);
         const [, , rest_name, snack_name] = pathname.split("/");
         
-        const { name, info, rate, img, price, isAvailable , discount , numberOfUser } = await request.json();
+        const { name, info, rate, img, price, isAvailable , discount } = await request.json();
         
         const res = await Resturant.findOne({ name: rest_name });
         if (!res) {
