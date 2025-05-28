@@ -13,19 +13,19 @@ const ResturantSchema = new mongoose.Schema (
         name : {
             type : String , 
             required : true,
+            unique : true
         },
         logo : {
             type : String,
+            default : ""
         },
         info : {
             type : String,
+            default : ""
         },
         open : {
             type : Boolean,
-        },
-        role : {
-            type : String,
-            default : "resturant",
+            default : true
         },
         time : {
             type : Date,

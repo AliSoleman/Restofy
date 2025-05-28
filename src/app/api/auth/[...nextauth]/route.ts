@@ -46,10 +46,11 @@ const handler = NextAuth({
             id: user._id.toString(),
             name: user.name,
             email: user.email,
-            role: user.role,
+            role: user.role || "user",
           };
-        } catch (error) {
-          throw new Error(error.message || "Authentication failed");
+        } catch (error ) {
+          const errorMessage = error instanceof Error ? error.message : "unknown error";
+          throw new Error( errorMessage || "Authentication failed");
         }
       },
     }),
@@ -59,13 +60,13 @@ const handler = NextAuth({
       // Pass additional user information to the token
       if (user) {
         token.id = user.id;
-        token.role = user.role;
+        token.role = user.role ;
       }
       return token;
     },
     async session({ session, token }) {
       // Make user information available in the session
-      if (token) {
+      if (token && session.user) {
         session.user.id = token.id;
         session.user.role = token.role;
       }

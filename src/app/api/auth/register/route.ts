@@ -65,8 +65,9 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Registration error:", error);
+    const errorMessage = error instanceof Error ? error.message : "unknown error";
     return NextResponse.json(
-      { error: error.message || "An error occurred during registration" },
+      { error: errorMessage },
       { status: 500 }
     );
   }
