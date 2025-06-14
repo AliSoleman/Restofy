@@ -4,6 +4,9 @@ import connect from "@/utils/db";
 import Stripe from "stripe";
 import PaymentInfo from "@/models/PaymentInfo";
 import nodemailer from "nodemailer";
+import User from '@/models/User'
+import Resturant from "@/models/Restaurant";
+
 
 export const config = {
     api: {
@@ -101,9 +104,21 @@ async function handlePaymentSuccess(paymentIntent: Stripe.PaymentIntent) {
         });
         await payment.save();
         console.log("✅ Payment saved successfully:", paymentIntent.id);
-        
-        // Update roll 
 
+        // Update roll 
+        const newUser = await User.findOneAndUpdate(
+            { _id: paymentIntent.metadata.userId }, // Filter by user ID
+            { $set: { role: "restaurant" } },       // Update the role
+            { new: true }                           // Return the updated document
+        );
+        const res = new Resturant ({
+            email : newUser.email,
+            password : newUser.password,
+            name : newUser.name
+        });
+        await res.save();
+
+        
         return NextResponse.json({ payment: paymentIntent.id });
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "unknown error";
