@@ -64,7 +64,6 @@ const FoodDetail = () => {
             <Button variant={'default'} className={`ml-6 bg-Forange hover:bg-Fbrown px-[40px] py-[23px] w-[168px] font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer`}>Add To Cart</Button>
           </div>
         </div>
-
       </div>
     </div>
   );
