@@ -2,19 +2,28 @@ export const Pages=[
 
     {
         name: 'Home',
-        link:'/',
+        link: "hero",
+        path: "/"
     },{
         name: 'About us',
-        link:'/about-us',
+        link:"about",
+        path: "/"
     },{
         name: 'Service',
-        link:'/service',
+        link:"features",
+        path: "/"
     },{
         name: 'Restaurants',
-        link:'/restaurants',
+        link:"restaurant",
+        path: "/"
+    },{
+        name: 'Testimonials',
+        link:"testimonials",
+        path: "/"
     },{
         name: 'Contact us',
-        link:'/contact-us',
+        link:"contact",
+        path: "/"
     }
 
 ]
@@ -23,16 +32,28 @@ export const PagesRes=[
 
     {
         name: 'Home',
-        link:'/',
+        link: "heroRes",
+         path: "/demo"
     },{
         name: 'About us',
-        link:'/about-us',
+        link:"aboutRes",
+         path: "/demo"
     },{
         name: 'Menu',
-        link:'/menu',
+        link:"Menu",
+         path: "/demo"
+    },{
+        name: 'Chefs',
+        link:"Chefs",
+         path: "/demo"
+    },{
+        name: 'Testimonials',
+        link:"testimonialsRes",
+         path: "/demo"
     },{
         name: 'Contact us',
-        link:'/contact-us',
+        link:"contact",
+         path: "/demo"
     }
 
 ]

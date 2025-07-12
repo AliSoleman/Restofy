@@ -1,20 +1,45 @@
+'use client'
 import { AboutMain, FeatureMain, HeroMain, RestaurantMain, TestimonialMain } from '@/components'
-import React from 'react'
+import React, { useEffect } from 'react'
 
 const Home = () => {
+
+  useEffect(() => {
+    const hash = window.location.hash
+    if (hash) {
+      const id = hash.replace('#', '')
+      const el = document.getElementById(id)
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth' })
+        }, 100) // wait a little to ensure page is ready
+      }
+    }
+  }, [])
+
   return (
     <div className='bg-Fwhite font-robo'>
       
 
-      <HeroMain/>
+      <div id="hero">
+        <HeroMain />
+      </div>
 
-      <AboutMain/>
+      <div id="about">
+        <AboutMain />
+      </div>
 
-      <FeatureMain/>
+      <div id="features">
+        <FeatureMain />
+      </div>
 
-      <RestaurantMain/>
+      <div id="restaurant">
+        <RestaurantMain />
+      </div>
 
-      <TestimonialMain/>
+      <div id="testimonials">
+        <TestimonialMain />
+      </div>
 
     </div>
   )

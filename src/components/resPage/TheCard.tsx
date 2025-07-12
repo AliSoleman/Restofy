@@ -48,9 +48,10 @@ const TheCard =  ({ items }: { items: SpecialOffersType }) => {
                 </div>
                 <div className={`${!items.buttonText &&' hidden '} flex justify-center items-center mt-3 w-full`}>
                     <Button variant={'default'} className={` bg-Forange hover:bg-Fbrown px-[40px] py-[23px] w-1/2 font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer`}>
-                        {items.link&&<a href={items.link}> 
+                        {items.link&&
+                        // <a href={items.link}> 
                             <p className='flex justify-around items-center'>{items.buttonText}</p>
-                        </a> 
+                        // </a> 
                         }          
                     </Button>
                 </div>

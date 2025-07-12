@@ -19,7 +19,9 @@ const children = ({ children }: { children: any }) => {
             {/* <AnimatePresence mode="wait"> */}
               {children}
             {/* </AnimatePresence> */}
-            <Footer/>
+            <div id="contact">
+              <Footer/>
+            </div>
           </QueryClientProvider>
         </Provider>
       </div>

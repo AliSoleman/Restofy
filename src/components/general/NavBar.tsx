@@ -14,30 +14,69 @@ const NavBar = () => {
     // Conditionally select the menu array based on the current pathname
     const navPages = (pathname === '/' || pathname === '/login' || pathname === '/signup') ? Pages : PagesRes;
 
+    const handleScroll = (id: string, targetPath: string) => {
+        if (pathname === targetPath) {
+          const element = document.getElementById(id)
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth' })
+          }
+        } else {
+          window.location.href = `${targetPath}#${id}`
+        }
+      }
     return (
         <div className='bg-transparent'>
             <div className='flex justify-between items-center mx-[10%] h-[76px]'>
                 {/* Logo */}
+                {(pathname === '/' || pathname === '/login' || pathname === '/signup') ?
                 <Link href={`/`} scroll={false}>
                     <h1 className='my-auto p-3 font-medium text-[27.5px] text-Forange [&>span]:hover:text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer'>
                         Resto<span className='text-Fbrown transition-colors duration-500 ease-in-out'>fy</span>
                     </h1>
                 </Link>
+                 :
+                <Link href={`/demo`} scroll={false}>
+                    <h1 className='my-auto p-3 font-medium text-[27.5px] text-Forange [&>span]:hover:text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer'>
+                        De<span className='text-Fbrown transition-colors duration-500 ease-in-out'>mo</span>
+                    </h1>
+                </Link>
+                  }
 
                 {/* Navigation Links */}
+
                 <div className='flex justify-between items-center'>
-                    {navPages.map((Page, i) => (
-                        <Link href={Page.link} scroll={false} key={i}>
-                            <div className='relative p-5 [&>span]:hover:w-full [&>span]:w-0 cursor-pointer'>
-                                <p className={`${pathname === Page.link ? 'text-Forange' : 'text-Fbrown'} mb-1 font-semibold text-[17.3px] whitespace-nowrap`}>
-                                    {Page.name}
-                                </p>
-                                <span className={`${pathname === Page.link ? 'bg-Forange' : 'bg-Fbrown'} block mx-auto -mt-1.5 w-0 h-0.5 duration-300`} />
-                            </div>
-                        </Link>
-                    ))}
+                    {navPages.map((Page, i) => {
+
+                        return (
+                            <div key={i} onClick={() => handleScroll(Page.link, Page.path)} className='relative [&>span]:hover:bg-Forange p-5 [&>span]:hover:w-full [&>span]:w-0 [&>p]:hover:text-Forange cursor-pointer'>
+                            <p className={`${Page.name === 'Home' &&'hidden'}  mb-1 font-semibold text-[17.3px] duration-300 whitespace-nowrap`}>
+                                {Page.name}
+                            </p>
+                            <span className={`${Page.name === 'Home' &&'hidden'}  block mx-auto -mt-1.5 w-0 h-0.5 duration-300`} />
+                        </div>
+                        )
+                    })}
                 </div>
 
+                {(pathname === '/' || pathname === '/login' || pathname === '/signup') ?
+
+                    <div >
+                        <Button variant={'outline'} className='bg-transparent hover:bg-Fbrown m-3 px-[50px] py-[20px] font-semibold text-Forange hover:text-Fwhite text-base transition-all duration-500 ease-in-out cursor-pointer'>
+                            <Link href={`/demo`} scroll={false} target='_blank'>
+                                Demo
+                            </Link>
+                        </Button>
+                    </div>
+                :
+                
+                    <div >
+                        <Button variant={'outline'} className='bg-transparent hover:bg-Fbrown m-3 px-[50px] py-[20px] font-semibold text-Forange hover:text-Fwhite text-base transition-all duration-500 ease-in-out cursor-pointer'>
+                            <Link href={`/demo/cart`} scroll={false}>
+                                Cart
+                            </Link>
+                        </Button>
+                    </div>
+                }
                 {/* Authentication Buttons */}
                 {isAuthenticated ? (
                     <div className="flex items-center gap-4">

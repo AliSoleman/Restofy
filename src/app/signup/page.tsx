@@ -125,7 +125,7 @@ const Page = () => {
           </div>  
           {/* Error message */}
           {error && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+            <div className="bg-red-100 mb-4 p-3 border border-red-400 rounded text-red-700">
               {error}
             </div>
           )}

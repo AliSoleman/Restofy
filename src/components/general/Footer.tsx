@@ -14,15 +14,33 @@ const Footer = () => {
   // Select Pages for '/', '/login', '/signup'; PagesRes for other routes
   const quickLinks = (pathname === '/' || pathname === '/login' || pathname === '/signup') ? Pages : PagesRes;
 
+  const handleScroll = (id: string, targetPath: string) => {
+    if (pathname === targetPath) {
+      const element = document.getElementById(id)
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' })
+      }
+    } else {
+      window.location.href = `${targetPath}#${id}`
+    }
+  }
   return (
     <div>
       <div className='relative flex justify-between bg-[url(/resources/Footer1.webp)] px-[10%] pt-[50px] w-full h-[421px]'>
         <div className='w-[33%]'>
-          <Link href={`/`} scroll={false}>
-            <h1 className='my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer'>
-              Resto<span className='text-Fwhite transition-colors duration-500 ease-in-out'>fy</span>
-            </h1>
-          </Link>
+        {(pathname === '/' || pathname === '/login' || pathname === '/signup') ?
+            <Link href={`/`} scroll={false}>
+              <h1 className='my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer'>
+                Resto<span className='text-Fwhite transition-colors duration-500 ease-in-out'>fy</span>
+              </h1>
+            </Link>
+          :
+            <Link href={`/demo`} scroll={false}>
+              <h1 className='my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer'>
+                De<span className='text-Fwhite transition-colors duration-500 ease-in-out'>mo</span>
+              </h1>
+            </Link>
+        }
           <p className='mb-10 px-3 font-normal text-Fwhite text-xl'>
             We are here to serve you, contact us today and find out how we can help you!
           </p>
@@ -46,11 +64,14 @@ const Footer = () => {
           <div>
             <h1 className='my-auto p-3 font-medium text-Fwhite text-2xl transition-colors duration-500 ease-in-out'>Quick Links</h1>
             <div className='flex flex-col justify-around px-6 h-[65%] text-Fwhite'>
-              {quickLinks.map((Page, i) => (
-                <Link href={Page.link} scroll={false} key={i}>
-                  <p className='font-medium hover:text-Forange text-xl transition-colors duration-300 ease-in-out'>{Page.name}</p>
-                </Link>
-              ))}
+              {quickLinks.map((Page, i) => {
+                
+                return(
+                  <div  className='cursor-pointer' key={i} onClick={() => handleScroll(Page.link, Page.path)}>
+                    <p className={` ${Page.name == "Contact us" && 'hidden'} font-medium hover:text-Forange text-xl transition-colors duration-300 ease-in-out`}>{Page.name}</p>
+                  </div>
+                )
+              })}
             </div>
           </div>
         </div>

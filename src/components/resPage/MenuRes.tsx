@@ -5,6 +5,7 @@ import { MenuTypes } from '@/utils/selectionMenu';
 import { ResMenu } from '@/utils/resMenu';
 import { Button } from '../ui/button';
 import { motion } from 'motion/react';
+import Link from 'next/link';
 
 const MenuRes = () => {
   // State to track the number of items to display, starting at 6
@@ -35,7 +36,9 @@ const MenuRes = () => {
            key={index} 
            className="p-1 w-[100%]"
            >
+            <Link href={`/demo/product-details`} scroll={false}>
             <TheCard items={SpecialOffer} />
+            </Link>
           </motion.div>
         ))}
       </div>
