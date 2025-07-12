@@ -1,45 +1,32 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/restofy";
+const MONGODB_URL = process.env.MONGO_DB;
 
-if (!MONGODB_URI) {
-  throw new Error("Please define the MONGODB_URI environment variable");
-}
-
-/**
- * Global is used here to maintain a cached connection across hot reloads
- * in development. This prevents connections growing exponentially
- * during API Route usage.
- */
-let cached = global.mongoose;
-
-if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null };
-}
-
-async function connect() {
-  if (cached.conn) {
-    return cached.conn;
+const connect = async () => {
+  const connectionState = await mongoose.connection.readyState;
+  if (connectionState === 2) {
+    console.log("Connecting .. ");
+    return;
   }
 
-  if (!cached.promise) {
-    const opts = {
-      bufferCommands: false,
-    };
-
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
-      return mongoose;
-    });
+  if (connectionState === 1) {
+    console.log("Already connected ..");
+    return;
   }
-  
+
   try {
-    cached.conn = await cached.promise;
-  } catch (e) {
-    cached.promise = null;
-    throw e;
+    const connectready = await mongoose.connect(MONGODB_URL, {
+      dbName: "mytest",
+      bufferCommands: true,
+    });
+    if (connectready) { console.log("✅ Connected to MongoDB"); }
+    else {
+      console.log("connectready is not exis")
+    }
+  } catch (error) {
+    console.log("❌ MongoDB connection error: " + error.message);
   }
-
-  return cached.conn;
-}
+};
 
 export default connect;
+
