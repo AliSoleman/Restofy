@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import MenusProductDetails from '@/components/resPage/menuProductDetails'
+import MenuProductDetails from '@/components/resPage/MenuProductDetails'
 import ReviewProduct from '@/components/resPage/ReviewProduct'
 import FoodDetail from '@/components/resPage/FoodDetail'
 
@@ -18,7 +18,7 @@ const page = () => {
       {/* Similar Food  */}
       <div className='mx-[153px] mt-[60px] mb-[60px]'>
         <h1 className='flex justify-center font-semibold text-[30px] text-Fbrown'>Similar Food</h1>
-        <MenusProductDetails />
+        <MenuProductDetails />
       </div>
 
     
