@@ -81,6 +81,8 @@ const Page = () => {
       setIsLoading(false);
     }
   }
+
+
   return (
     <div className='relative bg-[url(/resources/loginPic1.webp)] bg-cover bg-center w-screen h-[calc(120vh-70px)] scale-[-1]'>
       
@@ -128,6 +130,7 @@ const Page = () => {
             </div>
           )}
           <div className="mx-auto w-[75%]">
+            
           {/* The Form */}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
