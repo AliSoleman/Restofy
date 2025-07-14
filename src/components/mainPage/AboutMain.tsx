@@ -8,8 +8,8 @@ import About14 from '../../../public/resources/About4.webp'
 import { motion } from "motion/react"
 
 import Image from 'next/image'
-import { Button } from '../ui/button'
-import Link from 'next/link'
+// import { Button } from '../ui/button'
+// import Link from 'next/link'
 import RollingCounter from '../ui/RollingCounter'
 const AboutMain = () => {
   return (
@@ -95,18 +95,18 @@ const AboutMain = () => {
 
                     </motion.div>
                 </div>
-                <div className='flex flex-col justify-around w-[45%] h-[calc(330px+258px)]'>
+                <div className='flex flex-col justify-around w-[45%] h-[calc(330px+158px)]'>
                   <div className='font-semibold text-FdarkGray text-xl leading-9'>
 
                         <h2 className='mb-2'>Welcome to Restofy!</h2>
                         <p className='w-[85%] leading-10'>We are a restaurant specializing in serving delicious dishes that combine authentic flavors and high quality. Since our establishment in 2024, we use the best fresh and local ingredients to prepare a varied menu that caters to all tastes.</p>
 
                   </div>
-                  <Button variant={'default'} className='bg-Forange hover:bg-Fbrown -mt-10 px-[40px] py-[23px] w-[35%] font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer'>
+                  {/* <Button variant={'default'} className='bg-Forange hover:bg-Fbrown -mt-10 px-[40px] py-[23px] w-[35%] font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer'>
                         <Link href={`/about`} scroll={false} >
                            Learn More               
                         </Link>
-                  </Button>
+                  </Button> */}
 
                   <div className='flex justify-between items-center border border-FdarkGray rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] h-[103px]'>
 

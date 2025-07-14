@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { Pages, PagesRes } from '../../utils/navbar'
 import { useSession, signOut } from 'next-auth/react'
+import { FaCartShopping } from 'react-icons/fa6'
 
 const NavBar = () => {
     const pathname = usePathname()
@@ -61,7 +62,7 @@ const NavBar = () => {
                 {(pathname === '/' || pathname === '/login' || pathname === '/signup') ?
 
                     <div >
-                        <Button variant={'outline'} className='bg-transparent hover:bg-Fbrown m-3 px-[50px] py-[20px] font-semibold text-Forange hover:text-Fwhite text-base transition-all duration-500 ease-in-out cursor-pointer'>
+                    <Button variant={'default'} className='bg-Fbrown hover:bg-Forange m-3 px-[50px] py-[20px] font-semibold text-white text-base transition-colors duration-500 ease-in-out cursor-pointer'>
                             <Link href={`/demo`} scroll={false} target='_blank'>
                                 Demo
                             </Link>
@@ -70,9 +71,9 @@ const NavBar = () => {
                 :
                 
                     <div >
-                        <Button variant={'outline'} className='bg-transparent hover:bg-Fbrown m-3 px-[50px] py-[20px] font-semibold text-Forange hover:text-Fwhite text-base transition-all duration-500 ease-in-out cursor-pointer'>
+                    <Button variant={'default'} className='bg-Fbrown hover:bg-Forange m-3 px-[30px] py-[20px] font-semibold text-white text-base transition-colors duration-500 ease-in-out cursor-pointer'>
                             <Link href={`/demo/cart`} scroll={false}>
-                                Cart
+                                <p className='flex justify-evenly items-center'><span className='pr-1'><FaCartShopping /></span> <span className='pl-1'>Cart</span> </p>
                             </Link>
                         </Button>
                     </div>
