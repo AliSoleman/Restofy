@@ -11,6 +11,7 @@ const CommentSchema = new mongoose.Schema(
         user : {
             type : mongoose.Schema.Types.ObjectId,
             ref : "User",
+            
         },
         restaurant : {
             type : mongoose.Schema.Types.ObjectId,
@@ -19,5 +20,5 @@ const CommentSchema = new mongoose.Schema(
     }
 );
 
-const CommentHome = mongoose.models.CommentHome || mongoose.model ( "CommentHome" , CommentSchema );
-export default CommentHome;
+const CommentRestaurant = mongoose.models.CommentRestaurant || mongoose.model ( "CommentRestaurant" , CommentSchema );
+export default CommentRestaurant;

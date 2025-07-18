@@ -10,7 +10,9 @@ export const POST = async (request: NextRequest) => {
     try {
         await connect();
         const {pathname} = new URL(request.url);
-        const [ , , restname , , snackname , ] = pathname.split("/");
+        const [ , , , restnameEncoded, snacknameEncoded ] = pathname.split("/");
+        const snackname = decodeURIComponent(snacknameEncoded);
+        const restname = decodeURIComponent(restnameEncoded);
         const rest = await Restaurant.findOne({ name: restname });
         if (!rest) {
             return NextResponse.json(
@@ -47,11 +49,10 @@ export const POST = async (request: NextRequest) => {
         });
         await comment.save();
         return NextResponse.json(
-            { message: "Comment added successfully" },
+            { message: "Comment added successfully" , comment },
             { status: 200 },
         );
-    } catch (error: unknown) {
-        console.log("Error in fetching comments", error);
+    } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         return NextResponse.json(
             { message: "Error in getting comments : ", errorMessage },
@@ -65,7 +66,9 @@ export const GET = async (request: NextRequest) => {
     try {
         await connect();
         const {pathname} = new URL(request.url);
-        const [ , , restname , , snackname , ] = pathname.split("/");
+        const [ , , , restnameEncoded, snacknameEncoded ] = pathname.split("/");
+        const snackname = decodeURIComponent(snacknameEncoded);
+        const restname = decodeURIComponent(restnameEncoded);
         const restaurant = await Restaurant.findOne({ name: restname });
         if (!restaurant) {
             return NextResponse.json(
