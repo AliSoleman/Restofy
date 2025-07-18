@@ -61,4 +61,4 @@ const TheCard =  ({ items }: { items: SpecialOffersType }) => {
   )
 }
 
-export default TheCard
+export default TheCard 
