@@ -1,32 +1,26 @@
 import mongoose from "mongoose";
 
-const MONGODB_URL = process.env.MONGO_DB;
+const MONGODB_URI = process.env.MONGO_DB;
 
 const connect = async () => {
-  const connectionState = await mongoose.connection.readyState;
-  if (connectionState === 2) {
-    console.log("Connecting .. ");
-    return;
-  }
-
-  if (connectionState === 1) {
-    console.log("Already connected ..");
+  // Check if already connected
+  if (mongoose.connection.readyState === 1) {
+    console.log("✅ Already connected to MongoDB");
     return;
   }
 
   try {
-    const connectready = await mongoose.connect(MONGODB_URL, {
-      dbName: "mytest",
-      bufferCommands: true,
+    await mongoose.connect(MONGODB_URI, {
+      dbName: "Restofy",
+      bufferCommands: false,
+      serverSelectionTimeoutMS: 30000,
+      socketTimeoutMS: 45000,
     });
-    if (connectready) { console.log("✅ Connected to MongoDB"); }
-    else {
-      console.log("connectready is not exis")
-    }
+    console.log("✅ Connected to MongoDB");
   } catch (error) {
-    console.log("❌ MongoDB connection error: " + error.message);
+    console.error("❌ MongoDB connection error:", error.message);
+    throw error;
   }
 };
 
 export default connect;
-

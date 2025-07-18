@@ -11,7 +11,10 @@ export const POST = async (request: NextRequest) => {
     await connect();
     
     const {pathname} = new URL (request.url);
-    const[,,username,] = pathname.split("/");
+    const p = pathname.split('/');
+    const encodedUsername = p[3];
+    const username = decodeURIComponent(encodedUsername);
+
     const { rest_name, total, snacks } = await request.json();
 
     if (!rest_name || !total || !snacks || snacks.length === 0) {
@@ -32,22 +35,24 @@ export const POST = async (request: NextRequest) => {
     const user = await User.findOne({ name: username });
     if (!user) {
       return NextResponse.json(
-        { message: "User not found" },
+        { message: "User not found"  , username },
         { status: 404 }
       );
     }
 
+     const snackNames = snacks.map((snack: { name: string }) => snack.name);
+
     const newOrder = new Order({
-      restaurant: restaurant._id,
       user: user._id,
-      total,
-      snacks,
+      restaurant: restaurant._id,
+      amount: total,
+      snacks: snackNames,
     });
 
     await newOrder.save();
 
     // Increment numberOfUser for each snack in the order
-    const snackUpdatePromises = snacks.map((snack: { _id : string }) => 
+    const snackUpdatePromises = snacks.map((snack: { _id: string }) => 
       Snack.findByIdAndUpdate(
         snack._id,
         { $inc: { numberOfUser: 1 } },
@@ -62,10 +67,7 @@ export const POST = async (request: NextRequest) => {
       { status: 201 }
     );
 
-  } catch (error: unknown) {
-    console.error("Error creating order:", error);
-
-    // Handle errors gracefully
+  } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
     return NextResponse.json(
       { message: "Failed to create order", error: errorMessage },
@@ -80,11 +82,13 @@ export const GET = async (request: NextRequest) => {
     await connect();
     
     const {pathname} = new URL (request.url);
-    const[,,username,] = pathname.split("/");
+    const p = pathname.split('/');
+    const encodedUsername = p[3];
+    const username = decodeURIComponent(encodedUsername);
     const user = await User.findOne({ name: username });
     if (!user) {
       return NextResponse.json(
-        { message: "Invalid Username" },
+        { message: "Invalid Username" , username},
         { status: 400 }
       );
     }
@@ -103,11 +107,9 @@ export const GET = async (request: NextRequest) => {
       { message: "Orders retrieved successfully", orders },
       { status: 200 }
     );
-  } catch (error: unknown) {
-    console.error("Error fetching all orders:", error);
+  } catch (error) {
 
-    const errorMessage =
-      error instanceof Error ? error.message : "An unknown error occurred";
+    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
     return NextResponse.json(
       { message: "Error fetching orders", error: errorMessage },
       { status: 500 }
