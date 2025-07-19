@@ -1,5 +1,7 @@
 // import { NextRequest, NextResponse } from 'next/server'
 // import { getToken } from 'next-auth/jwt'
+// import connect from './utils/db'
+// import Restaurant from '@/models/Restaurant'
 
 // export const config = {
 //   matcher: ['/((?!api|_next/static|_next/image|favicon.ico|resources).*)'],
@@ -32,18 +34,34 @@
 //     return NextResponse.redirect(url);
 //   }
   
-//   // // Check if the path matches /[resName]/dashboard
-//   // const resNameDashboardRegex = /^\/([^\/]+)\/dashboard\/?$/;
-//   // const match = pathname.match(resNameDashboardRegex);
+//   // Check if the path matches /[resName]/dashboard
+//   const resNameDashboardRegex = /^\/([^\/]+)\/dashboard\/?$/;
+//   const match = pathname.match(resNameDashboardRegex);
   
-//   // if (match) {
+//   if (match) {
+//     const encodeName = match[1]
+//     const resName = decodeURIComponent(encodeName);
     
-//   //   const resName = match[1]; // Extracted dynamic [resName] from URL
-
-//   //   if (token.name !== resName) {
-//   //     return NextResponse.redirect(new URL(`/${resName}`, request.url));
-//   //   }
-//   // }
+//     try {
+//       const verifyResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-ownership`, {
+//         method: 'POST',
+//         headers: {
+//           'Content-Type': 'application/json',
+//         },
+//         body: JSON.stringify({
+//           userId: token?.id
+//         })
+//       })
+      
+//       const { verified } = await verifyResponse.json()
+      
+//       if (!verified) {
+//         return new NextResponse('Forbidden - Access Denied', { status: 403 })
+//       }
+//     } catch (error) {
+//       return new NextResponse('Internal Server Error', { status: 500 })
+//     }
+//   }
   
 //   return NextResponse.next()
 // }

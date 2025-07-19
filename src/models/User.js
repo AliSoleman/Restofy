@@ -17,11 +17,7 @@ const userSchema = new Schema(
       type : String ,
       unique : true,
       required : true,
-    },
-    role : {
-      type : String ,
-      default : "user",
-    },
+    }
   },
 );
 

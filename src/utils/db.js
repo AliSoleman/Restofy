@@ -11,7 +11,7 @@ const connect = async () => {
 
   try {
     await mongoose.connect(MONGODB_URI, {
-      dbName: "Restofy",
+      dbName: "restofy_test",
       bufferCommands: false,
       serverSelectionTimeoutMS: 30000,
       socketTimeoutMS: 45000,

@@ -2,6 +2,7 @@ import Restaurant from "@/models/Restaurant";
 import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
 import bcrypt from "bcryptjs"
+import User from "@/models/User";
 
 // GET: Fetch all restaurants
 export const GET = async (req: NextRequest) => {
@@ -21,6 +22,7 @@ export const GET = async (req: NextRequest) => {
     }
 }
 
+//don't use in frontend
 export const POST = async (req: NextRequest) => {
   try {
     await connect();
@@ -32,21 +34,27 @@ export const POST = async (req: NextRequest) => {
         { status: 400 }
       );
     }
-
+    const user = await User.findOne({email : email});
+    if (!user) {
+      return NextResponse.json(
+        { message: "No user found with this email address" , email },
+        { status: 404 }
+      );
+    }
     const isExist = await Restaurant.findOne({ email });
     if (isExist) {
       return NextResponse.json(
-        { message: "Restaurant already exists" },
+        { message: "Restaurant already exists" , isExist , user },
         { status: 400 }
       );
     }
-
     const hashedPassword = await bcrypt.hash(password, 10);
     
     const newRestaurant = new Restaurant({
       name,
       email,
-      password: hashedPassword
+      password: hashedPassword,
+      user : user._id
     });
 
     await newRestaurant.save();
@@ -65,25 +73,25 @@ export const POST = async (req: NextRequest) => {
   }
 };
 
-// PUT  : Update a restaurant's info via name
+// PUT  : Update a restaurant's info via email
 export const PUT = async (req: NextRequest) => {
     try {
         await connect();
         
         // Extract data from request body
-        const { name , ...updateData } = await req.json();
+        const { email , ...updateData } = await req.json();
 
         // Validate required fields
-        if (!name) {
+        if (!email) {
             return NextResponse.json(
-                { message: "Restaurant name is required" },
+                { message: "Restaurant email is required" },
                 { status: 400 },
             );
         }
 
         // Update the restaurant
         const updatedRestaurant = await Restaurant.findOneAndUpdate(
-             name,
+             {email},
             { $set: updateData },
             { new: true }
         );

@@ -104,21 +104,19 @@ async function handlePaymentSuccess(paymentIntent: Stripe.PaymentIntent) {
         });
         await payment.save();
         console.log("✅ Payment saved successfully:", paymentIntent.id);
-
-        // Update roll 
-        const newUser = await User.findOneAndUpdate(
-            { _id: paymentIntent.metadata.userId }, // Filter by user ID
-            { $set: { role: "restaurant" } },       // Update the role
-            { new: true }                           // Return the updated document
+ 
+        const cur_user = await User.findById(
+            paymentIntent.metadata.userId
         );
-        const res = new Resturant ({
-            email : newUser.email,
-            password : newUser.password,
-            name : newUser.name
+        const res = new Resturant({
+            email: cur_user.email,
+            password: cur_user.password,
+            name: cur_user.name,
+            user: cur_user._id
         });
         await res.save();
 
-        
+
         return NextResponse.json({ payment: paymentIntent.id });
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "unknown error";
