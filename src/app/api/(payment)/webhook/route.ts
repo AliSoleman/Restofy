@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     }
     const paymentIntent = event.data.object as Stripe.PaymentIntent;
     switch (event.type) {
-        case "payment_intent.succeeded":
+        case "payment_intent.succeeded": {
             await handlePaymentSuccess(paymentIntent);
 
             //for send Email (Payment confirmation) ;
@@ -60,16 +60,34 @@ export async function POST(request: NextRequest) {
                     from: process.env.EMAIL_SENDER,
                     to: customerEmail,
                     subject: "Payment Confirmation",
-                    text: `Thanks you , the amount of ${paymentIntent.amount} ${paymentIntent.currency} has been paid successfully !`,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+                        <h2 style="color: #4CAF50;">Payment Confirmation</h2>
+                        <p>Dear Customer,</p>
+                        <p>We're pleased to confirm that your payment of 
+                            <strong>${paymentIntent.amount} ${paymentIntent.currency.toUpperCase()}</strong> 
+                            has been successfully processed.
+                        </p>
+                        <p>Thank you for your trust in <strong>Restofy</strong>!</p>
+                        <p>If you have any questions or need assistance, feel free to reply to this email.</p>
+                        <br/>
+                        <p>Best regards,</p>
+                        <p><strong>The Restofy Team</strong></p>
+                        </div>
+                    `
                 })
 
                 console.log("Email Sended !");
 
-            } catch (error: any) {
-                console.log("error in send Email" + error);
+            } catch (error) {
+                const errorMessage =
+                    error instanceof Error ? error.message : "You have baid but we could not send an Email";
+                console.error("Stripe Error:", errorMessage);
+                return
             }
 
             break;
+        }
         case "payment_intent.created":
             console.log("payment_intent created");
             break;
@@ -113,6 +131,7 @@ async function handlePaymentSuccess(paymentIntent: Stripe.PaymentIntent) {
             password: cur_user.password,
             name: cur_user.name,
             user: cur_user._id
+
         });
         await res.save();
 

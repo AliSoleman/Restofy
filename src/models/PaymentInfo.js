@@ -4,14 +4,14 @@ const payment_info_Schema = new Schema(
   {
    paymentIntent: { type: String, required: true, unique: true },
     amount: { type: Number, required: true },
-    status: { type: String, required: true },
+    status: { type: String, required: true ,default :"Not-Payed" },
     currency: { type: String, required: true },
     customerEmail: {
       type: String,
       required: true,
     },
     userId: { type: String, ref: "User" },
-    region: { type: String, required: true },
+    region: { type: String },
   },
   {
     timestamps: true,

@@ -13,11 +13,29 @@ const userSchema = new Schema(
       type: String,
       required: false,
     },
-    name : {
-      type : String ,
-      unique : true,
-      required : true,
-    }
+    name: {
+      type: String,
+      unique: true,
+      required: true,
+    },
+    //forget password
+    resetCode: {
+      type: String
+    },
+    resetCodeExpires: {
+      type: Date
+    },
+    resetAttemptCount: {
+      type: Number,
+      default: 0
+    },
+    resetLastAttempt: {
+      type: Date
+    },
+
+    resetCodeSentAt: {
+      type: Date
+    },
   },
 );
 
