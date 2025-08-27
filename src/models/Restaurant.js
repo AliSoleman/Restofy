@@ -2,17 +2,33 @@ import mongoose from "mongoose";
 
 const RestaurantSchema = new mongoose.Schema(
   {
-    email: {
-      type: String,
-      required: true,
+    ////////////////////
+    metadata: {
+        customer_email: {
+            type: String,
+            required: true,
+            unique: true,
+            trim: true,
+            lowercase: true,
+            match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email']
+        },
     },
+    subscriptionId: {
+        type: String,
+        required: true
+    },
+    isActive: {
+        type: Boolean,
+        default: false
+    },
+    /////////////////////////////
     password: {
       type: String,
-      required: true,
+      //required: true,
     },
     name: {
       type: String,
-      required: true,
+      //required: true,
       unique: true
     },
     logo: {
