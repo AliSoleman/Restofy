@@ -222,12 +222,12 @@ export default function CheckoutPage() {
                       <div className="relative">
                         <FormControl>
                           <div className="flex">
-                            <div   className=" gap-10 "  {...field} >
+                            {/* <div   className=" gap-10 "  {...field} >
                               <AddAccountPopup img="/resources/mtn.png" />
                             </div>
                             <div   className=" gap-10 "   {...field} >
                               <AddAccountPopup img="/resources/syriatel.png" />
-                            </div>
+                            </div> */}
                             <div className=" gap-10 " {...field}>
                               <AddAccountPopup img="/resources/albaraka.png" />
                             </div>  
