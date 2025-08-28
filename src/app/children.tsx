@@ -7,20 +7,25 @@ import store from "@/redux/store";
 import { QueryClientProvider } from "@tanstack/react-query";
 import queryClient from "@/query/queryClient";
 import { Footer, NavBar } from "@/components";
-const children =  ({ children }: { children: any }) => {
-  
+import AuthProvider from "@/utils/SessionProvider";
+
+const children = ({ children }: { children: any }) => {
   return (
-    <div className='bg-Fwhite font-robo'>
-    <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-      <NavBar/>
-        {/* <AnimatePresence mode="wait"  > */}
-          {children}
-        {/* </AnimatePresence> */}
-        <Footer/>
-      </QueryClientProvider>
-    </Provider>
-    </div>
+    <AuthProvider>
+      <div className='bg-Fwhite font-robo'>
+        <Provider store={store}>
+          <QueryClientProvider client={queryClient}>
+            <NavBar/>
+            {/* <AnimatePresence mode="wait"> */}
+              {children}
+            {/* </AnimatePresence> */}
+            <div id="contact">
+              <Footer/>
+            </div>
+          </QueryClientProvider>
+        </Provider>
+      </div>
+    </AuthProvider>
   )
 }
 

@@ -1,37 +1,57 @@
-import mongoose from "mongoose"
-//test for push
-const ResturantSchema = new mongoose.Schema (
-    {
-        email : {
-            type : String ,
-            required : true,
-        },
-        password : {
-            type : String, 
-            required : true,
-        },
-        name : {
-            type : String , 
-            required : true,
-        },
-        logo : {
-            type : String,
-        },
-        info : {
-            type : String,
-        },
-        open : {
-            type : Boolean,
-        },
-        role : {
-            type : String,
-            default : "resturant",
-        },
-        time : {
-            type : Date,
-        },
+import mongoose from "mongoose";
 
-    }
+const RestaurantSchema = new mongoose.Schema(
+  {
+    ////////////////////
+    metadata: {
+        customer_email: {
+            type: String,
+            required: true,
+            unique: true,
+            trim: true,
+            lowercase: true,
+            match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email']
+        },
+    },
+    subscriptionId: {
+        type: String,
+        required: true
+    },
+    isActive: {
+        type: Boolean,
+        default: false
+    },
+    /////////////////////////////
+    name: {
+      type: String,
+      //required: true,
+      unique: true
+    },
+    email : {
+     type : String
+    },
+    logo: {
+      type: String,
+      default: ""
+    },
+    info: {
+      type: String,
+      default: ""
+    },
+    open: {
+      type: Boolean,
+      default: true
+    },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    time: {
+      type: Date,
+    },
+  },
+  { timestamps: true } // Added timestamps option
 );
-const Resturant = mongoose.models.Restaurant || mongoose.model("Restaurant" , ResturantSchema );
-export default Resturant;
+const Restaurant = mongoose.models.Restaurant || mongoose.model("Restaurant", RestaurantSchema);
+
+export default Restaurant;

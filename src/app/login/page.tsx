@@ -1,14 +1,16 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from 'motion/react';
+import { signIn } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox"; // If you have a Checkbox component
+import { Checkbox } from "@/components/ui/checkbox";
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebookSquare, FaApple, FaLock, FaEnvelope ,FaEye, FaEyeSlash } from "react-icons/fa";
 import Link from "next/link";
@@ -23,8 +25,29 @@ const formSchema = z
   
 
 const Page = () => {
-
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [registeredUser, setRegisteredUser] = useState(false);
+
+  useEffect(() => {
+    // Check if user was redirected from successful registration
+    if (searchParams.get('registered') === 'true') {
+      setRegisteredUser(true);
+    }
+    
+    // Check for authentication error
+    const error = searchParams.get('error');
+    if (error) {
+      if (error === 'CredentialsSignin') {
+        setError('Invalid email or password');
+      } else {
+        setError('An error occurred during login');
+      }
+    }
+  }, [searchParams]);
 
   // 2) Use the form
   const form = useForm<z.infer<typeof formSchema>>({
@@ -37,9 +60,32 @@ const Page = () => {
   });
 
   // 3) Submit handler
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const result = await signIn("credentials", {
+        redirect: false,
+        email: values.email,
+        password: values.password,
+      });
+
+      if (result?.error) {
+        setError("Invalid email or password");
+        return;
+      }
+
+      // Login successful, redirect to home page
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      setError("An error occurred during login");
+    } finally {
+      setIsLoading(false);
+    }
   }
+  
   return (
     <div className='relative bg-[url(/resources/loginPic1.webp)] bg-cover bg-center w-screen h-[calc(100vh-70px)] scale-[-1]'>
       
@@ -79,7 +125,22 @@ const Page = () => {
             >
               <FaApple />
             </a>
-          </div>  
+          </div>
+          
+          {/* Success message after registration */}
+          {registeredUser && (
+            <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded">
+              Registration successful! Please login with your credentials.
+            </div>
+          )}
+          
+          {/* Error message */}
+          {error && (
+            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+              {error}
+            </div>
+          )}
+          
           <div className="mx-auto w-[75%]">
           {/* The Form */}
           <Form {...form}>
@@ -175,8 +236,9 @@ const Page = () => {
               <Button
                 type="submit"
                 className="bg-orange-500 hover:bg-orange-600 w-full text-white"
+                disabled={isLoading}
               >
-                LogIn
+                {isLoading ? "Logging in..." : "Log In"}
               </Button>
             </form>
           </Form>

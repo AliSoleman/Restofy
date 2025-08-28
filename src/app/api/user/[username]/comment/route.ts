@@ -5,16 +5,29 @@ import CommentHome from "@/models/CommentHome";
 //add new comment to homepage
 export const POST = async (request: NextRequest) => {
     try {
+        
         await connect();
-        const {pathname} = new URL (request.url);
-        const[,,username,] = pathname.split("/");
-        const user = await User.findOne({ name: username });
+        
+        const { pathname } = new URL(request.url);
+        const parts = pathname.split('/');
+        const encodedUsername = parts[3];
+        const decodedUsername = decodeURIComponent(encodedUsername);
+        
+        const user = await User.findOne({ name: decodedUsername });
+        
         if (!user) {
             return NextResponse.json(
-                { message: "Invalid User name" },
-                { status: 400 },
+                { 
+                    message: "User is not exist",
+                    receivedEncoded: encodedUsername,
+                    receivedDecoded: decodedUsername,
+                    searchedInDB: decodedUsername
+                },
+                { status: 404 }
             );
         }
+
+
         const createdAt = new Date();
         const { content } = await request.json();
         const isAvailable = true;

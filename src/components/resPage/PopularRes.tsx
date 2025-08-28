@@ -2,6 +2,7 @@ import React from 'react'
 import {TheCard} from '@/components'
 import { ResPopular } from '@/utils/resPopular'
 import { motion } from 'motion/react';
+import Link from 'next/link';
 
 const PopularRes = () => {
     return (
@@ -30,7 +31,9 @@ const PopularRes = () => {
                  key={index} 
                  className="p-1 w-[100%]"
                  >
-                  <TheCard items={ResPopulars}/>
+                  <Link href={`/demo/product-details`} scroll={false}>
+                   <TheCard items={ResPopulars}/>
+                  </Link>
                 </motion.div>
     
               ))}

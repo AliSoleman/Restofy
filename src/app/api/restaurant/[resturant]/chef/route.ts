@@ -8,7 +8,9 @@ export const GET = async (req : NextRequest) => {
     try {
       await connect();
       const {pathname} = new URL(req.url);
-      const [ , , resName , ] = pathname.split("/");
+      const p = pathname.split("/");
+      const encodedName = p[3];
+      const resName = decodeURIComponent(encodedName);
       const res = await Resturant.findOne({name : resName});
       if ( !res ) {
         return NextResponse.json(

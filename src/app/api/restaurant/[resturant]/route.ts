@@ -24,7 +24,7 @@ export const GET = async (req: NextRequest) => {
       );
     }
     return NextResponse.json(
-      { message: "Snacks : ", snacks },
+      { message: `the number of snacks is ${snacks.length} `, snacks },
       { status: 200 },
     );
   } catch (error) {
@@ -42,7 +42,7 @@ export const POST = async (request: NextRequest) => {
     await connect();
     const { pathname } = new URL(request.url);
     const rest_name = pathname.split("/").pop();
-    const { name, info, rate, img, price, isAvailable , type , popular  } = await request.json();
+    const { name, info, rate, img, price, isAvailable, type, popular } = await request.json();
     const res = await Restaurant.findOne({ name: rest_name });
     if (!res) {
       return NextResponse.json(
@@ -50,8 +50,8 @@ export const POST = async (request: NextRequest) => {
         { status: 404 },
       )
     }
-    
-    const existingSnack = await Snack.findOne({ name: name , restaurant : res._id });
+
+    const existingSnack = await Snack.findOne({ name: name, restaurant: res._id });
     if (existingSnack) {
       return NextResponse.json(
         { message: "Snack already existing" },
@@ -66,11 +66,12 @@ export const POST = async (request: NextRequest) => {
       isAvailable,
       img,
       type,
-      popular
+      popular,
+      restaurant: res._id
     });
     await newSnack.save();
     return NextResponse.json(
-      { message: "Snack created successfully" },
+      { message: "Snack created successfully", newSnack },
       { status: 200 },
     );
 

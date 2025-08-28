@@ -19,7 +19,7 @@ export const GET = async () => {
          { status: 200 }
       );
       
-   } catch( error : unknown ) {
+   } catch( error ) {
       const errorMessage = error instanceof Error ? error.message : "Unkown error";
       return NextResponse.json(
         {message : "Something went wrong" , errorMessage },

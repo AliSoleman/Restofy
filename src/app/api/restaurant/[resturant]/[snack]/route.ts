@@ -8,12 +8,17 @@ export const GET = async (request: NextRequest) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
-        const [, , rest_name, snack_name] = pathname.split("/");
+        const [, , , encodedRestaurantName , encodedSnackName] = pathname.split("/");
 
+        // Decode the URL-encoded snack name (e.g., "Grilled%20Chicken" → "Grilled Chicken")
+        const snack_name = decodeURIComponent(encodedSnackName);
+
+        const rest_name = decodeURIComponent(encodedRestaurantName);
+        
         const res = await Resturant.findOne({ name: rest_name });
         if (!res) {
             return NextResponse.json(
-                { message: "Restaurant not found" },
+                { message: "Restaurant not found" , rest_name },
                 { status: 404 }
             );
         }
@@ -25,13 +30,13 @@ export const GET = async (request: NextRequest) => {
         });
         if (!snack) {
             return NextResponse.json(
-                { message: "Snack not found" },
+                { message: "Snack not found" , snack_name },
                 { status: 404 }
             );
         }
 
         return NextResponse.json(
-            { message: "Snacks fetched successfully", snack },
+            { message: "Snack fetched successfully", snack },
             { status: 200 }
         );
     } catch (error: unknown) {

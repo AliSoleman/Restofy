@@ -1,17 +1,26 @@
-import mongoose from "mongoose"
-const connect = async() => {
-    // Singleton
-    if ( mongoose.connections[0].readyState )  return ;
-    try{
-        await mongoose.connect(process.env.MONGO_DB, {
-            useNewUrlParser: true,
-            useUnifiedTopology: true,
-          });
-          console.log("Mongo Connection successfully established.");
-    }
-    catch (error) {
-        console.log(error);
-        throw new Error("Error connecting to Mongoose");
-    }
-}
+import mongoose from "mongoose";
+
+const MONGODB_URI = process.env.MONGO_DB;
+
+const connect = async () => {
+  // Check if already connected
+  if (mongoose.connection.readyState === 1) {
+    console.log("✅ Already connected to MongoDB");
+    return;
+  }
+
+  try {
+    await mongoose.connect(MONGODB_URI, {
+      dbName: "forget-password",
+      bufferCommands: false,
+      serverSelectionTimeoutMS: 30000,
+      socketTimeoutMS: 45000,
+    });
+    console.log("✅ Connected to MongoDB");
+  } catch (error) {
+    console.error("❌ MongoDB connection error:", error.message);
+    throw error;
+  }
+};
+
 export default connect;

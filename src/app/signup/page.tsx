@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from 'motion/react';
+import { useRouter } from "next/navigation";
 
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -30,9 +31,11 @@ const formSchema = z
   });
 
 const Page = () => {
-
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   // 2) Use the form
   const form = useForm<z.infer<typeof formSchema>>({
@@ -47,8 +50,36 @@ const Page = () => {
   });
 
   // 3) Submit handler
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: values.username,
+          email: values.email,
+          password: values.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Registration failed");
+      }
+
+      // Registration successful, redirect to login page
+      router.push("/login?registered=true");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
 
@@ -92,6 +123,12 @@ const Page = () => {
               <FaApple />
             </a>
           </div>  
+          {/* Error message */}
+          {error && (
+            <div className="bg-red-100 mb-4 p-3 border border-red-400 rounded text-red-700">
+              {error}
+            </div>
+          )}
           <div className="mx-auto w-[75%]">
             
           {/* The Form */}
@@ -227,8 +264,9 @@ const Page = () => {
               <Button
                 type="submit"
                 className="bg-orange-500 hover:bg-orange-600 w-full text-white"
+                disabled={isLoading}
               >
-                SignUp
+                {isLoading ? "Signing up..." : "Sign Up"}
               </Button>
             </form>
           </Form>

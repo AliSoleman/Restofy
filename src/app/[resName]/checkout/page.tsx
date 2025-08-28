@@ -85,12 +85,13 @@ export default function CheckoutPage() {
                   name="userName"
                   render={({ field }) => (
                     <FormItem className="w-full text-left">
-                      <FormLabel className="!text-black">User Name</FormLabel>
+                      <FormLabel className="!text-black">Email</FormLabel>
                       <div className="relative">
                         <FaUserAlt className="top-1/2 left-3 absolute text-gray-400 -translate-y-1/2" />
                         <FormControl>
                           <Input
-                            placeholder="JohnDoe"
+                            required
+                            placeholder="JohnDoe@gmail.com"
                             {...field}
                             className="-mt-1 pl-9"
                           />

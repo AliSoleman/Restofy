@@ -3,6 +3,7 @@ import {Menu, TheCard} from '@/components'
 import { MenuTypes} from '@/utils/selectionMenu' 
 import { SpecialOffers} from '@/utils/SpecialOffer' 
 import { motion } from 'motion/react';
+import Link from 'next/link';
 
 const SpecialOffer = () => {
 
@@ -34,7 +35,9 @@ const SpecialOffer = () => {
              key={index} 
              className="p-1 w-[100%]"
              >
-              <TheCard items={SpecialOffer}/>
+              <Link href={`/demo/product-details`} scroll={false}>
+                <TheCard items={SpecialOffer}/>
+              </Link>
             </motion.div>
 
           ))}

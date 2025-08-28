@@ -12,7 +12,7 @@ const OrderSchema = new mongoose.Schema (
         },
         amount : {
             type : Number,
-            required : true,
+            require : true
         },
         snacks: {
             type: [String], // Array of snack names
