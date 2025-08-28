@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
         const event = stripe.webhooks.constructEvent(
             body,
             signature,
-            process.env.STRIPE_WEBHOOK_SECRET!
+            process.env.STRIPE_WEBHOOKS_SECRET!
         );
 
         switch (event.type) {

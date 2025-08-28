@@ -23,13 +23,13 @@ export async function POST(request: NextRequest) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: "Error in create Subscription"
+                    error: "User is not found !"
                 }, {
                 status: 400
             }
             )
         }
-        const RestaurantName = user.name;
+        const RestaurantName =  user.name;
         const planPrices = {
             basic: 1999,
             premium: 4999,
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
                 enabled: true,
             }
         });
-
+        console.log(1);
         const subscription = new Subscription({
             customer_email: paymentIntent.metadata.customer_email,
             restaurantId: `rest_${Date.now()}`,
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
             currency: 'usd',
             features: getPlanFeatures(planType)
         });
-
+        console.log(2)
         await subscription.save();
 
         const restaurant = new Restaurant({
