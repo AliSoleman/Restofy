@@ -36,7 +36,7 @@ export const GET = async (request: NextRequest) => {
         }
 
         return NextResponse.json(
-            { message: "Snacks fetched successfully", snack },
+            { message: "Snack fetched successfully", snack },
             { status: 200 }
         );
     } catch (error: unknown) {

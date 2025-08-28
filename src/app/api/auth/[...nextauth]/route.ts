@@ -4,6 +4,29 @@ import bcrypt from "bcryptjs";
 import connect from "@/utils/db";
 import User from "@/models/User";
 
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      name?: string | null;
+      email?: string | null;
+      image?: string | null;
+    };
+  }
+
+  interface User {
+    id: string;
+    name?: string | null;
+    email?: string | null;
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id: string;
+  }
+}
+
 const handler = NextAuth({
   providers: [
     CredentialsProvider({
@@ -46,7 +69,6 @@ const handler = NextAuth({
             id: user._id.toString(),
             name: user.name,
             email: user.email,
-            role: user.role || "user",
           };
         } catch (error ) {
           const errorMessage = error instanceof Error ? error.message : "unknown error";
@@ -60,7 +82,6 @@ const handler = NextAuth({
       // Pass additional user information to the token
       if (user) {
         token.id = user.id;
-        token.role = user.role ;
       }
       return token;
     },
@@ -68,7 +89,6 @@ const handler = NextAuth({
       // Make user information available in the session
       if (token && session.user) {
         session.user.id = token.id;
-        session.user.role = token.role;
       }
       return session;
     },
