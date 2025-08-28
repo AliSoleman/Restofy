@@ -22,14 +22,13 @@ const RestaurantSchema = new mongoose.Schema(
         default: false
     },
     /////////////////////////////
-    password: {
-      type: String,
-      //required: true,
-    },
     name: {
       type: String,
       //required: true,
       unique: true
+    },
+    email : {
+     type : String
     },
     logo: {
       type: String,

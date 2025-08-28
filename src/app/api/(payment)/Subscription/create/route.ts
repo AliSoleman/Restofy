@@ -4,6 +4,7 @@ import Restaurant from '@/models/Restaurant';
 import Subscription from "@/models/Subscription";
 import { stripe } from '@/lib/stripe/client';
 import { NextRequest, NextResponse } from "next/server";
+import User from '@/models/User';
 
 export async function POST(request: NextRequest) {
     try {
@@ -16,7 +17,19 @@ export async function POST(request: NextRequest) {
         }
         await connect();
 
-        const { RestaurantName, planType ,email ,password } = await request.json();
+        const { planType, email } = await request.json();
+        const user = await User.findOne({ email: email });
+        if (!user) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: "Error in create Subscription"
+                }, {
+                status: 400
+            }
+            )
+        }
+        const RestaurantName = user.name;
         const planPrices = {
             basic: 1999,
             premium: 4999,
@@ -31,7 +44,7 @@ export async function POST(request: NextRequest) {
             metadata: {
                 RestaurantName,
                 planType,
-                customer_email : email,
+                customer_email: email,
             },
             automatic_payment_methods: {
                 enabled: true,
@@ -39,7 +52,7 @@ export async function POST(request: NextRequest) {
         });
 
         const subscription = new Subscription({
-            customer_email : paymentIntent.metadata.customer_email,
+            customer_email: paymentIntent.metadata.customer_email,
             restaurantId: `rest_${Date.now()}`,
             planType,
             paymentIntentId: paymentIntent.id,
@@ -54,12 +67,13 @@ export async function POST(request: NextRequest) {
 
         const restaurant = new Restaurant({
             name: RestaurantName,
+            email: email,
+            user : user._id,
             subscriptionId: subscription.id.toString(),
             isActive: false,
-            metadata:{
-                customer_email : paymentIntent.metadata.customer_email
+            metadata: {
+                customer_email: paymentIntent.metadata.customer_email
             },
-            password,
         });
 
         await restaurant.save();

@@ -4,7 +4,6 @@ import Payment from '@/models/Payment';
 import connect from '@/utils/db';
 import { Logger } from '@/lib/utils/logging';
 import nodemailer from 'nodemailer';
-
 export async function POST(request: NextRequest) {
     try {
         //ClientIP verification

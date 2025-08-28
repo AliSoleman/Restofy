@@ -16,8 +16,9 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ verified: !!rest });
   } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "";
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { error: 'Internal Server Error' , errorMessage },
       { status: 500 }
     )
   }

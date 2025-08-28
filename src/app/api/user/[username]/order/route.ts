@@ -98,7 +98,7 @@ export const GET = async (request: NextRequest) => {
 
     if (orders.length === 0) {
       return NextResponse.json(
-        { message: "User has not made any orders", orders: [] },
+        { message: "User has not made any order", orders: [] },
         { status: 200 }
       );
     }
