@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const page = () => {
+const Page = () => {
   const pathname = usePathname();
   const part =pathname.split('/');
 
@@ -102,4 +102,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

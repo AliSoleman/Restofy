@@ -52,7 +52,7 @@ const PaymentSchema: Schema = new Schema({
         customer_email: {
             type: String,
             required: true,
-            unique: true,
+            // unique: true,
             trim : true ,
             lowercase  : true , 
             match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email']

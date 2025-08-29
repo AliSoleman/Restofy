@@ -14,7 +14,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import Image from "next/image";
 
 const formSchema = z.object({
@@ -59,8 +59,10 @@ export function AddAccountPopup({ img }: { img: string }) {
         </div>
       </DialogTrigger>
       <DialogContent className="max-w-md p-6 bg-white rounded-lg shadow-lg">
+        <DialogTitle className="text-2xl font-semibold text-gray-800 text-center mb-4">
+          Add Account
+        </DialogTitle>
         <div className="text-center mb-4">
-          <h2 className="text-2xl font-semibold text-gray-800">Add Account</h2>
           <div className="mt-4 flex justify-center">
             <div className="mt-2 w-[75%] h-[120px] object-cover bg-cover">
               <Image
