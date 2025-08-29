@@ -17,6 +17,10 @@ export const Pages=[
         link:"restaurant",
         path: "/"
     },{
+        name: 'Subscriptions',
+        link:"subscriptions",
+        path: "/subscriptions"
+    },{
         name: 'Testimonials',
         link:"testimonials",
         path: "/"
