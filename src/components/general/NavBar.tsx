@@ -16,7 +16,10 @@ const NavBar = () => {
     const navPages = (pathname === '/' || pathname === '/login' || pathname === '/signup') ? Pages : PagesRes;
 
     const handleScroll = (id: string, targetPath: string) => {
-        if (pathname === targetPath) {
+        // Check if it's the subscriptions page
+        if (targetPath === '/subscriptions') {
+          window.location.href = targetPath
+        } else if (pathname === targetPath) {
           const element = document.getElementById(id)
           if (element) {
             element.scrollIntoView({ behavior: 'smooth' })
