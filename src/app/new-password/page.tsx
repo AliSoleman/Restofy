@@ -30,7 +30,6 @@ const NewPasswordPage = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get('email') || '';
-  const code = searchParams.get('code') || '';
   
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -60,20 +59,26 @@ const NewPasswordPage = () => {
         },
         body: JSON.stringify({ 
           email, 
-          code, 
           newPassword: values.password 
         }),
       });
 
+      const data = await response.json();
+
       if (response.ok) {
+        console.log(data.message);
         setSuccess(true);
         // Redirect to login after 3 seconds
         setTimeout(() => {
           router.push('/login?reset=success');
         }, 3000);
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || "Failed to reset password");
+        // Handle different error messages from API
+        if (data.message && data.message.includes("matches the old password")) {
+          setError("New password cannot be the same as your current password");
+        } else {
+          setError(data.error || data.message || "Failed to reset password");
+        }
       }
     } catch {
       setError("An error occurred while resetting password");
@@ -175,14 +180,15 @@ const NewPasswordPage = () => {
                             type={showPassword ? "text" : "password"}
                             placeholder="Enter new password"
                             {...field}
-                            className="-mt-1 px-9"
+                            className="-mt-1 pl-9 pr-10"
                             disabled={isLoading}
                           />
                         </FormControl>
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="top-1/2 right-3 absolute text-gray-400 hover:text-gray-600 -translate-y-1/2"
+                          className="top-1/2 right-3 absolute text-gray-400 hover:text-gray-600 -translate-y-1/2 z-10 cursor-pointer p-1"
+                          tabIndex={-1}
                         >
                           {showPassword ? <FaEye /> : <FaEyeSlash />}
                         </button>
@@ -228,14 +234,15 @@ const NewPasswordPage = () => {
                             type={showConfirmPassword ? "text" : "password"}
                             placeholder="Confirm new password"
                             {...field}
-                            className="-mt-1 px-9"
+                            className="-mt-1 pl-9 pr-10"
                             disabled={isLoading}
                           />
                         </FormControl>
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="top-1/2 right-3 absolute text-gray-400 hover:text-gray-600 -translate-y-1/2"
+                          className="top-1/2 right-3 absolute text-gray-400 hover:text-gray-600 -translate-y-1/2 z-10 cursor-pointer p-1"
+                          tabIndex={-1}
                         >
                           {showConfirmPassword ? <FaEye /> : <FaEyeSlash />}
                         </button>

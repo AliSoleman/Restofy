@@ -37,7 +37,6 @@ const ForgetPasswordPage = () => {
     setError(null);
     
     try {
-      // Here you would typically call your API to send reset email
       const response = await fetch('/api/forgetPassword/send_reset_code', {
         method: 'POST',
         headers: {
@@ -46,15 +45,17 @@ const ForgetPasswordPage = () => {
         body: JSON.stringify({ email: values.email }),
       });
 
+      const data = await response.json();
+      
       if (response.ok) {
+        console.log(data.Message);
         setSuccess(true);
         // Redirect to OTP page after 2 seconds
         setTimeout(() => {
           router.push(`/otp?email=${encodeURIComponent(values.email)}`);
         }, 2000);
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || "Failed to send reset code");
+        setError(data.Message || data.message || "Failed to send reset code");
       }
     } catch  {
       setError("An error occurred while sending the reset code");

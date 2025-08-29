@@ -99,12 +99,13 @@ const OTPPage = () => {
         body: JSON.stringify({ email, code: otp }),
       });
 
-      if (response.ok) {
+      const data = await response.json();
+
+      if (response.ok && data.success) {
         // Redirect to new password page
         router.push(`/new-password?email=${encodeURIComponent(email)}&code=${otp}`);
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || "Invalid verification code");
+        setError(data.error || data.Message || "Invalid verification code");
       }
     } catch {
       setError("An error occurred while verifying the code");
@@ -127,10 +128,13 @@ const OTPPage = () => {
         body: JSON.stringify({ email }),
       });
 
+      const data = await response.json();
+
       if (response.ok) {
         setCountdown(60);
+        console.log(data.Message);
       } else {
-        setError("Failed to resend code");
+        setError(data.Message || data.message || "Failed to resend code");
       }
     } catch {
       setError("An error occurred while resending the code");
