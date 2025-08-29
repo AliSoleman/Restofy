@@ -34,10 +34,6 @@ const RestaurantSchema = new mongoose.Schema(
       type: String,
       default: ""
     },
-    rate : {
-      type : Number ,
-      default : 0
-    },
     info: {
       type: String,
       default: ""

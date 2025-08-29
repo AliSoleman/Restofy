@@ -13,7 +13,7 @@ export const GET = async () => {
         const restaurantsWithStats = await Restaurant.aggregate([
             {
                 $lookup: {
-                    from: "Snack",
+                    from: "snacks",
                     localField: "_id",
                     foreignField: "restaurant",
                     as: "snacks"
@@ -23,7 +23,14 @@ export const GET = async () => {
                 $project: {
                     name: 1,
                     email: 1,
-                    logo : 1,
+                    logo: 1,
+                    rate: {
+                        $cond: {
+                            if: { $gt: [{ $size: "$snacks" }, 0] },
+                            then: { $divide: [{ $sum: "$snacks.rate" }, { $size: "$snacks" }] },
+                            else: 0
+                        }
+                    },
                     totalUsers: { $sum: "$snacks.numberOfUser" },
                     snackCount: { $size: "$snacks" }
                 }
@@ -46,54 +53,55 @@ export const GET = async () => {
     }
 }
 
-//don't use in frontend
-export const POST = async (req: NextRequest) => {
-  try {
-    await connect();
-    const { name, email } = await req.json();
+// //don't use in frontend
+// export const POST = async (req: NextRequest) => {
+//   try {
+//     await connect();
+//     const { name, email , logo } = await req.json();
 
-    if (!name || !email) {
-      return NextResponse.json(
-        { message: "Name, email, and password are required" },
-        { status: 400 }
-      );
-    }
-    const user = await User.findOne({email : email});
-    if (!user) {
-      return NextResponse.json(
-        { message: "No user found with this email address" , email },
-        { status: 404 }
-      );
-    }
-    const isExist = await Restaurant.findOne({ email });
-    if (isExist) {
-      return NextResponse.json(
-        { message: "Restaurant already exists" , isExist , user },
-        { status: 400 }
-      );
-    }
+//     if (!name || !email) {
+//       return NextResponse.json(
+//         { message: "Name, email, and password are required" },
+//         { status: 400 }
+//       );
+//     }
+//     const user = await User.findOne({email : email});
+//     if (!user) {
+//       return NextResponse.json(
+//         { message: "No user found with this email address" , email },
+//         { status: 404 }
+//       );
+//     }
+//     const isExist = await Restaurant.findOne({ email });
+//     if (isExist) {
+//       return NextResponse.json(
+//         { message: "Restaurant already exists" , isExist , user },
+//         { status: 400 }
+//       );
+//     }
 
-    const newRestaurant = new Restaurant({
-      name,
-      email,
-      user : user._id
-    });
+//     const newRestaurant = new Restaurant({
+//       name,
+//       email,
+//       logo,
+//       user : user._id
+//     });
 
-    await newRestaurant.save();
+//     await newRestaurant.save();
 
-    return NextResponse.json(
-      { message: "Restaurant created successfully" },
-      { status: 201 } // Changed to 201 for resource creation
-    );
+//     return NextResponse.json(
+//       { message: "Restaurant created successfully" },
+//       { status: 201 } // Changed to 201 for resource creation
+//     );
 
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
-    return NextResponse.json(
-      { message: errorMessage },
-      { status: 500 }
-    );
-  }
-};
+//   } catch (error) {
+//     const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+//     return NextResponse.json(
+//       { message: errorMessage },
+//       { status: 500 }
+//     );
+//   }
+// };
 
 // PUT  : Update a restaurant's info via email
 export const PUT = async (req: NextRequest) => {
