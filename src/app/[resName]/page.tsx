@@ -1,5 +1,5 @@
 'use client'
-import { AboutMain, Hero, SpecialOffer, TestimonialMain ,MenuRes,PopularRes, ChefRes } from '@/components'
+import { AboutMain, Hero, SpecialOffer ,MenuRes,PopularRes, ChefRes, TestimonialRes } from '@/components'
 import React, { useEffect } from 'react'
 
 const Page = () => {
@@ -50,7 +50,7 @@ const Page = () => {
       </div>
 
       <div id="testimonialsRes">
-        <TestimonialMain/>
+        <TestimonialRes/>
       </div>
 
         
