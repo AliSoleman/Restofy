@@ -34,7 +34,7 @@ const RestaurantCard = ({ image , name , starNum , dish , client , link }: { ima
                     </div>
                 </div>
                 <div className='mt-5 w-full text-blue-600 text-left'>
-                    <a href='#'>{link}</a>
+                    <a href={`mailto:${link}`}>{link}</a>
                 </div>
             </div>
 
