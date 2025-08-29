@@ -45,7 +45,11 @@ const Page = () => {
 
   return (
     <div className="mb-8">
-      <h1 className="text-2xl text-bold ml-12">Cart</h1>
+      <div className="flex items-center justify-center mb-8">
+        <h1 className="text-4xl font-bold text-gray-800 bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
+          🛒 Your Cart
+        </h1>
+      </div>
       {item.length > 0 && (
         <div className="mx-[10%]">
 
@@ -65,7 +69,7 @@ const Page = () => {
                 key={index}
                 className="p-1 w-[100%]"
               >
-                <TheCard items={SpecialOffer} />
+                <TheCard items={SpecialOffer} isCartPage={true} />
               </motion.div>
             ))}
           </div>

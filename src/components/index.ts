@@ -13,3 +13,11 @@ export {default as TheCard} from './resPage/TheCard'
 export {default as MenuRes} from './resPage/MenuRes'
 export {default as PopularRes} from './resPage/PopularRes'
 export {default as ChefRes} from './resPage/ChefRes'
+
+// Subscription Components
+export {default as PricingCard} from './subscription/PricingCard'
+export {default as FAQItem} from './subscription/FAQItem'
+export {default as BillingToggle} from './subscription/BillingToggle'
+export {default as FeatureComparisonTable} from './subscription/FeatureComparisonTable'
+export {default as SubscriptionDashboard} from './subscription/SubscriptionDashboard'
+export {default as SubscriptionDialog} from './subscription/SubscriptionDialog'
