@@ -27,24 +27,28 @@ export default function RestaurantManagement() {
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState('');
 
-  // Simulate API call to get restaurant data
+
   useEffect(() => {
     const fetchRestaurantData = async () => {
       try {
         setIsLoading(true);
-        // In a real app, you would call your API here
-        // const data = await getRestaurantInfo(restaurantName);
 
-        // Simulated response
-        setTimeout(() => {
-          setRestaurant({
-            name: restaurantName,
-            logo: '/logo-placeholder.png',
-            info: 'A fine dining restaurant specializing in international cuisine',
-            open: true
-          });
-          setIsLoading(false);
-        }, 1000);
+        const res = await fetch(`/api/restaurant/${restaurantName}/editRestaurant`, {
+          method: 'GET',
+        });
+
+        if (!res.ok) throw new Error('Failed to fetch restaurant data');
+
+        const data = await res.json();
+
+        setRestaurant({
+          name: data.restaurant.name,
+          logo: data.restaurant.logo || '',
+          info: data.restaurant.info || '',
+          open: data.restaurant.open,
+        });
+
+        setIsLoading(false);
       } catch (error) {
         console.error('Failed to fetch restaurant data:', error);
         setIsLoading(false);
@@ -60,20 +64,26 @@ export default function RestaurantManagement() {
     setMessage('');
 
     try {
-      // In a real app, you would call your API here
-      // await updateRestaurantInfo(restaurantName, restaurant);
+      const res = await fetch(`/api/restaurant/${restaurantName}/editRestaurant`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(restaurant),
+      });
 
-      // Simulate API call
-      setTimeout(() => {
-        setMessage('Restaurant information updated successfully!');
-        setIsSaving(false);
-      }, 1500);
+      if (!res.ok) throw new Error('Failed to update restaurant');
+
+      const result = await res.json();
+      setMessage('Restaurant information updated successfully!');
     } catch (error) {
       console.error('Failed to update restaurant:', error);
       setMessage('Failed to update restaurant information.');
+    } finally {
       setIsSaving(false);
     }
   };
+
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;

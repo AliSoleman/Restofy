@@ -11,10 +11,11 @@ export const GET = async (req : NextRequest) => {
       const p = pathname.split("/");
       const encodedName = p[3];
       const resName = decodeURIComponent(encodedName);
+      console.log(resName);
       const res = await Resturant.findOne({name : resName});
       if ( !res ) {
         return NextResponse.json(
-            {message : "Invalid Restaurant Name"},
+            {message : `Invalid Restaurant Name ${resName}`},
             {status : 400},
         );
       }
@@ -43,7 +44,9 @@ export const POST = async (req : NextRequest) => {
     try {
       await connect();
       const {pathname} = new URL(req.url);
-      const [ , ,  , resName , ] = pathname.split("/");
+      const p = pathname.split("/");
+      const encodedName = p[3];
+      const resName = decodeURIComponent(encodedName);
       const res = await Resturant.findOne({name : resName});
       if ( !res ) {
         return NextResponse.json(
@@ -59,6 +62,7 @@ export const POST = async (req : NextRequest) => {
             {status : 400},
         );
       }
+      const existingChef = await Chef.findOne({})
       const chef = new Chef({
         name ,
         bio ,
@@ -86,7 +90,9 @@ export const DELETE = async (req : NextRequest) => {
     try {
       await connect();
       const {pathname} = new URL(req.url);
-      const [ , ,  , resName , ] = pathname.split("/");
+      const p = pathname.split("/");
+      const encodedName = p[3];
+      const resName = decodeURIComponent(encodedName);
       const res = await Resturant.findOne({name : resName});
       if ( !res ) {
         return NextResponse.json(

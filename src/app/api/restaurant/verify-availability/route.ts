@@ -1,6 +1,5 @@
 // app/api/restaurant/check-availability/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import connect from '@/utils/db';
 import Restaurant from '@/models/Restaurant';
 import Subscription from '@/models/Subscription';
@@ -18,7 +17,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check if restaurant exists
     const restaurant = await Restaurant.findOne({ name: restaurantName })
     if (!restaurant) {
         return NextResponse.json({ 

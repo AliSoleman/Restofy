@@ -65,7 +65,6 @@ export default function Dashboard() {
             <p className="text-gray-600 flex-grow mb-4">{card.description}</p>
             <div className="flex justify-between items-center">
               <span className={`font-medium ${card.textColor}`}>Manage →</span>
-              <span className="text-xs px-2 py-1 rounded-full bg-white bg-opacity-50">API Ready</span>
             </div>
           </div>
         ))}

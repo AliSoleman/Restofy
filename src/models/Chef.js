@@ -3,7 +3,7 @@ const ChefSchema = new mongoose.Schema (
     {
         name : {
             type : String,
-            required : true,
+            required : true
         },
         bio : {
             type : String ,
