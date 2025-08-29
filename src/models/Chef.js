@@ -5,7 +5,7 @@ const ChefSchema = new mongoose.Schema (
             type : String,
             required : true,
         },
-        info : {
+        bio : {
             type : String ,
         },
         image : {

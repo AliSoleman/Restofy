@@ -8,7 +8,8 @@ export const GET = async (req: NextRequest) => {
   try {
     await connect();
     const { pathname } = new URL(req.url);
-    const restaurantName = pathname.split('/').pop();
+    const encodedRestaurantName = pathname.split("/").pop() as string;
+    const restaurantName = decodeURIComponent(encodedRestaurantName);
     const res = await Restaurant.findOne({ name: restaurantName });
     if (!res) {
       return NextResponse.json(
@@ -41,7 +42,8 @@ export const POST = async (request: NextRequest) => {
   try {
     await connect();
     const { pathname } = new URL(request.url);
-    const rest_name = pathname.split("/").pop();
+    const encodedRestaurantName = pathname.split("/").pop() as string;
+    const rest_name = decodeURIComponent(encodedRestaurantName);
     const { name, info, rate, img, price, isAvailable, type, popular } = await request.json();
     const res = await Restaurant.findOne({ name: rest_name });
     if (!res) {

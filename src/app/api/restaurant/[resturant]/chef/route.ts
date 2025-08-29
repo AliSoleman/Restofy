@@ -43,16 +43,16 @@ export const POST = async (req : NextRequest) => {
     try {
       await connect();
       const {pathname} = new URL(req.url);
-      const [ , , resName , ] = pathname.split("/");
+      const [ , ,  , resName , ] = pathname.split("/");
       const res = await Resturant.findOne({name : resName});
       if ( !res ) {
         return NextResponse.json(
-            {message : "Invalid Restaurant Name"},
+            {message : `Invalid Restaurant Name : ${resName}` , },
             {status : 400},
         );
       }
       
-      const {name , info , image} = await req.json();
+      const {name , bio , image} = await req.json();
       if ( !name ) {
         return NextResponse.json(
             {message : "Name is required"},
@@ -61,7 +61,7 @@ export const POST = async (req : NextRequest) => {
       }
       const chef = new Chef({
         name ,
-        info ,
+        bio ,
         image,
         restaurant : res._id
       });
@@ -86,7 +86,7 @@ export const DELETE = async (req : NextRequest) => {
     try {
       await connect();
       const {pathname} = new URL(req.url);
-      const [ , , resName , ] = pathname.split("/");
+      const [ , ,  , resName , ] = pathname.split("/");
       const res = await Resturant.findOne({name : resName});
       if ( !res ) {
         return NextResponse.json(

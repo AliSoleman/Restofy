@@ -6,7 +6,7 @@ const RestaurantSchema = new mongoose.Schema(
     metadata: {
         customer_email: {
             type: String,
-            required: true,
+            //required: true,
             unique: true,
             trim: true,
             lowercase: true,
@@ -15,7 +15,7 @@ const RestaurantSchema = new mongoose.Schema(
     },
     subscriptionId: {
         type: String,
-        required: true
+        //required: true
     },
     isActive: {
         type: Boolean,
@@ -33,6 +33,10 @@ const RestaurantSchema = new mongoose.Schema(
     logo: {
       type: String,
       default: ""
+    },
+    rate : {
+      type : Number ,
+      default : 0
     },
     info: {
       type: String,
