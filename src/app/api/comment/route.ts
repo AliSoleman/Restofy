@@ -9,7 +9,7 @@ export const GET = async () => {
       const comments = await CommentHome.find({ isAvailable: true })
          .populate({
             path: 'user',
-            select: 'name', // Only select the name field from User
+            select: 'name',
             model: 'User'
          })
          .sort({ createdAt: -1 }); // sort by newest first

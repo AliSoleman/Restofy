@@ -15,9 +15,6 @@ const ProductSchema = new mongoose.Schema(
         info : {
             type : String,
         }, 
-        rate : {
-            type : Number,
-        },
         img : {
             type : String,
         },
@@ -31,6 +28,10 @@ const ProductSchema = new mongoose.Schema(
         numberOfUser : {
             type : Number , 
             default : 0,
+        },
+        rate : {
+            type : Number ,
+            default : 0
         },
         isAvailable : {
             type : Boolean , 

@@ -4,7 +4,7 @@ import React, { useEffect } from 'react'
 
 const Home = () => {
 
-  useEffect(() => {
+  useEffect(() => { 
     const hash = window.location.hash
     if (hash) {
       const id = hash.replace('#', '')
