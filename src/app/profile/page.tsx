@@ -1,11 +1,21 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 export default function ProfilePage() {
-  // Use the auth hook with required=true to redirect if not authenticated
   const { user, isLoading } = useAuth({ required: true });
+
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newName, setNewName] = useState(user?.name || "");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   if (isLoading) {
     return (
@@ -15,10 +25,48 @@ export default function ProfilePage() {
     );
   }
 
+  const handleUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
+    setIsSuccess(false);
+
+    try {
+      const res = await fetch("/api/auth/change", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: user?.email,
+          oldPassword,
+          newPassword: newPassword || undefined, // Don't send empty string
+          newName: newName !== user?.name ? newName : undefined,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Something went wrong");
+      }
+
+      setMessage("Profile updated successfully!");
+      setIsSuccess(true)
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    } catch (error: any) {
+      setMessage(error.message || "Update failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="container mx-auto py-10">
       <h1 className="text-2xl font-bold mb-6">Profile</h1>
-      
+
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -45,17 +93,59 @@ export default function ProfilePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Account Settings</CardTitle>
-            <CardDescription>Manage your account</CardDescription>
+            <CardTitle>Edit Account</CardTitle>
+            <CardDescription>Update your name or password</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-600">
-              This is a protected page that requires authentication.
-              You are currently logged in as <strong>{user?.name}</strong>.
-            </p>
+            <form onSubmit={handleUpdate} className="space-y-4">
+              <div>
+                <Label htmlFor="newName">New Name</Label>
+                <Input
+                  id="newName"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="Enter new name"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="oldPassword">Old Password</Label>
+                <Input
+                  id="oldPassword"
+                  type="password"
+                  value={oldPassword}
+                  onChange={(e) => setOldPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="newPassword">New Password</Label>
+                <Input
+                  id="newPassword"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Leave empty if not changing"
+                />
+              </div>
+
+              {message && (
+                <p
+                  className={`text-sm text-center ${isSuccess ? "text-green-600" : "text-red-500"
+                    }`}
+                >
+                  {message}
+                </p>
+              )}
+
+              <Button type="submit" disabled={loading}>
+                {loading ? "Updating..." : "Update Info"}
+              </Button>
+            </form>
           </CardContent>
         </Card>
       </div>
     </div>
   );
-} 
+}

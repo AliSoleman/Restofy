@@ -6,7 +6,7 @@ const RestaurantSchema = new mongoose.Schema(
     metadata: {
         customer_email: {
             type: String,
-            //required: true,
+            required: true,
             unique: true,
             trim: true,
             lowercase: true,
@@ -15,7 +15,7 @@ const RestaurantSchema = new mongoose.Schema(
     },
     subscriptionId: {
         type: String,
-        //required: true
+        required: true
     },
     isActive: {
         type: Boolean,
@@ -24,7 +24,7 @@ const RestaurantSchema = new mongoose.Schema(
     /////////////////////////////
     name: {
       type: String,
-      //required: true,
+      required: true,
       unique: true
     },
     email : {
@@ -49,6 +49,10 @@ const RestaurantSchema = new mongoose.Schema(
     time: {
       type: Date,
     },
+    role : {
+      type : String,
+      default : "User"
+    }
   },
   { timestamps: true } // Added timestamps option
 );

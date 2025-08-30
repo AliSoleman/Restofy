@@ -8,12 +8,10 @@ export const GET = async (request: NextRequest) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
-        const [, , , encodedRestaurantName , encodedSnackName] = pathname.split("/");
+        const p = pathname.split("/");
 
-        // Decode the URL-encoded snack name (e.g., "Grilled%20Chicken" → "Grilled Chicken")
-        const snack_name = decodeURIComponent(encodedSnackName);
-
-        const rest_name = decodeURIComponent(encodedRestaurantName);
+        const snack_name = decodeURIComponent(p[3]);
+        const rest_name = decodeURIComponent(p[4]);
         
         const res = await Resturant.findOne({ name: rest_name });
         if (!res) {
@@ -56,20 +54,31 @@ export const PATCH = async (request: NextRequest) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
-        const [, , rest_name, snack_name] = pathname.split("/");
+        const p = pathname.split("/");
+        const resName = decodeURIComponent(p[3]);
+        const snackName = decodeURIComponent(p[4]);
         
         const { name, info, rate, img, price, isAvailable , discount } = await request.json();
         
-        const res = await Resturant.findOne({ name: rest_name });
+        const res = await Resturant.findOne({ name: resName });
         if (!res) {
             return NextResponse.json(
                 { message: "Restaurant not found" },
                 { status: 404 }
             );
         }
+        if ( name != snackName ) {
+            const isExist = await Snack.findOne({restaurant : res._id , name : name});
+            if ( isExist ) {
+                return NextResponse.json(
+                    {message : "Please edit your snack name because it is already exist"},
+                    {status : 404}
+                );
+            }
+        } 
 
         const snack = await Snack.findOne({
-            name: snack_name,
+            name: snackName,
             restaurant: res._id
         });
         if (!snack) {
@@ -110,9 +119,11 @@ export const DELETE = async (request: Request) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
-        const [, , rest_name, snack_name] = pathname.split("/");
+        const p = pathname.split("/");
+        const resName = decodeURIComponent(p[3]);
+        const snackName = decodeURIComponent(p[4]);
 
-        const res = await Resturant.findOne({ name: rest_name });
+        const res = await Resturant.findOne({ name: resName });
         if (!res) {
             return NextResponse.json(
                 { message: "Restaurant not found" },
@@ -122,7 +133,7 @@ export const DELETE = async (request: Request) => {
 
 
         const snack = await Snack.findOne({
-            name: snack_name,
+            name: snackName,
             restaurant: res._id
         });
         if (!snack) {
