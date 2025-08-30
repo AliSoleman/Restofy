@@ -4,7 +4,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { FaSpinner } from 'react-icons/fa';
+import { FaSpinner, FaCreditCard, FaCalendar, FaLock } from 'react-icons/fa';
+import {
+  CardNumberElement,
+  CardExpiryElement,
+  CardCvcElement,
+  useStripe,
+  useElements,
+} from "@stripe/react-stripe-js";
 
 interface SubscriptionDialogProps {
   isOpen: boolean;
@@ -12,7 +19,12 @@ interface SubscriptionDialogProps {
   planType: string;
   planName: string;
   planPrice: number;
-  onSubscribe: (data: { restaurantName: string; email: string; planType: string }) => Promise<void>;
+  onSubscribe: (data: { 
+    restaurantName: string; 
+    email: string; 
+    planType: string;
+    paymentIntentId?: string;
+  }) => Promise<void>;
 }
 
 const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
@@ -23,6 +35,9 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
   planPrice,
   onSubscribe
 }) => {
+  const stripe = useStripe();
+  const elements = useElements();
+  
   const [formData, setFormData] = useState({
     restaurantName: '',
     email: ''
@@ -30,13 +45,16 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({
     restaurantName: '',
-    email: ''
+    email: '',
+    payment: ''
   });
+  const [paymentMessage, setPaymentMessage] = useState('');
 
   const validateForm = () => {
     const newErrors = {
       restaurantName: '',
-      email: ''
+      email: '',
+      payment: ''
     };
 
     // Validate restaurant name
@@ -80,20 +98,134 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
       return;
     }
 
+    if (!stripe || !elements) {
+      setPaymentMessage('Stripe is not loaded yet. Please try again.');
+      return;
+    }
+
     setIsLoading(true);
+    setPaymentMessage('');
+    setErrors(prev => ({ ...prev, payment: '' }));
+
+    // Get all card elements
+    const cardNumber = elements.getElement(CardNumberElement);
+    const cardExpiry = elements.getElement(CardExpiryElement);
+    const cardCvc = elements.getElement(CardCvcElement);
+
+    if (!cardNumber || !cardExpiry || !cardCvc) {
+      setPaymentMessage('Please fill in all card details');
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      await onSubscribe({
-        restaurantName: formData.restaurantName.trim(),
-        email: formData.email.trim(),
-        planType
+      // Validate card elements before proceeding
+      const cardNumberResult = await stripe.createToken(cardNumber);
+      if (cardNumberResult.error) {
+        setPaymentMessage(cardNumberResult.error.message || 'Card information is invalid');
+        setIsLoading(false);
+        return;
+      }
+
+      // Create payment intent for subscription
+      const amount = Math.round(planPrice * 100); // Convert to cents
+      const res = await fetch("/api/payment-intents", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: formData.email.trim(),
+          amount,
+          currency: "usd",
+          metadata: {
+            subscriptionType: planType,
+            restaurantName: formData.restaurantName.trim(),
+            planName: planName,
+            planPrice: planPrice,
+          },
+        }),
       });
+
+      const paymentData = await res.json();
       
-      // Reset form and close dialog on success
-      setFormData({ restaurantName: '', email: '' });
-      onClose();
+      if (!res.ok || !paymentData.success) {
+        throw new Error(paymentData.error || `API Error: ${res.status}`);
+      }
+
+      // Confirm payment
+      const result = await stripe.confirmCardPayment(paymentData.clientSecret, {
+        payment_method: {
+          card: cardNumber,
+          billing_details: {
+            email: formData.email.trim(),
+            name: formData.restaurantName.trim(),
+          },
+        },
+      });
+
+      if (result.error) {
+        // Handle different types of Stripe errors
+        let errorMessage = "حدث خطأ في الدفع";
+        
+        switch (result.error.code) {
+          case 'incomplete_number':
+            errorMessage = "رقم البطاقة غير مكتمل";
+            break;
+          case 'incomplete_expiry':
+            errorMessage = "تاريخ انتهاء البطاقة غير مكتمل";
+            break;
+          case 'incomplete_cvc':
+            errorMessage = "رمز الحماية غير مكتمل";
+            break;
+          case 'invalid_number':
+            errorMessage = "رقم البطاقة غير صحيح";
+            break;
+          case 'invalid_expiry':
+            errorMessage = "تاريخ انتهاء البطاقة غير صحيح";
+            break;
+          case 'invalid_cvc':
+            errorMessage = "رمز الحماية غير صحيح";
+            break;
+          case 'expired_card':
+            errorMessage = "البطاقة منتهية الصلاحية";
+            break;
+          case 'incorrect_cvc':
+            errorMessage = "رمز الحماية غير صحيح";
+            break;
+          case 'card_declined':
+            errorMessage = "تم رفض البطاقة";
+            break;
+          case 'insufficient_funds':
+            errorMessage = "الرصيد غير كافي";
+            break;
+          default:
+            errorMessage = result.error.message || "حدث خطأ في الدفع";
+        }
+        
+        setPaymentMessage(errorMessage);
+        console.error("Payment error:", result.error);
+      } else {
+        if (result.paymentIntent?.status === "succeeded") {
+          // Payment succeeded, now create subscription
+          await onSubscribe({
+            restaurantName: formData.restaurantName.trim(),
+            email: formData.email.trim(),
+            planType,
+            paymentIntentId: result.paymentIntent.id
+          });
+          
+          // Reset form and close dialog on success
+          setFormData({ restaurantName: '', email: '' });
+          setPaymentMessage('');
+          onClose();
+        } else {
+          setPaymentMessage("Payment was not completed successfully");
+        }
+      }
     } catch (error) {
       console.error('Subscription error:', error);
-      // Error handling is done in parent component
+      setPaymentMessage("حدث خطأ أثناء معالجة الدفع");
     } finally {
       setIsLoading(false);
     }
@@ -102,61 +234,163 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
   const handleClose = () => {
     if (!isLoading) {
       setFormData({ restaurantName: '', email: '' });
-      setErrors({ restaurantName: '', email: '' });
+      setErrors({ restaurantName: '', email: '', payment: '' });
+      setPaymentMessage('');
       onClose();
     }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-gray-800">
             Subscribe to {planName}
           </DialogTitle>
           <DialogDescription className="text-gray-600">
-            Enter your restaurant details to get started with our ${planPrice}/month plan.
+            Enter your restaurant details and payment information to get started with our ${planPrice}/month plan.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          <div className="space-y-2">
-            <Label htmlFor="restaurantName" className="text-sm font-medium text-gray-700">
-              Restaurant Name *
-            </Label>
-            <Input
-              id="restaurantName"
-              type="text"
-              placeholder="Enter your restaurant name"
-              value={formData.restaurantName}
-              onChange={(e) => handleInputChange('restaurantName', e.target.value)}
-              className={`w-full ${errors.restaurantName ? 'border-red-500 focus:border-red-500' : ''}`}
-              disabled={isLoading}
-            />
-            {errors.restaurantName && (
-              <p className="text-sm text-red-600">{errors.restaurantName}</p>
-            )}
+        <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+          {/* Restaurant Information Section */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              Restaurant Information
+            </h3>
+            
+            <div className="space-y-2">
+              <Label htmlFor="restaurantName" className="text-sm font-medium text-gray-700">
+                Restaurant Name *
+              </Label>
+              <Input
+                id="restaurantName"
+                type="text"
+                placeholder="Enter your restaurant name"
+                value={formData.restaurantName}
+                onChange={(e) => handleInputChange('restaurantName', e.target.value)}
+                className={`w-full ${errors.restaurantName ? 'border-red-500 focus:border-red-500' : ''}`}
+                disabled={isLoading}
+              />
+              {errors.restaurantName && (
+                <p className="text-sm text-red-600">{errors.restaurantName}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                Email Address *
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Enter your email address"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                className={`w-full ${errors.email ? 'border-red-500 focus:border-red-500' : ''}`}
+                disabled={isLoading}
+              />
+              {errors.email && (
+                <p className="text-sm text-red-600">{errors.email}</p>
+              )}
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm font-medium text-gray-700">
-              Email Address *
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter your email address"
-              value={formData.email}
-              onChange={(e) => handleInputChange('email', e.target.value)}
-              className={`w-full ${errors.email ? 'border-red-500 focus:border-red-500' : ''}`}
-              disabled={isLoading}
-            />
-            {errors.email && (
-              <p className="text-sm text-red-600">{errors.email}</p>
-            )}
+          {/* Payment Information Section */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              Payment Information
+            </h3>
+            
+            {/* Card Number */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-gray-700 flex items-center">
+                <FaCreditCard className="mr-2 text-gray-500" />
+                Card Number *
+              </Label>
+              <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+                <CardNumberElement 
+                  options={{
+                    style: {
+                      base: {
+                        fontSize: '16px',
+                        color: '#424770',
+                        '::placeholder': {
+                          color: '#aab7c4',
+                        },
+                      },
+                      invalid: {
+                        color: '#fa755a',
+                      },
+                    },
+                    placeholder: '1234 1234 1234 1234',
+                    disabled: isLoading,
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Expiry and CVC */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700 flex items-center">
+                  <FaCalendar className="mr-2 text-gray-500" />
+                  Expiration Date *
+                </Label>
+                <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+                  <CardExpiryElement 
+                    options={{
+                      style: {
+                        base: {
+                          fontSize: '16px',
+                          color: '#424770',
+                          '::placeholder': {
+                            color: '#aab7c4',
+                          },
+                        },
+                        invalid: {
+                          color: '#fa755a',
+                        },
+                      },
+                      placeholder: 'MM/YY',
+                      disabled: isLoading,
+                    }}
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700 flex items-center">
+                  <FaLock className="mr-2 text-gray-500" />
+                  Security Code *
+                </Label>
+                <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+                  <CardCvcElement 
+                    options={{
+                      style: {
+                        base: {
+                          fontSize: '16px',
+                          color: '#424770',
+                          '::placeholder': {
+                            color: '#aab7c4',
+                          },
+                        },
+                        invalid: {
+                          color: '#fa755a',
+                        },
+                      },
+                      placeholder: '123',
+                      disabled: isLoading,
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="bg-gray-50 p-4 rounded-lg">
+          {/* Plan Summary */}
+          <div className="bg-gray-50 p-4 rounded-lg border">
+            <h4 className="font-semibold text-gray-800 mb-2">Order Summary</h4>
             <div className="flex justify-between items-center">
               <span className="text-gray-600">Selected Plan:</span>
               <span className="font-semibold text-gray-800">{planName}</span>
@@ -165,8 +399,22 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
               <span className="text-gray-600">Monthly Price:</span>
               <span className="font-bold text-orange-500 text-lg">${planPrice}</span>
             </div>
+            <div className="border-t mt-2 pt-2">
+              <div className="flex justify-between items-center">
+                <span className="font-semibold text-gray-800">Total Due Today:</span>
+                <span className="font-bold text-green-600 text-xl">${planPrice}</span>
+              </div>
+            </div>
           </div>
 
+          {/* Error Messages */}
+          {paymentMessage && (
+            <div className="p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
+              {paymentMessage}
+            </div>
+          )}
+
+          {/* Action Buttons */}
           <div className="flex gap-3 pt-4">
             <Button
               type="button"
@@ -180,15 +428,15 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
             <Button
               type="submit"
               className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
-              disabled={isLoading}
+              disabled={isLoading || !stripe}
             >
               {isLoading ? (
                 <div className="flex items-center justify-center">
                   <FaSpinner className="animate-spin mr-2" />
-                  Processing...
+                  Processing Payment...
                 </div>
               ) : (
-                'Subscribe Now'
+                `Pay $${planPrice} & Subscribe`
               )}
             </Button>
           </div>

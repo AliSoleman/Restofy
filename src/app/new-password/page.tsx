@@ -50,9 +50,12 @@ const NewPasswordPage = () => {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setError(null);
+
+    console.log(values.password);
+    console.log(email);
     
     try {
-      const response = await fetch('/api/forgetPassword/reset_PassWord', {
+      const response = await fetch('http://localhost:3000/api/reset_PassWord', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

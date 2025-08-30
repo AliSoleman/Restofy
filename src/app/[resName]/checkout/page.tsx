@@ -12,7 +12,6 @@ import {
   useStripe,
   useElements,
 } from "@stripe/react-stripe-js";
-import { useRouter } from "next/navigation";
 import {
   Form,
   FormControl,
@@ -64,7 +63,6 @@ interface CartItem extends SpecialOffersType {
 const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItem[], totalAmount: number }) => {
   const stripe = useStripe();
   const elements = useElements();
-  const router = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -116,7 +114,6 @@ const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItem[], totalA
 
     // Get product names for metadata
     const productNames = cartItems.map(item => `${item.name} (x${item.quantity})`).join(', ');
-
     try {
       // Create payment intent
       const res = await fetch("/api/payment-intents", {
@@ -136,7 +133,7 @@ const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItem[], totalA
           },
         }),
       });
-
+      
       const paymentData = await res.json();
       
       console.log("API Response:", paymentData);
@@ -201,9 +198,9 @@ console.log("result/// ",result)
         console.error("Payment error:", result.error);
       } else {
         if (result.paymentIntent?.status === "succeeded") {
-          router.push("/pages/success");
+          alert("Payment succeeded");
         } else {
-          router.push("/pages/failed");
+          alert("Payment failed");
         }
       }
     } catch (error) {

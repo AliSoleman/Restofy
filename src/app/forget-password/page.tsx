@@ -37,7 +37,7 @@ const ForgetPasswordPage = () => {
     setError(null);
     
     try {
-      const response = await fetch('/api/forgetPassword/send_reset_code', {
+      const response = await fetch('http://localhost:3000/api/send_reset_code', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
