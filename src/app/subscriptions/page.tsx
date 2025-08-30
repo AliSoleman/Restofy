@@ -63,7 +63,7 @@ const SubscriptionPageContent = () => {
       color: 'from-blue-500 to-blue-600',
       icon: <FaShoppingCart className="text-2xl" />,
       features: [
-        'Up to 10 products',
+        'Up to 25 products',
         'Basic analytics',
         'Email support',
         'Mobile responsive design',
@@ -88,7 +88,7 @@ const SubscriptionPageContent = () => {
       color: 'from-orange-500 to-red-500',
       icon: <FaChartLine className="text-2xl" />,
       features: [
-        'Up to 100 products',
+        'Up to 50 products',
         'Advanced analytics & reports',
         'Priority support',
         'Custom domain',
