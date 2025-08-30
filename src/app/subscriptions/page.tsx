@@ -1,10 +1,11 @@
 "use client";
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements } from "@stripe/react-stripe-js";
 import { 
   PricingCard,
   FAQItem,
-  BillingToggle,
   FeatureComparisonTable,
   SubscriptionDialog
 } from '@/components';
@@ -17,6 +18,11 @@ import {
   FaMobile,
   FaLock
 } from 'react-icons/fa';
+
+// Initialize Stripe
+const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
+);
 
 interface PricingPlan {
   id: string;
@@ -32,19 +38,26 @@ interface PricingPlan {
   icon: React.ReactNode;
 }
 
-const SubscriptionPage = () => {
-  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly');
+// Main component wrapped with Stripe Elements
+export default function SubscriptionPage() {
+  return (
+    <Elements stripe={stripePromise}>
+      <SubscriptionPageContent />
+    </Elements>
+  );
+}
+
+const SubscriptionPageContent = () => {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null);
-
   const pricingPlans: PricingPlan[] = [
     {
       id: 'basic',
       name: 'Basic Plan',
-      price: billingPeriod === 'monthly' ? 19.99 : 199.99,
-      originalPrice: billingPeriod === 'yearly' ? 239.88 : undefined,
-      period: billingPeriod === 'monthly' ? 'month' : 'year',
+      price: 19.99 ,
+      originalPrice: undefined,
+      period:   'month' ,
       description: 'Perfect for small restaurants getting started',
       popular: false,
       color: 'from-blue-500 to-blue-600',
@@ -67,9 +80,9 @@ const SubscriptionPage = () => {
     {
       id: 'premium',
       name: 'Premium Plan',
-      price: billingPeriod === 'monthly' ? 49.99 : 499.99,
-      originalPrice: billingPeriod === 'yearly' ? 599.88 : undefined,
-      period: billingPeriod === 'monthly' ? 'month' : 'year',
+      price:  49.99 ,
+      originalPrice: undefined,
+      period:  'month' ,
       description: 'Ideal for growing restaurants with advanced needs',
       popular: true,
       color: 'from-orange-500 to-red-500',
@@ -94,9 +107,9 @@ const SubscriptionPage = () => {
     {
       id: 'enterprise',
       name: 'Enterprise Plan',
-      price: billingPeriod === 'monthly' ? 99.99 : 999.99,
-      originalPrice: billingPeriod === 'yearly' ? 1199.88 : undefined,
-      period: billingPeriod === 'monthly' ? 'month' : 'year',
+      price:  99.99 ,
+      originalPrice:  undefined,
+      period:  'month' ,
       description: 'Complete solution for large restaurant chains',
       popular: false,
       color: 'from-purple-500 to-purple-600',
@@ -155,17 +168,27 @@ const SubscriptionPage = () => {
     }
   };
 
-  const handleDialogSubscribe = async (data: { restaurantName: string; email: string; planType: string }) => {
+  const handleDialogSubscribe = async (data: { 
+    restaurantName: string; 
+    email: string; 
+    planType: string;
+    paymentIntentId?: string;
+  }) => {
     try {
+      // If we have a paymentIntentId, it means payment was successful
+      // Now we create the subscription record
       const subscriptionData = {
         ResturantName: data.restaurantName,
         planType: data.planType,
-        email: data.email
+        email: data.email,
+        paymentIntentId: data.paymentIntentId,
+        status: 'active', // Since payment was successful
+        planPrice: selectedPlan?.price || 0
       };
 
       console.log('Sending subscription request:', subscriptionData);
 
-      const response = await fetch('http://localhost:3000/api/Subscription/create', {
+      const response = await fetch('/api/Subscription/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -175,17 +198,14 @@ const SubscriptionPage = () => {
 
       const result = await response.json();
 
-      if (response.ok) {
+      if (response.ok && result.success) {
         console.log('Subscription created successfully:', result);
         
-        // Handle successful subscription creation
-        if (result.success) {
-          // Show success message
-          alert(`Subscription created successfully! Payment Intent ID: ${result.paymentIntentId}`);
-          
-          // You can redirect to a payment page or dashboard
-          // window.location.href = `/payment/${result.paymentIntentId}`;
-        }
+        // Show success message
+        alert(`تم إنشاء الاشتراك بنجاح! مرحباً بك في ${selectedPlan?.name}!`);
+        
+        // You can redirect to dashboard or success page
+        // window.location.href = `/dashboard`;
       } else {
         console.error('Subscription creation failed:', result);
         alert(`Error: ${result.error || 'Failed to create subscription'}`);
@@ -219,10 +239,6 @@ const SubscriptionPage = () => {
               From online ordering to advanced analytics, we&apos;ve got everything you need to grow your business.
             </p>
             
-            <BillingToggle 
-              billingPeriod={billingPeriod} 
-              onToggle={setBillingPeriod} 
-            />
           </motion.div>
         </div>
       </section>
@@ -318,5 +334,3 @@ const SubscriptionPage = () => {
     </div>
   );
 };
-
-export default SubscriptionPage;

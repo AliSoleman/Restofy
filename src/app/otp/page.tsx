@@ -89,9 +89,11 @@ const OTPPage = () => {
     setError(null);
     
     const otp = Object.values(values).join('');
+
+    console.log(otp);
     
     try {
-      const response = await fetch('/api/forgetPassword/verify_reset_code', {
+      const response = await fetch('http://localhost:3000/api/verify_reset_code', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -120,7 +122,7 @@ const OTPPage = () => {
     setError(null);
     
     try {
-      const response = await fetch('/api/forgetPassword/send_reset_code', {
+      const response = await fetch('http://localhost:3000/api/send_reset_code', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -151,7 +153,8 @@ const OTPPage = () => {
       <div className='top-[50%] left-[5%] z-[3] isolate absolute bg-white/15 backdrop-blur-sm p-8 rounded-xl ring-1 ring-black/5 w-[45%] text-white text-center scale-[-1] translate-x-[-0%] translate-y-[-50%]'>
 
         <h3 className='flex justify-center items-center my-3 ml-0 w-full font-bold text-[40px] cursor-default'>
-          Verify your email for <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='mx-2.5 text-Fbrown'> Resto<span className='text-Forange'>fy </span></motion.p>
+          Verify your email for
+          <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='mx-2.5 text-Fbrown'> Resto<span className='text-Forange'>fy </span></motion.p>
         </h3>
         <p className='mb-5 ml-0 w-full font-semibold text-xl cursor-default'>
           We&apos;ve sent a 6-digit verification code to your email address.
