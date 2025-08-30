@@ -13,6 +13,7 @@ export {default as TheCard} from './resPage/TheCard'
 export {default as MenuRes} from './resPage/MenuRes'
 export {default as PopularRes} from './resPage/PopularRes'
 export {default as ChefRes} from './resPage/ChefRes'
+export {default as TestimonialRes} from './resPage/TestimonialRes'
 
 // Subscription Components
 export {default as PricingCard} from './subscription/PricingCard'

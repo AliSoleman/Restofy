@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import React from 'react'
 import { FaStar } from 'react-icons/fa'
 
@@ -9,6 +10,7 @@ const RestaurantCard = ({ image , name , starNum , dish , client , link }: { ima
         <div className='flex flex-col justify-around items-center bg-FlightGray p-5 rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-full h-[379px]'>
             
                 <div className='rounded-tl-[4px] rounded-tr-[16px] rounded-bl-[16px] rounded-br-[4px] w-full h-[200px] overflow-hidden'>
+                    <Link href={`/${name}`} target='_blank'>
                     <Image
                         src={image}
                         alt="Res-Main-Pics"
@@ -17,6 +19,7 @@ const RestaurantCard = ({ image , name , starNum , dish , client , link }: { ima
                         className="w-full h-full object-center object-cover"
                         quality={100}
                     />
+                    </Link>
                 </div>
                 <div className='flex flex-col justify-between items-center mt-5 w-full'>
                     <div className='flex justify-between items-center mb-2 w-full'>

@@ -17,10 +17,6 @@ export const Pages=[
         link:"restaurant",
         path: "/"
     },{
-        name: 'Subscriptions',
-        link:"subscriptions",
-        path: "/subscriptions"
-    },{
         name: 'Testimonials',
         link:"testimonials",
         path: "/"
@@ -28,7 +24,11 @@ export const Pages=[
         name: 'Contact us',
         link:"contact",
         path: "/"
-    }
+    },{
+        name: 'Subscriptions',
+        link:"subscriptions",
+        path: "/subscriptions"
+    },
 
 ]
 

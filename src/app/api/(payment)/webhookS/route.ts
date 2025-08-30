@@ -4,7 +4,7 @@ import Subscription from '@/models/Subscription';
 import Restaurant from '@/models/Restaurant';
 import connect from '@/utils/db';
 import nodemailer from 'nodemailer';
-
+import User from '@/models/User';
 export async function POST(request: NextRequest) {
     try {
         await connect();
@@ -38,6 +38,10 @@ export async function POST(request: NextRequest) {
                         { subscriptionId: subscription._id.toString() },
                         { isActive: true }
                     );
+                    await User.findOneAndUpdate(
+                        { subscriptionId: subscription._id.toString() },
+                        { role: "Restaurant" }
+                    )
                 }
 
                 //for send Email (Payment confirmation) ;

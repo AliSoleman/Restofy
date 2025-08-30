@@ -4,8 +4,11 @@
 // import Restaurant from '@/models/Restaurant'
 
 // export const config = {
-//   matcher: ['/((?!api|_next/static|_next/image|favicon.ico|resources).*)'],
+//   matcher: [
+//     '/((?!api|_next|favicon.ico|resources|login|signup|profile|dashboard).*)'
+//   ],
 // }
+
 
 // export async function middleware(request: NextRequest) {
 //   const { pathname } = request.nextUrl
@@ -46,6 +49,7 @@
 //       firstSegment !== '') {
 
 //       const resName = decodeURIComponent(firstSegment);
+//       console.log(resName)
 
 //       try {
 //         const availabilityResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-availability`, {

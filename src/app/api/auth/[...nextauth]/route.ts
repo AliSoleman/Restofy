@@ -10,7 +10,7 @@ declare module "next-auth" {
       id: string;
       name?: string | null;
       email?: string | null;
-      image?: string | null;
+      role?: string | null;
     };
   }
 
@@ -18,12 +18,15 @@ declare module "next-auth" {
     id: string;
     name?: string | null;
     email?: string | null;
+    role?: string | null;
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
     id: string;
+    email?: string | null;
+    role?: string | null;
   }
 }
 
@@ -70,18 +73,19 @@ const handler = NextAuth({
             name: user.name,
             email: user.email,
           };
-        } catch (error ) {
+        } catch (error) {
           const errorMessage = error instanceof Error ? error.message : "unknown error";
-          throw new Error( errorMessage || "Authentication failed");
+          throw new Error(errorMessage || "Authentication failed");
         }
       },
     }),
   ],
   callbacks: {
     async jwt({ token, user }) {
-      // Pass additional user information to the token
       if (user) {
         token.id = user.id;
+        token.email = user.email;
+        token.role = user.role;
       }
       return token;
     },
@@ -89,6 +93,8 @@ const handler = NextAuth({
       // Make user information available in the session
       if (token && session.user) {
         session.user.id = token.id;
+         session.user.email = token.email as string;
+         session.user.role = token.role as string;
       }
       return session;
     },
