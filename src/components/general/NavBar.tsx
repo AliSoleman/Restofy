@@ -13,7 +13,7 @@ const NavBar = () => {
     const isAuthenticated = status === 'authenticated'
     
     // Conditionally select the menu array based on the current pathname
-    const navPages = (pathname === '/' || pathname === '/login' || pathname === '/signup') ? Pages : PagesRes;
+    const navPages = (pathname === '/' || pathname === '/login' || pathname === '/signup' || pathname === '/forget-password' || pathname === '/new-password' || pathname === '/otp' || pathname === '/subscriptions') ? Pages : PagesRes;
 
     const handleScroll = (id: string, targetPath: string) => {
         // Check if it's the subscriptions page
@@ -32,7 +32,7 @@ const NavBar = () => {
         <div className='bg-transparent'>
             <div className='flex justify-between items-center mx-[10%] h-[76px]'>
                 {/* Logo */}
-                {(pathname === '/' || pathname === '/login' || pathname === '/signup') ?
+                {(pathname === '/' || pathname === '/login' || pathname === '/signup' || pathname === '/forget-password' || pathname === '/new-password' || pathname === '/otp' || pathname === '/subscriptions') ?
                 <Link href={`/`} scroll={false}>
                     <h1 className='my-auto p-3 font-medium text-[27.5px] text-Forange [&>span]:hover:text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer'>
                         Resto<span className='text-Fbrown transition-colors duration-500 ease-in-out'>fy</span>
@@ -62,7 +62,7 @@ const NavBar = () => {
                     })}
                 </div>
 
-                {(pathname === '/' || pathname === '/login' || pathname === '/signup') ?
+                {(pathname === '/' || pathname === '/login' || pathname === '/signup' || pathname === '/forget-password' || pathname === '/new-password' || pathname === '/otp' || pathname === '/subscriptions') ?
 
                     <div >
                     <Button variant={'default'} className='bg-Fbrown hover:bg-Forange m-3 px-[50px] py-[20px] font-semibold text-white text-base transition-colors duration-500 ease-in-out cursor-pointer'>

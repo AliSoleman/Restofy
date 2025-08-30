@@ -12,7 +12,7 @@ import { usePathname } from 'next/navigation'
 const Footer = () => {
   const pathname = usePathname();
   // Select Pages for '/', '/login', '/signup'; PagesRes for other routes
-  const quickLinks = (pathname === '/' || pathname === '/login' || pathname === '/signup') ? Pages : PagesRes;
+  const quickLinks = (pathname === '/' || pathname === '/login' || pathname === '/signup' || pathname === '/forget-password' || pathname === '/new-password' || pathname === '/otp' || pathname === '/subscriptions') ? Pages : PagesRes;
 
   const handleScroll = (id: string, targetPath: string) => {
     if (pathname === targetPath) {
@@ -28,7 +28,7 @@ const Footer = () => {
     <div>
       <div className='relative flex justify-between bg-[url(/resources/Footer1.webp)] px-[10%] pt-[50px] w-full h-[421px]'>
         <div className='w-[33%]'>
-        {(pathname === '/' || pathname === '/login' || pathname === '/signup') ?
+        {(pathname === '/' || pathname === '/login' || pathname === '/signup' || pathname === '/forget-password' || pathname === '/new-password' || pathname === '/otp' || pathname === '/subscriptions') ?
             <Link href={`/`} scroll={false}>
               <h1 className='my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer'>
                 Resto<span className='text-Fwhite transition-colors duration-500 ease-in-out'>fy</span>
