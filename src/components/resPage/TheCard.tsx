@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import React from 'react'
+import Link from 'next/link'
 import { FaStar } from 'react-icons/fa'
 import { Button } from '../ui/button'
 import { SpecialOffersType } from '@/types/restypes'
@@ -21,6 +22,8 @@ const TheCard =  ({ items, isCartPage = false }: TheCardProps) => {
                 </div>
 
                 <div className='relative rounded-tl-[4px] rounded-tr-[16px] rounded-bl-[16px] rounded-br-[4px] w-full h-[225px] overflow-hidden'>
+                    <Link href={`${items.name}`} >
+
                     <Image
                         src={items.image}
                         alt="Res-Main-Pics"
@@ -29,6 +32,8 @@ const TheCard =  ({ items, isCartPage = false }: TheCardProps) => {
                         className="w-full h-full object-center object-cover"
                         quality={100}
                     />
+                                        </Link>
+
                 </div>
                 <div className='flex flex-col justify-between items-center mt-5 w-full'>
                     <div className='flex justify-between items-center mb-2 w-full'>

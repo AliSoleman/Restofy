@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import axios from "axios";
-import Link from "next/link";
 import { motion } from "motion/react";
 import { useParams } from "next/navigation";
 
@@ -48,7 +47,7 @@ const toCard = (s: SnackApiItem): SpecialOffersType => {
     starNum: s.rate != null ? String(s.rate) : "",
     dish: "",
     client: s.numberOfUser != null ? `+${s.numberOfUser}` : "",
-    link: "#", // or `/product/${s._id}` if you have a details page
+    link: s.name, // or `/product/${s._id}` if you have a details page
   };
 };
 
@@ -151,9 +150,7 @@ const MenuRes: React.FC = () => {
             transition={{ duration: 1, type: "spring", delay: 0.2 }}
             className="p-1 w-full"
           >
-            <Link href={`/demo/product-details`} scroll={false}>
               <TheCard items={card} />
-            </Link>
           </motion.div>
         ))}
       </div>

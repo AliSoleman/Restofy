@@ -11,7 +11,7 @@ import Image from 'next/image'
 // import { Button } from '../ui/button'
 // import Link from 'next/link'
 import RollingCounter from '../ui/RollingCounter'
-const AboutMain = () => {
+const AboutMain = ({name, description, customers, meals}: {name: string, description: string, customers: number, meals: number}) => {
   return (
     <div className='relative' >
         <div className='top-0 left-[-2.5%] absolute w-[15%]'>
@@ -22,7 +22,7 @@ const AboutMain = () => {
         <div className='mx-auto mt-5 w-[80%]'>
 
             <h1 className='font-semibold text-Forange text-2xl text-center'>About</h1>
-            <h2 className='mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center'>Our story experience and innovation in restaurant management</h2>
+            {name=='Restofy' ? <h2 className='mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center'>Our story experience and innovation in restaurant management</h2> : <h2 className='mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center'>Our story experience and innovation in the food industry </h2>}
 
             <div className='flex justify-between items-center'>
 
@@ -98,8 +98,8 @@ const AboutMain = () => {
                 <div className='flex flex-col justify-around w-[45%] h-[calc(330px+158px)]'>
                   <div className='font-semibold text-FdarkGray text-xl leading-9'>
 
-                        <h2 className='mb-2'>Welcome to Restofy!</h2>
-                        <p className='w-[85%] leading-10'>We are a restaurant specializing in serving delicious dishes that combine authentic flavors and high quality. Since our establishment in 2024, we use the best fresh and local ingredients to prepare a varied menu that caters to all tastes.</p>
+                        <h2 className='mb-2'>Welcome to {name}!</h2>
+                        <p className='w-[85%] leading-10'>{description}</p>
 
                   </div>
                   {/* <Button variant={'default'} className='bg-Forange hover:bg-Fbrown -mt-10 px-[40px] py-[23px] w-[35%] font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer'>
@@ -110,29 +110,23 @@ const AboutMain = () => {
 
                   <div className='flex justify-between items-center border border-FdarkGray rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] h-[103px]'>
 
-                      <div className='border-Fbrown border-r w-[33.3%] text-Fbrown text-center'>
+                      <div className='border-Fbrown border-r w-[50%] text-Fbrown text-center'>
 
                           <div className='font-semibold text-[22px]'>
-                            <RollingCounter targetNumber={14250} />                          
+                            <RollingCounter targetNumber={customers} />                          
                           </div>
                           <p className='font-semibold'>Customers</p>
                       </div>
 
-                      <div className='border-Fbrown border-r w-[33.3%] text-Fbrown text-center'>
+                      <div className='border-Fbrown w-[50%] text-Fbrown text-center'>
 
                           <div className='font-semibold text-[22px]'>
-                            <RollingCounter targetNumber={350} />                          
+                            <RollingCounter targetNumber={meals} />                          
                           </div>
                           <p className='font-semibold'> Meals</p>
                       </div>
 
-                      <div className='w-[33.3%] text-Fbrown text-center'>
 
-                          <div className='font-semibold text-[22px]'>
-                            <RollingCounter targetNumber={12000} />                          
-                          </div>
-                          <p className='font-semibold'>Followers</p>
-                      </div>
 
                   </div>
                 </div>

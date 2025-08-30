@@ -63,7 +63,7 @@ interface HeroProps {
             <h1 className='flex justify-left font-bold text-[43px] cursor-default'>{mainText} <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='ml-2.5 text-Forange'> {resNameF}<span className='text-Fwhite'>{resNameL}</span></motion.p></h1>
             <h3 className='my-3 ml-0 w-[90%] font-medium text-2xl cursor-default'>{seconderyText}</h3>
             <p className='mb-5 ml-0 w-[67%] cursor-default'>{lastText}</p>
-            <Button variant={'default'} className='bg-Forange hover:bg-FlightGray my-3 px-[40px] py-[20px] font-semibold text-white hover:text-Fbrown text-base transition-colors duration-500 ease-in-out cursor-pointer'>
+            <Button variant={'default'} className='hidden bg-Forange hover:bg-FlightGray my-3 px-[40px] py-[20px] font-semibold text-white hover:text-Fbrown text-base transition-colors duration-500 ease-in-out cursor-pointer'>
                 <Link href={link} scroll={false} >
                     {buttonText}               
                 </Link>
