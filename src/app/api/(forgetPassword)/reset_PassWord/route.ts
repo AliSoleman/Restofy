@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   const isSamePassword = await bcrypt.compare(newPassword, user.password);
 
 if (isSamePassword){
-    return NextResponse.json({message : "This Password matches the old password"},{status: 400 })
+    return NextResponse.json({message : "Please choose another password"},{status: 400 })
   }
   else{
   const hashedPassword = await bcrypt.hash(newPassword, 10);
