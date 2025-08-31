@@ -7,7 +7,9 @@ const ProductSchema = new mongoose.Schema(
             ref : "Restaurant",
         },
         type : {
-          type : String,
+            type: String,
+            enum: ["largeMeals", "fastFood", "Sweets", "Drinks"],
+            required: true,
         },
         name : {
             type : String,
@@ -40,7 +42,12 @@ const ProductSchema = new mongoose.Schema(
         popular : {
             type : Boolean , 
             default : false,
-        }
+        },
+        specialOrder : {
+            type : Boolean,
+            default : false
+        },
+        
     }
 );
 

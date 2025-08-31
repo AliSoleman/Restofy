@@ -12,23 +12,23 @@ export const GET = async (request: NextRequest) => {
 
         const snack_name = decodeURIComponent(p[3]);
         const rest_name = decodeURIComponent(p[4]);
-        
+
         const res = await Resturant.findOne({ name: rest_name });
         if (!res) {
             return NextResponse.json(
-                { message: "Restaurant not found" , rest_name },
+                { message: "Restaurant not found", rest_name },
                 { status: 404 }
             );
         }
 
-        
+
         const snack = await Snack.findOne({
             name: snack_name,
-            restaurant : res._id
+            restaurant: res._id
         });
         if (!snack) {
             return NextResponse.json(
-                { message: "Snack not found" , snack_name },
+                { message: "Snack not found", snack_name },
                 { status: 404 }
             );
         }
@@ -57,9 +57,9 @@ export const PATCH = async (request: NextRequest) => {
         const p = pathname.split("/");
         const resName = decodeURIComponent(p[3]);
         const snackName = decodeURIComponent(p[4]);
-        
-        const { name, info, rate, img, price, isAvailable , discount } = await request.json();
-        
+
+        const { name, info, rate, img, price, isAvailable, discount } = await request.json();
+
         const res = await Resturant.findOne({ name: resName });
         if (!res) {
             return NextResponse.json(
@@ -67,15 +67,15 @@ export const PATCH = async (request: NextRequest) => {
                 { status: 404 }
             );
         }
-        if ( name != snackName ) {
-            const isExist = await Snack.findOne({restaurant : res._id , name : name});
-            if ( isExist ) {
+        if (name != snackName) {
+            const isExist = await Snack.findOne({ restaurant: res._id, name: name });
+            if (isExist) {
                 return NextResponse.json(
-                    {message : "Please edit your snack name because it is already exist"},
-                    {status : 404}
+                    { message: "Please edit your snack name because it is already exist" },
+                    { status: 404 }
                 );
             }
-        } 
+        }
 
         const snack = await Snack.findOne({
             name: snackName,
@@ -95,6 +95,9 @@ export const PATCH = async (request: NextRequest) => {
         if (info) snack.info = info;
         if (rate) snack.rate = rate;
         if (discount) snack.discount = discount;
+        if (snack.discount > 0) {
+            snack.specialOrder = true
+        } else snack.specialOrder = false;
 
         await snack.save();
 
@@ -142,7 +145,10 @@ export const DELETE = async (request: Request) => {
                 { status: 404 }
             );
         }
-        await Snack.deleteOne({restaurant : res._id});
+        await Snack.deleteOne({
+            name: snackName,
+            restaurant: res._id
+        });
 
         return NextResponse.json(
             { message: "Snack deleted successfully" },

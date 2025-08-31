@@ -10,9 +10,9 @@ export const POST = async (request: NextRequest) => {
     try {
         await connect();
         const {pathname} = new URL(request.url);
-        const [ , , , restnameEncoded, snacknameEncoded ] = pathname.split("/");
-        const snackname = decodeURIComponent(snacknameEncoded);
-        const restname = decodeURIComponent(restnameEncoded);
+        const p = pathname.split("/");
+        const snackname = decodeURIComponent(p[3]);
+        const restname = decodeURIComponent(p[4]);
         const rest = await Restaurant.findOne({ name: restname });
         if (!rest) {
             return NextResponse.json(
@@ -65,10 +65,9 @@ export const POST = async (request: NextRequest) => {
 export const GET = async (request: NextRequest) => {
     try {
         await connect();
-        const {pathname} = new URL(request.url);
-        const [ , , , restnameEncoded, snacknameEncoded ] = pathname.split("/");
-        const snackname = decodeURIComponent(snacknameEncoded);
-        const restname = decodeURIComponent(restnameEncoded);
+        const {pathname} = new URL(request.url);const p = pathname.split("/");
+        const snackname = decodeURIComponent(p[3]);
+        const restname = decodeURIComponent(p[4]);
         const restaurant = await Restaurant.findOne({ name: restname });
         if (!restaurant) {
             return NextResponse.json(
