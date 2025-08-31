@@ -3,14 +3,23 @@ import Link from 'next/link'
 import React from 'react'
 import { FaStar } from 'react-icons/fa'
 
+const slugify = (text: string) =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, '-')   // replace spaces with -
+      .replace(/[^\w-]+/g, ''); // remove non-word chars (optional)
+
 const RestaurantCard = ({ image , name , starNum , dish , client , link }: { image: string ,name: string ,starNum: string ,dish: string, client: string, link: string }) => {
+    const slug = slugify(name);
+
   return (
     <div>
         
         <div className='flex flex-col justify-around items-center bg-FlightGray p-5 rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-full h-[379px]'>
             
                 <div className='rounded-tl-[4px] rounded-tr-[16px] rounded-bl-[16px] rounded-br-[4px] w-full h-[200px] overflow-hidden'>
-                    <Link href={`/${name}`} target='_blank'>
+                    <Link href={`/${slug}`} target='_blank'>
                     <Image
                         src={image}
                         alt="Res-Main-Pics"

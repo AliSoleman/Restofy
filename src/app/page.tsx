@@ -30,7 +30,7 @@ const Home = () => {
           name="Restofy"
           description="We are a restaurant specializing in serving delicious dishes that combine authentic flavors and high quality. Since our establishment in 2024, we use the best fresh and local ingredients to prepare a varied menu that caters to all tastes."
           customers={14250}
-          meals={350}
+          meals={22350}
         />
       </div>
 
