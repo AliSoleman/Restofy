@@ -57,7 +57,7 @@ const ChefRes: React.FC = () => {
         setError(null);
 
         const { data } = await axios.get<ChefsResponse>(
-          `/api/restaurant/${encodeURIComponent(resName)}/chef`,
+          `/api/restaurant/${decodeURIComponent(resName)}/chef`,
           { headers: { "Content-Type": "application/json" }, signal }
         );
 

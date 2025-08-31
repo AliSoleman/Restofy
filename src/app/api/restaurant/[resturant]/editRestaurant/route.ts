@@ -18,7 +18,7 @@ export const POST = async (request: NextRequest) => {
         }
         const newRes = await Restaurant.findOneAndUpdate(
             { name: resName },
-            { name, logo, info, open },
+            { name, logo, info, open , title , subtitle },
             { new: true }
         );
         await newRes.save();

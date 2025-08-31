@@ -114,6 +114,8 @@ export async function POST(request: NextRequest) {
                     },
                     { new: true }
                 )
+                const x = await User.findOneAndUpdate({email : customer_email} , {role : "Restaurant"});
+                await x.save();
                 // subscription.status = 'active';
                 // subscription.paymentIntentId = paymentIntent.id;
                 // subscription.currentPeriodStart = new Date();

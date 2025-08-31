@@ -20,7 +20,9 @@ export const GET = async () => {
                 $project: {
                     name: 1,
                     email: 1,
-                    logo: 1,    
+                    logo: 1, 
+                    title : 1,
+                    subtitle : 1,   
                     rate: {
                         $cond: {
                             if: { $gt: [{ $size: "$snacks" }, 0] },

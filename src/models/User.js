@@ -18,6 +18,9 @@ const userSchema = new Schema(
       unique: true,
       required: true,
     },
+    role : {
+      type : String
+    },
     //forget password
     resetCode: {
       type: String

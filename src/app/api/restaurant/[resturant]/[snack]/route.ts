@@ -10,8 +10,8 @@ export const GET = async (request: NextRequest) => {
         const { pathname } = new URL(request.url);
         const p = pathname.split("/");
 
-        const snack_name = decodeURIComponent(p[3]);
-        const rest_name = decodeURIComponent(p[4]);
+        const snack_name = decodeURIComponent(p[4]);
+        const rest_name = decodeURIComponent(p[3]);
 
         const res = await Resturant.findOne({ name: rest_name });
         if (!res) {
