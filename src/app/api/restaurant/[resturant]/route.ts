@@ -2,40 +2,65 @@ import connect from "@/utils/db";
 import Snack from "@/models/Snack"
 import Restaurant from "@/models/Restaurant";
 import { NextRequest, NextResponse } from "next/server";
+import User from "@/models/User";
+import Subscription from "@/models/Subscription"
 
 // Show all snacks related to this restaurant
 export const GET = async (req: NextRequest) => {
   try {
     await connect();
+
     const { pathname } = new URL(req.url);
     const encodedRestaurantName = pathname.split("/").pop() as string;
     const restaurantName = decodeURIComponent(encodedRestaurantName);
-    const res = await Restaurant.findOne({ name: restaurantName });
-    if (!res) {
+
+    const restaurant = await Restaurant.findOne({ name: restaurantName });
+    if (!restaurant) {
       return NextResponse.json(
         { message: "Invalid Restaurant Name" },
         { status: 400 },
       );
     }
-    const snacks = await Snack.find({ restaurant: res._id });
-    if (!snacks) {
+
+    // Fetch and sort snacks by numberOfUser descending
+    const snacks = await Snack.find({ restaurant: restaurant._id }).sort({ numberOfUser: -1 });
+
+    if (!snacks || snacks.length === 0) {
       return NextResponse.json(
-        { message: "There is no Snacks to show" },
+        { message: "There are no snacks to show" },
         { status: 200 },
       );
     }
+
+    const updatedSnacks = [];
+
+    for (let i = 0; i < snacks.length; i++) {
+      const snack = snacks[i];
+      const shouldBePopular = i < 4;
+
+      if (snack.popular !== shouldBePopular) {
+        snack.popular = shouldBePopular;
+        await snack.save();
+      }
+
+      updatedSnacks.push(snack);
+    }
+
     return NextResponse.json(
-      { message: `the number of snacks is ${snacks.length} `, snacks },
-      { status: 200 },
+      {
+        message: "Snacks popularity updated successfully",
+        snacks: updatedSnacks,
+      },
+      { status: 200 }
     );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown Error";
     return NextResponse.json(
-      { message: "Something went wrong ", errorMessage },
-      { status: 500 },
+      { message: "Something went wrong", errorMessage },
+      { status: 500 }
     );
   }
-}
+};
 
 // add a snack...
 export const POST = async (request: NextRequest) => {
@@ -60,21 +85,44 @@ export const POST = async (request: NextRequest) => {
         { status: 400 },
       );
     }
-    const newSnack = new Snack({
-      name,
-      info,
-      rate,
-      price,
-      isAvailable,
-      img,
-      type,
-      popular,
-      restaurant: res._id
-    });
-    await newSnack.save();
+    // check if he can add
+    const user = await User.findOne({ _id: res.user });
+    if (!user) {
+      return NextResponse.json(
+        { message: "User not found for this restaurant" },
+        { status: 404 }
+      );
+    }
+    const sub = await Subscription.findOne({ customer_email: user.email });
+    const snacks = await Snack.find({ restaurant: res._id });
+    if (!sub) {
+      return NextResponse.json(
+        { message: "No subscription found for this user" },
+        { status: 404 }
+      );
+    }
+    if (sub.features.productsLimit < snacks.length) {
+      const newSnack = new Snack({
+        name,
+        info,
+        rate,
+        price,
+        isAvailable,
+        img,
+        type,
+        popular,
+        restaurant: res._id,
+
+      });
+      await newSnack.save();
+      return NextResponse.json(
+        { message: "Snack created successfully", newSnack },
+        { status: 200 },
+      );
+    }
     return NextResponse.json(
-      { message: "Snack created successfully", newSnack },
-      { status: 200 },
+      { message: "You can't add more" },
+      { status: 400 },
     );
 
   } catch (error: unknown) {

@@ -58,7 +58,7 @@ export const PATCH = async (request: NextRequest) => {
         const resName = decodeURIComponent(p[3]);
         const snackName = decodeURIComponent(p[4]);
         
-        const { name, info, rate, img, price, isAvailable , discount } = await request.json();
+        const { name, info, rate, img, price, isAvailable , discount  } = await request.json();
         
         const res = await Resturant.findOne({ name: resName });
         if (!res) {
@@ -95,6 +95,9 @@ export const PATCH = async (request: NextRequest) => {
         if (info) snack.info = info;
         if (rate) snack.rate = rate;
         if (discount) snack.discount = discount;
+        if (snack.discount > 0) {
+            snack.specialOrder = true
+        } else snack.specialOrder = false;
 
         await snack.save();
 

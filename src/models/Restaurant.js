@@ -30,6 +30,12 @@ const RestaurantSchema = new mongoose.Schema(
     email : {
      type : String
     },
+    title : {
+      type : String
+    },
+    subtitle : {
+      type : String
+    },
     logo: {
       type: String,
       default: ""
@@ -54,7 +60,7 @@ const RestaurantSchema = new mongoose.Schema(
       default : "User"
     }
   },
-  { timestamps: true } // Added timestamps option
+  { timestamps: true }
 );
 const Restaurant = mongoose.models.Restaurant || mongoose.model("Restaurant", RestaurantSchema);
 

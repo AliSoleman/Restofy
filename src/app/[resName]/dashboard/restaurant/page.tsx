@@ -10,6 +10,8 @@ interface Restaurant {
   logo: string;
   info: string;
   open: boolean;
+  title: string;
+  subtitle: string;
 }
 
 export default function RestaurantManagement() {
@@ -21,18 +23,19 @@ export default function RestaurantManagement() {
     name: restaurantName,
     logo: '',
     info: '',
-    open: true
+    open: true,
+    title: '',
+    subtitle: '',
   });
+
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState('');
-
 
   useEffect(() => {
     const fetchRestaurantData = async () => {
       try {
         setIsLoading(true);
-
         const res = await fetch(`/api/restaurant/${restaurantName}/editRestaurant`, {
           method: 'GET',
         });
@@ -46,6 +49,8 @@ export default function RestaurantManagement() {
           logo: data.restaurant.logo || '',
           info: data.restaurant.info || '',
           open: data.restaurant.open,
+          title: data.restaurant.title || '',
+          subtitle: data.restaurant.subtitle || '',
         });
 
         setIsLoading(false);
@@ -84,17 +89,15 @@ export default function RestaurantManagement() {
     }
   };
 
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
     const checked = type === 'checkbox' ? (e.target as HTMLInputElement).checked : undefined;
 
     setRestaurant(prev => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
-
   if (isLoading) {
     return (
       <div className="p-6">
@@ -148,6 +151,38 @@ export default function RestaurantManagement() {
           </div>
 
           <div>
+            <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
+              Title
+            </label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              value={restaurant.title}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Enter page title"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="subtitle" className="block text-sm font-medium text-gray-700 mb-1">
+              Subtitle
+            </label>
+            <input
+              type="text"
+              id="subtitle"
+              name="subtitle"
+              value={restaurant.subtitle}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Enter subtitle"
+              required
+            />
+          </div>
+
+          <div>
             <label htmlFor="logo" className="block text-sm font-medium text-gray-700 mb-1">
               Logo URL
             </label>
@@ -159,6 +194,7 @@ export default function RestaurantManagement() {
               onChange={handleChange}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
               placeholder="Enter image URL"
+              required
             />
             {restaurant.logo && (
               <div className="mt-2">
@@ -191,6 +227,7 @@ export default function RestaurantManagement() {
               checked={restaurant.open}
               onChange={handleChange}
               className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              required
             />
             <label htmlFor="open" className="ml-2 block text-sm text-gray-700">
               Restaurant is open
@@ -214,7 +251,6 @@ export default function RestaurantManagement() {
           </div>
         </form>
       </div>
-
     </div>
   );
 }
