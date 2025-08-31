@@ -54,10 +54,6 @@ const RestaurantSchema = new mongoose.Schema(
     },
     time: {
       type: Date,
-    },
-    role : {
-      type : String,
-      default : "User"
     }
   },
   { timestamps: true }

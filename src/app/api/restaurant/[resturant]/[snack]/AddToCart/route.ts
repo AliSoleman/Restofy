@@ -5,18 +5,18 @@ import User from "@/models/User";
 import Snack from "@/models/Snack"
 import AddToCart from "@/models/AddToCart"
 
-// Add new comment to snack page
+// Add new item to cart
 export const POST = async (request: NextRequest) => {
     try {
         await connect();
         const { pathname } = new URL(request.url);
         const p = pathname.split("/");
-        const snackname = decodeURIComponent(p[3]);
-        const restname = decodeURIComponent(p[4]);
+        const snackname = decodeURIComponent(p[4]);
+        const restname = decodeURIComponent(p[3]);
         const rest = await Restaurant.findOne({ name: restname });
         if (!rest) {
             return NextResponse.json(
-                { message: "Invalid Restaurant" },
+                { message: `Invalid Restaurant name ${restname}` },
                 { status: 404 },
             );
         }
@@ -38,9 +38,10 @@ export const POST = async (request: NextRequest) => {
                 { status: 400 },
             );
         }
+        console.log(rest._id);
         const newAdd = new AddToCart({
             user: user._id,
-            restaurant: rest._id,
+            restaurnat: rest._id,
             snack: snack._id,
             count: count
         });
@@ -65,14 +66,14 @@ export const GET = async (request: NextRequest) => {
         await connect();
         const { pathname } = new URL(request.url);
         const p = pathname.split("/");
-        const restname = decodeURIComponent(p[4]);
+        const restname = decodeURIComponent(p[3]);
 
         const { email } = await request.json();
 
         const restaurant = await Restaurant.findOne({ name: restname });
         if (!restaurant) {
             return NextResponse.json(
-                { message: "Invalid Restaurant name" },
+                { message: `Invalid Restaurant name ${restname}` },
                 { status: 400 },
             );
         }

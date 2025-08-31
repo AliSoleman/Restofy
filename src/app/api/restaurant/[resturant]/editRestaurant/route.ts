@@ -23,7 +23,7 @@ export const POST = async (request: NextRequest) => {
         );
         await newRes.save();
         return NextResponse.json(
-            { message: "Snack created successfully", newRes },
+            { message: "Restaurnat Updated Successfully", newRes },
             { status: 200 },
         );
 
@@ -44,6 +44,7 @@ export const GET = async (req: NextRequest) => {
     await connect();
     const { pathname } = new URL(req.url);
     const resName = decodeURIComponent(pathname.split('/')[3]);
+    console.log(resName);
 
     const restaurant = await Restaurant.findOne({ name: resName }).select('name logo info open title subtitle');
 
@@ -61,7 +62,7 @@ export const GET = async (req: NextRequest) => {
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json(
-      { message: 'Error fetching restaurant data', error: errMsg },
+      { message: `Error fetching restaurant data : ${errMsg}`, error: errMsg },
       { status: 500 }
     );
   }

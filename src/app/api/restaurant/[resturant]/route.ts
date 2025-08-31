@@ -69,7 +69,7 @@ export const POST = async (request: NextRequest) => {
     const { pathname } = new URL(request.url);
     const encodedRestaurantName = pathname.split("/").pop() as string;
     const rest_name = decodeURIComponent(encodedRestaurantName);
-    const { name, info, rate, img, price, isAvailable, type, popular } = await request.json();
+    const { name, info, rate, img, price, isAvailable,discount,type, popular } = await request.json();
     const res = await Restaurant.findOne({ name: rest_name });
     if (!res) {
       return NextResponse.json(
@@ -101,11 +101,11 @@ export const POST = async (request: NextRequest) => {
         { status: 404 }
       );
     }
-    if (sub.features.productsLimit < snacks.length) {
+    if ( sub.features.productsLimit >= snacks.length ) {
       const newSnack = new Snack({
         name,
         info,
-        rate,
+        rate : Math.floor(Math.random() * 5) + 1, 
         price,
         isAvailable,
         img,
@@ -121,12 +121,12 @@ export const POST = async (request: NextRequest) => {
       );
     }
     return NextResponse.json(
-      { message: "You can't add more" },
+      { message: `You can't add more only ${sub.features.productsLimit} snacks you can have` },
       { status: 400 },
     );
 
   } catch (error: unknown) {
-    console.error('Error fetching categories:', error);
+    console.error(`Error fetching categories: ${error}`);
 
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
     return NextResponse.json(

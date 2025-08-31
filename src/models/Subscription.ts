@@ -34,7 +34,7 @@ const SubscriptionSchema = new Schema<ISubscription>({
     },
     restaurantId: {
         type: String,
-        required: true,
+        //required: true,
     },
     planType: {
         type: String,

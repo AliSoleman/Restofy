@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
                             ...paymentIntent.metadata,
                             stripeEventId: event.id
                         }
-                    }
+                    },{new : true}
                 );
 
                 //for send Email (Payment confirmation) ;

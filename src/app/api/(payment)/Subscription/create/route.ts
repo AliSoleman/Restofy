@@ -1,7 +1,7 @@
 import connect from '@/utils/db';
 import { rateLimit } from "@/lib/security/rateLimit";
-import Restaurant from '@/models/Restaurant';
-import Subscription from "@/models/Subscription";
+// import Restaurant from '@/models/Restaurant';
+// import Subscription from "@/models/Subscription";
 import { stripe } from '@/lib/stripe/client';
 import { NextRequest, NextResponse } from "next/server";
 import User from '@/models/User';
@@ -50,67 +50,72 @@ export async function POST(request: NextRequest) {
                 enabled: true,
             }
         });
-        console.log(1);
-        const subscription = new Subscription({
-            customer_email: paymentIntent.metadata.customer_email,
-            restaurantId: `rest_${Date.now()}`,
-            planType,
-            paymentIntentId: paymentIntent.id,
-            currentPeriodStart: Date.now(),
-            currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-            price,
-            currency: 'usd',
-            features: getPlanFeatures(planType)
-        });
-        console.log(2)
-        await subscription.save();
+        console.log('payment created !')
+        // const subscription = new Subscription({
+        //     customer_email: paymentIntent.metadata.customer_email,
+        //     restaurantId: '',
+        //     planType,
+        //     paymentIntentId: paymentIntent.id,
+        //     status : 'inactive',
+        //     currentPeriodStart: Date.now(),
+        //     currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        //     price,
+        //     currency: 'usd',
+        //     features: getPlanFeatures(planType)
+        // });
 
-        const restaurant = new Restaurant({
-            name: RestaurantName,
-            email: email,
-            user : user._id,
-            subscriptionId: subscription.id.toString(),
-            isActive: false,
-            metadata: {
-                customer_email: paymentIntent.metadata.customer_email
-            },
-        });
+        // await subscription.save();
+        // console.log('subscription created');
 
-        await restaurant.save();
+        // const restaurant = new Restaurant({
+        //     name: RestaurantName,
+        //     email: email,
+        //     user : user._id,
+        //     subscriptionId: subscription.id.toString(),
+        //     isActive: false,
+        //     metadata: {
+        //         customer_email: paymentIntent.metadata.customer_email
+        //     },
+        // });
+
+        // await restaurant.save();
+
+        // console.log('restaurant created !');
+        // subscription.restaurantId = restaurant._id.toString() ;
+        // subscription.save();
 
         return NextResponse.json({
             success: true,
             paymentIntentId: paymentIntent.id,
             clientSecret: paymentIntent.client_secret,
-            amount: paymentIntent.amount,
-            restaurantId: restaurant._id.toString()
+            amount: paymentIntent.amount
         }, {
             status: 201
         })
 
-        function getPlanFeatures(planType: string) {
-            const plans = {
-                basic: {
-                    productsLimit: 10,
-                    customDomain: false,
-                    analytics: false,
-                    support: 'basic'
-                },
-                premium: {
-                    productsLimit: 50,
-                    customDomain: true,
-                    analytics: true,
-                    support: 'priority'
-                },
-                enterprise: {
-                    productsLimit: 9999,
-                    customDomain: true,
-                    analytics: true,
-                    support: '24/7'
-                }
-            }
-            return plans[planType as keyof typeof plans] || plans.basic;
-        }
+        // function getPlanFeatures(planType: string) {
+        //     const plans = {
+        //         basic: {
+        //             productsLimit: 25,
+        //             customDomain: false,
+        //             analytics: false,
+        //             support: 'basic'
+        //         },
+        //         premium: {
+        //             productsLimit: 50,
+        //             customDomain: true,
+        //             analytics: true,
+        //             support: 'priority'
+        //         },
+        //         enterprise: {
+        //             productsLimit: 9999,
+        //             customDomain: true,
+        //             analytics: true,
+        //             support: '24/7'
+        //         }
+        //     }
+        //     return plans[planType as keyof typeof plans] || plans.basic;
+        // }
     } catch (error) {
         console.log("Error in create Subscription", error);
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
