@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
 
 // GET: Fetch all restaurants
+//
+//
+//
 export const GET = async () => {
     try {
         await connect();
