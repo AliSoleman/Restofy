@@ -28,12 +28,14 @@ export const PATCH = async (req: NextRequest) => {
                 { status: 400 }
             );
         }
-        const isExist = await Chef.findOne({name : updatedChef.name , restaurant : restaurant._id});
-        if ( isExist ) {
-            return NextResponse.json(
-                { message: `Chef with name "${updatedChef.name}" already exist.` },
-                { status: 404 }
-            );
+        if (originalName !== updatedChef.name) {
+            const isExist = await Chef.findOne({ name: updatedChef.name, restaurant: restaurant._id });
+            if (isExist) {
+                return NextResponse.json(
+                    { message: `Chef with name "${updatedChef.name}" already exist.` },
+                    { status: 404 }
+                );
+            }
         }
 
         const updated = await Chef.findOneAndUpdate(
