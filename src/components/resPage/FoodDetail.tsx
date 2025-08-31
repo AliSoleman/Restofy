@@ -1,162 +1,176 @@
 "use client";
 
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
 import React, { useState } from "react";
 import { Button } from "../ui/button";
-import { Star, Plus, Minus, ShoppingCart } from "lucide-react";
-import spf4 from '../../../public/resources/spf4.webp';
+import { Star, Plus, Minus, ShoppingCart, Tag } from "lucide-react";
 
-
-interface FoodDetailProps {
+/** Props you can pass from the product page */
+export type FoodDetailProps = {
   foodId?: string;
-  foodName?: string;
-  restaurantName?: string;
+  foodName: string;
+  restaurantName: string;
   description?: string;
-  price?: number;
-  rating?: number;
-  reviewCount?: number;
-  image?: string;
-  onAddToCart?: (foodId: string | undefined, quantity: number) => void;
-}
+  /** Base price from the API */
+  price: number;
+  /** Absolute discount amount (not percent). If present, we compute final price */
+  discount?: number;
+  rating?: number;        // e.g. 4.8
+  reviewCount?: number;   // e.g. 140
+  image: string | StaticImageData;
+  // eslint-disable-next-line no-unused-vars
+  onAddToCart?: (args: { foodId?: string; quantity: number }) => Promise<void> | void;
+};
 
 const FoodDetail: React.FC<FoodDetailProps> = ({
   foodId,
-  foodName = "Delicious Food Name",
-  restaurantName = "Restaurant Name",
-  description = "A detailed description of the food goes here. This can include ingredients, preparation methods, and what makes this dish special and unique.",
-  price = 25.99,
-  rating = 4.8,
-  reviewCount = 140,
-  image = spf4,
-  onAddToCart
+  foodName,
+  restaurantName,
+  description = "",
+  price,
+  discount = 0,
+  rating = 0,
+  reviewCount = 0,
+  image,
+  onAddToCart,
 }) => {
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
 
-  const handleQuantityChange = (change: number) => {
-    setQuantity(prev => Math.max(1, prev + change));
-  };
+  const hasDiscount = (discount ?? 0) > 0;
+  const finalPrice = hasDiscount ? Math.max(0, price - discount) : price;
+
+  const handleQuantityChange = (delta: number) =>
+    setQuantity((prev) => Math.max(1, prev + delta));
 
   const handleAddToCart = async () => {
-    setIsAddingToCart(true);
     try {
-      onAddToCart?.(foodId, quantity);
-      // Can add toast notification here
-    } catch (error) {
-      console.error('Error adding to cart:', error);
+      setIsAddingToCart(true);
+      await onAddToCart?.({ foodId, quantity });
     } finally {
       setIsAddingToCart(false);
     }
   };
+
   return (
     <article className="mb-12 px-4 lg:px-0" aria-label={`Details for ${foodName}`}>
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col lg:flex-row gap-8 bg-white rounded-2xl shadow-lg overflow-hidden">
-          
-          {/* صورة الطعام */}
+      <div className="mx-auto max-w-7xl">
+        <div className="flex lg:flex-row flex-col gap-8 bg-white shadow-lg rounded-2xl overflow-hidden">
+          {/* Image */}
           <div className="lg:w-1/2">
-            <div className="relative aspect-square lg:aspect-[4/3] w-full overflow-hidden rounded-tl-2xl rounded-tr-2xl lg:rounded-tr-none lg:rounded-bl-2xl">
+            <div className="relative rounded-tl-2xl rounded-tr-2xl lg:rounded-tr-none lg:rounded-bl-2xl w-full aspect-square lg:aspect-[4/3] overflow-hidden">
               <Image
                 src={image}
                 alt={`Image of ${foodName}`}
                 fill
-                className="object-cover transition-transform duration-300 hover:scale-105"
+                className="object-cover hover:scale-105 transition-transform duration-300"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 priority
               />
-              
-              {/* Price Badge */}
-              <div className="absolute top-4 right-4 bg-orange-500 text-white px-3 py-1 rounded-full font-semibold text-lg shadow-lg">
-                ${price.toFixed(2)}
+
+              {/* Price badge (with discount if available) */}
+              <div className="top-4 right-4 absolute flex flex-col items-end gap-1">
+                <div className="bg-orange-500 shadow-lg px-3 py-1 rounded-full font-semibold text-white text-lg">
+                  ${finalPrice.toFixed(2)}
+                </div>
+                {hasDiscount && (
+                  <div className="flex items-center gap-1 bg-white/90 shadow px-2 py-1 rounded-full font-semibold text-orange-600 text-sm">
+                    <Tag className="w-4 h-4" />
+                    <span>Save ${discount.toFixed(2)}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Food Information */}
-          <div className="lg:w-1/2 p-6 lg:p-8 flex flex-col justify-between">
-            
-            {/* Top Section - Name and Rating */}
+          {/* Info */}
+          <div className="flex flex-col justify-between p-6 lg:p-8 lg:w-1/2">
+            {/* Title + rating + qty */}
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div className="flex sm:flex-row flex-col sm:justify-between sm:items-start gap-4">
                 <div className="flex-1">
-                  <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
+                  <h1 className="mb-2 font-bold text-gray-900 text-2xl lg:text-3xl">
                     {foodName}
                   </h1>
-                  
-                  {/* Rating */}
+
                   <div className="flex items-center gap-2 mb-2">
                     <div className="flex items-center">
-                      <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                      <span className="ml-1 font-semibold text-lg">{rating}</span>
+                      <Star className="fill-yellow-400 w-5 h-5 text-yellow-400" />
+                      <span className="ml-1 font-semibold text-lg">
+                        {rating.toFixed(1)}
+                      </span>
                     </div>
-                    <span className="text-gray-500 text-sm">({reviewCount}+ reviews)</span>
+                    <span className="text-gray-500 text-sm">
+                      ({reviewCount}+ reviews)
+                    </span>
                   </div>
                 </div>
-                
-                {/* Quantity Buttons */}
-                <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-1">
+
+                {/* Quantity control */}
+                <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-lg">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => handleQuantityChange(-1)}
                     disabled={quantity <= 1}
-                    className="w-8 h-8 p-0 hover:bg-white disabled:opacity-50"
+                    className="hover:bg-white disabled:opacity-50 p-0 w-8 h-8"
                     aria-label="Decrease quantity"
                   >
                     <Minus className="w-4 h-4" />
                   </Button>
-                  <span className="w-8 text-center font-semibold">{quantity}</span>
+                  <span className="w-8 font-semibold text-center">{quantity}</span>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => handleQuantityChange(1)}
-                    className="w-8 h-8 p-0 hover:bg-white"
+                    className="hover:bg-white p-0 w-8 h-8"
                     aria-label="Increase quantity"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
-              
+
               <hr className="border-gray-200" />
-              
-              {/* Restaurant Name */}
+
+              {/* Restaurant + description */}
               <div>
-                <h2 className="text-lg font-semibold text-amber-700 mb-2">
+                <h2 className="mb-2 font-semibold text-amber-700 text-lg">
                   From {restaurantName}
                 </h2>
-                
-                {/* Description */}
-                <p className="text-gray-600 leading-relaxed">
-                  {description}
-                </p>
+                {!!description && (
+                  <p className="text-gray-600 leading-relaxed">{description}</p>
+                )}
               </div>
             </div>
-            
-            <hr className="border-gray-200 my-6" />
-            
-            {/* Bottom Section - Price and Add Button */}
+
+            <hr className="my-6 border-gray-200" />
+
+            {/* Total + add button */}
             <div className="space-y-4">
-              {/* Total Price */}
-              <div className="flex items-center justify-between">
-                <span className="text-lg text-gray-600">Total:</span>
-                <span className="text-2xl font-bold text-orange-600">
-                  ${(price * quantity).toFixed(2)}
-                </span>
+              <div className="flex justify-between items-center">
+                <span className="text-gray-600 text-lg">Total:</span>
+                <div className="flex items-center gap-2">
+                  {hasDiscount && (
+                    <span className="font-medium text-gray-400 line-through">
+                      ${(price * quantity).toFixed(2)}
+                    </span>
+                  )}
+                  <span className="font-bold text-orange-600 text-2xl">
+                    ${(finalPrice * quantity).toFixed(2)}
+                  </span>
+                </div>
               </div>
-              
-              {/* Add to Cart Button */}
+
               <Button
                 onClick={handleAddToCart}
                 disabled={isAddingToCart}
-                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-[1.02] disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+                className="bg-orange-500 hover:bg-orange-600 disabled:opacity-70 px-6 py-3 rounded-lg w-full font-semibold text-white disabled:transform-none hover:scale-[1.02] transition-all duration-200 disabled:cursor-not-allowed transform"
                 size="lg"
               >
-                <ShoppingCart className="w-5 h-5 mr-2" />
-                {isAddingToCart ? 'Adding...' : `Add ${quantity} to Cart`}
+                <ShoppingCart className="mr-2 w-5 h-5" />
+                {isAddingToCart ? "Adding..." : `Add ${quantity} to Cart`}
               </Button>
-              
-
             </div>
           </div>
         </div>
