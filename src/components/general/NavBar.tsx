@@ -113,8 +113,8 @@ const NavBar = () => {
               variant={'default'}
               className='bg-Fbrown hover:bg-Forange m-3 px-[50px] py-[20px] font-semibold text-white text-base'
             >
-              <Link href={`/${dynamicName || 'demo'}`} scroll={false} target='_blank'>
-                {dynamicName || 'Demo'}
+              <Link href={`/${ 'demo'}`} scroll={false} target='_blank'>
+                { 'Demo'}
               </Link>
             </Button>
           </div>

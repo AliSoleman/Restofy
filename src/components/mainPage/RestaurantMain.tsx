@@ -12,7 +12,7 @@ import {
 import RestaurantCard from "./RestaurantCard";
 
 /** ---- API & UI types in this file ---- */
-type RestaurantApiItem = {
+export type RestaurantApiItem = {
   _id: string;
   name: string;
   email?: string;
@@ -22,11 +22,11 @@ type RestaurantApiItem = {
   snackCount?: number;
 };
 
-type RestaurantsResponse = {
+export type RestaurantsResponse = {
   restaurants: RestaurantApiItem[];
 };
 
-type Restaurant = {
+export type Restaurant = {
   id: string;
   name: string;
   image?: string;
@@ -35,8 +35,7 @@ type Restaurant = {
   dish?: number;
   link: string;
 };
-
-const mapToRestaurant = (r: RestaurantApiItem): Restaurant => ({
+export const mapToRestaurant = (r: RestaurantApiItem): Restaurant => ({
   id: r._id,
   name: r.name,
   image: r.logo,
