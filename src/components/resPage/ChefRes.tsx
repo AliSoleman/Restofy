@@ -26,8 +26,7 @@ type ChefsResponse = { chefs: ChefApiItem[] };
 
 /** ---------- Mapper into your existing TheCard type ---------- */
 const mapToSpecialOffer = (c: ChefApiItem): SpecialOffersType => ({
-  image: "https://i.guim.co.uk/img/media/1c7dbeaaa15c37915cac3ca6d77a81b8d2ed6dd7/516_502_1460_875/master/1460.jpg?width=1900&dpr=2&s=none&crop=none",
-  // image: c.image || "/resources/chef1.webp",
+  image: c.image || "/resources/chef1.webp",
   offer: false,
   price: null,
   oldPrice: null,
@@ -125,7 +124,7 @@ const ChefRes: React.FC = () => {
           {items.map((chef, index) => (
             <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
               <div className="p-1 w-full">
-                <TheCard items={chef} />
+              <TheCard items={chef} isChefCard />
               </div>
             </CarouselItem>
           ))}

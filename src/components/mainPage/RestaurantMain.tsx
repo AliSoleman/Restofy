@@ -10,9 +10,11 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import RestaurantCard from "./RestaurantCard";
+import { Button } from "../ui/button";
+import Link from "next/link";
 
 /** ---- API & UI types in this file ---- */
-type RestaurantApiItem = {
+export type RestaurantApiItem = {
   _id: string;
   name: string;
   email?: string;
@@ -22,11 +24,11 @@ type RestaurantApiItem = {
   snackCount?: number;
 };
 
-type RestaurantsResponse = {
+export type RestaurantsResponse = {
   restaurants: RestaurantApiItem[];
 };
 
-type Restaurant = {
+export type Restaurant = {
   id: string;
   name: string;
   image?: string;
@@ -35,11 +37,10 @@ type Restaurant = {
   dish?: number;
   link: string;
 };
-
-const mapToRestaurant = (r: RestaurantApiItem): Restaurant => ({
+export const mapToRestaurant = (r: RestaurantApiItem): Restaurant => ({
   id: r._id,
   name: r.name,
-  image: r.logo,
+  image: r.logo||'/resources/Restaurant1.webp',
   starNum: r.rate ?? 0,
   client: r.totalUse5 ?? 0,
   dish: r.snackCount ?? 0,
@@ -152,6 +153,13 @@ const RestaurantMain: React.FC = () => {
         <CarouselPrevious className="!bg-transparent -ml-5 !border-0 text-Forange text-9xl" />
         <CarouselNext className="!bg-transparent -mr-5 !border-0 text-Forange text-9xl" />
       </Carousel>
+      <div className="flex justify-end items-center w-full">
+      <Button variant={'default'} className='bg-Forange hover:bg-Fbrown m-3 mt-[50px] mr-[150px] px-[40px] py-[20px] font-semibold text-white text-base transition-colors duration-500 ease-in-out cursor-pointer'>
+          <Link href={'/restaurants'}  >
+              See All               
+          </Link>
+      </Button>
+      </div>    
     </div>
   );
 };
