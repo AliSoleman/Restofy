@@ -3,13 +3,15 @@
 import Image, { StaticImageData } from "next/image";
 import React, { useState } from "react";
 import { Button } from "../ui/button";
-import { Star, Plus, Minus, ShoppingCart, Tag } from "lucide-react";
+import { Star, Plus, Minus, ShoppingCart, Tag, CheckCircle2 } from "lucide-react";
+import axios from "axios";
+import { useSession } from "next-auth/react";
 
 /** Props you can pass from the product page */
 export type FoodDetailProps = {
   foodId?: string;
-  foodName: string;
-  restaurantName: string;
+  foodName: string;           // used to build product slug
+  restaurantName: string;     // used in API path
   description?: string;
   /** Base price from the API */
   price: number;
@@ -18,9 +20,13 @@ export type FoodDetailProps = {
   rating?: number;        // e.g. 4.8
   reviewCount?: number;   // e.g. 140
   image: string | StaticImageData;
+  // If provided, we use this instead of the built-in AddToCart POST
   // eslint-disable-next-line no-unused-vars
   onAddToCart?: (args: { foodId?: string; quantity: number }) => Promise<void> | void;
 };
+
+const slugify = (text: string) =>
+  text.toLowerCase().trim().replace(/\s+/g, "-").replace(/[^\w-]+/g, "");
 
 const FoodDetail: React.FC<FoodDetailProps> = ({
   foodId,
@@ -36,6 +42,10 @@ const FoodDetail: React.FC<FoodDetailProps> = ({
 }) => {
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const { data: session, status } = useSession();
+  const userEmail = (session?.user as { email?: string } | undefined)?.email || "";
 
   const hasDiscount = (discount ?? 0) > 0;
   const finalPrice = hasDiscount ? Math.max(0, price - discount) : price;
@@ -46,9 +56,38 @@ const FoodDetail: React.FC<FoodDetailProps> = ({
   const handleAddToCart = async () => {
     try {
       setIsAddingToCart(true);
-      await onAddToCart?.({ foodId, quantity });
+      setStatusMsg(null);
+
+      // If parent provided a handler, use it
+      if (onAddToCart) {
+        await onAddToCart({ foodId, quantity });
+        setStatusMsg("Added to cart ✔");
+        return;
+      }
+
+      // Otherwise, post to your API using next-auth session
+      if (!userEmail && status !== "loading") {
+        setStatusMsg("Please sign in to add items to your cart.");
+        return;
+      }
+
+      const slug = slugify(foodName);
+      await axios.post(
+        `/api/restaurant/${encodeURIComponent(restaurantName)}/${encodeURIComponent(
+          slug
+        )}/AddToCart`,
+        { email: userEmail, count: quantity },
+        { headers: { "Content-Type": "application/json" } }
+      );
+
+      setStatusMsg("Added to cart ✔");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (e: any) {
+      setStatusMsg(e?.response?.data?.message || "Failed to add to cart.");
     } finally {
       setIsAddingToCart(false);
+      // brief success message auto-clear (optional)
+      setTimeout(() => setStatusMsg(null), 3000);
     }
   };
 
@@ -164,13 +203,20 @@ const FoodDetail: React.FC<FoodDetailProps> = ({
 
               <Button
                 onClick={handleAddToCart}
-                disabled={isAddingToCart}
+                disabled={isAddingToCart || status === "loading"}
                 className="bg-orange-500 hover:bg-orange-600 disabled:opacity-70 px-6 py-3 rounded-lg w-full font-semibold text-white disabled:transform-none hover:scale-[1.02] transition-all duration-200 disabled:cursor-not-allowed transform"
                 size="lg"
               >
                 <ShoppingCart className="mr-2 w-5 h-5" />
                 {isAddingToCart ? "Adding..." : `Add ${quantity} to Cart`}
               </Button>
+
+              {statusMsg && (
+                <div className="flex items-center gap-2 text-FdarkGray text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  <span>{statusMsg}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
