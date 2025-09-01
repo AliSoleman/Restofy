@@ -9,7 +9,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "../ui/carousel";
-import { useParams } from "next/navigation"; // 🔸
+import { useParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import malek from "../../../public/resources/malek.webp";
 
@@ -19,7 +20,7 @@ type CommentApiItem = {
   content: string;
   createdAt?: string;
   isAvailable?: boolean;
-  user?: { _id: string; name: string };
+  user?: { _id: string; name?: string };
 };
 
 type CommentsResponse = { comments: CommentApiItem[] };
@@ -44,18 +45,26 @@ const TestimonialRes: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const params = useParams();                            // 🔸
-  const resName = (params?.resName as string) || "";     // 🔸 expects app/[resName]/...
+  // write-a-review state
+  const { data: session, status } = useSession();
+  const isAuthed = !!session?.user;
+  const [draft, setDraft] = useState("");
+  const [posting, setPosting] = useState(false);
+  const [postErr, setPostErr] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const params = useParams();
+  const resName = (params?.resName as string) || "";
 
   const fetchComments = useCallback(
     async (signal?: AbortSignal) => {
-      if (!resName) return; // param not ready on first render
+      if (!resName) return;
       try {
         setLoading(true);
         setError(null);
 
         const { data } = await axios.get<CommentsResponse>(
-          `/api/restaurant/${decodeURIComponent(resName)}/comment`, // 🔸
+          `/api/restaurant/${encodeURIComponent(resName)}/comment`,
           { headers: { "Content-Type": "application/json" }, signal }
         );
 
@@ -71,7 +80,7 @@ const TestimonialRes: React.FC = () => {
         setLoading(false);
       }
     },
-    [resName] // 🔸
+    [resName]
   );
 
   useEffect(() => {
@@ -79,6 +88,50 @@ const TestimonialRes: React.FC = () => {
     fetchComments(controller.signal);
     return () => controller.abort();
   }, [fetchComments]);
+
+  const handlePost = async () => {
+    const content = draft.trim();
+    if (!content || posting || !resName) return;
+
+    try {
+      setPosting(true);
+      setPostErr(null);
+      setSuccessMsg(null);
+
+      // name the backend expects (from your Postman screenshot)
+      const nameFromSession =
+        (session?.user as { name?: string; email?: string } | undefined)?.name ||
+        (session?.user as { email?: string } | undefined)?.email?.split("@")[0] ||
+        "user";
+
+      await axios.post(
+        `/api/restaurant/${encodeURIComponent(resName)}/comment`,
+        { content, name: nameFromSession },
+        { headers: { "Content-Type": "application/json" } }
+      );
+
+      // optimistic add
+      setItems((prev) => [
+        {
+          id: `temp-${Date.now()}`,
+          userName: nameFromSession,
+          message: content,
+          createdAt: new Date().toISOString(),
+        },
+        ...prev,
+      ]);
+      setDraft("");
+      setSuccessMsg("✅ Review added successfully!");
+      setTimeout(() => setSuccessMsg(null), 4000);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (e: any) {
+      setPostErr(e?.response?.data?.message || "Failed to post review.");
+      // optional: refetch to sync
+      fetchComments();
+    } finally {
+      setPosting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -104,14 +157,6 @@ const TestimonialRes: React.FC = () => {
     );
   }
 
-  if (items.length === 0) {
-    return (
-      <div className="mb-16 py-10 w-full text-center">
-        <p className="text-muted-foreground text-sm">No testimonials yet.</p>
-      </div>
-    );
-  }
-
   return (
     <div className="mb-16">
       <div>
@@ -121,59 +166,74 @@ const TestimonialRes: React.FC = () => {
         </h2>
       </div>
 
-      <Carousel opts={{ align: "start", loop: true }} className="mx-auto w-[35%]">
-        <CarouselContent>
-          {items.map((t) => (
-            <CarouselItem key={t.id}>
-              <div className="p-1 w-full">
-                <div className="flex flex-col justify-around items-center bg-FlightGray p-5 rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-full h-[213px]">
-                  <h2 className="w-full font-semibold text-Fbrown text-2xl text-center">
-                    {t.userName}
-                  </h2>
-                  <p className="w-[90%] text-FdarkGray text-center leading-[30px]">
-                    {t.message}
-                  </p>
+      {items.length > 0 ? (
+        <Carousel opts={{ align: "start", loop: true }} className="mx-auto w-[35%]">
+          <CarouselContent>
+            {items.map((t) => (
+              <CarouselItem key={t.id}>
+                <div className="p-1 w-full">
+                  <div className="flex flex-col justify-around items-center bg-FlightGray p-5 rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-full h-[213px]">
+                    <h2 className="w-full font-semibold text-Fbrown text-2xl text-center">
+                      {t.userName}
+                    </h2>
+                    <p className="w-[90%] text-FdarkGray text-center leading-[30px]">
+                      {t.message}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious className="!bg-transparent -ml-5 !border-0 text-Forange text-9xl" />
-        <CarouselNext className="!bg-transparent -mr-5 !border-0 text-Forange text-9xl" />
-      </Carousel>
-      <div className="mx-auto w-[35%] mt-7">
-            <h4 className="text-lg font-semibold text-gray-800 mb-2">Write a Review</h4>
-            <div className="flex items-start gap-4">
-              {/* User Avatar */}
-              <div className="flex-shrink-0">
-                <div className="w-12 h-12 rounded-full overflow-hidden ring-2 ring-orange-100">
-                  <Image
-                    src={malek}
-                    alt="Your profile"
-                    className="w-full h-full object-cover"
-                    width={48}
-                    height={48}
-                  />
-                </div>
-              </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="!bg-transparent -ml-5 !border-0 text-Forange text-9xl" />
+          <CarouselNext className="!bg-transparent -mr-5 !border-0 text-Forange text-9xl" />
+        </Carousel>
+      ) : (
+        <p className="text-muted-foreground text-sm text-center">No testimonials yet.</p>
+      )}
 
-              {/* Comment Input */}
-              <div className="flex-1">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Share your thoughts about this dish..."
-                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all duration-200 placeholder-gray-500"
-                  />
-                  <button className="absolute right-3 top-1/2 transform -translate-y-1/2 text-orange-500 hover:text-orange-600 transition-colors duration-200">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-                    </svg>
-                  </button>
-                </div>
+      {/* Write a Review — only when logged in */}
+      {isAuthed && status !== "loading" && (
+        <div className="mx-auto mt-7 w-[35%]">
+          <h4 className="mb-2 font-semibold text-gray-800 text-lg">Write a Review</h4>
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0">
+              <div className="rounded-full ring-2 ring-orange-100 w-12 h-12 overflow-hidden">
+                <Image
+                  src={malek}
+                  alt="Your profile"
+                  className="w-full h-full object-cover"
+                  width={48}
+                  height={48}
+                />
               </div>
             </div>
+
+            <div className="flex-1">
+              <div className="relative">
+                <input
+                  type="text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handlePost()}
+                  placeholder="Share your thoughts about this restaurant..."
+                  className="bg-gray-50 px-4 py-3 border border-gray-200 focus:border-transparent rounded-xl focus:ring-2 focus:ring-orange-500 w-full transition-all duration-200 placeholder-gray-500"
+                />
+                <button
+                  disabled={!draft.trim() || posting}
+                  onClick={handlePost}
+                  className="top-1/2 right-3 absolute disabled:opacity-50 text-orange-500 hover:text-orange-600 transition-colors -translate-y-1/2 duration-200"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                  </svg>
+                </button>
+              </div>
+              {postErr && <p className="mt-2 text-destructive text-sm">{postErr}</p>}
+              {successMsg && <p className="mt-2 text-green-600 text-sm">{successMsg}</p>}
+            </div>
           </div>
+        </div>
+      )}
     </div>
   );
 };
