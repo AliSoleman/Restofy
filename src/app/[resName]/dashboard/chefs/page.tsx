@@ -25,6 +25,17 @@ export default function ChefManagementPage() {
     useEffect(() => {
         fetchChefs();
     }, [resName]);
+    function normalizeName(name: string): string {
+        return name.toLowerCase().trim().replace(/\s+/g, '-');
+    }
+
+    function formatNameForDisplay(slug: string): string {
+        return slug
+            .split('-')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+    }
+
 
     const fetchChefs = async () => {
         try {
@@ -70,6 +81,9 @@ export default function ChefManagementPage() {
             return;
         }
 
+        // 👇 Normalize name for backend
+        const normalizedName = normalizeName(name);
+
         const endpoint = editMode
             ? `/api/restaurant/${resName}/chef/editChef`
             : `/api/restaurant/${resName}/chef`;
@@ -77,8 +91,11 @@ export default function ChefManagementPage() {
         const method = editMode ? 'PATCH' : 'POST';
 
         const payload = editMode
-            ? { originalName, updatedChef: { name, bio, image } }
-            : { name, bio, image };
+            ? {
+                originalName: normalizeName(originalName), // in case original was formatted
+                updatedChef: { name: normalizedName, bio, image },
+            }
+            : { name: normalizedName, bio, image };
 
         try {
             const res = await fetch(endpoint, {
@@ -100,6 +117,7 @@ export default function ChefManagementPage() {
         }
     };
 
+
     const openAddForm = () => {
         setFormData({});
         setEditMode(false);
@@ -108,7 +126,7 @@ export default function ChefManagementPage() {
 
     const openEditForm = (chef: Chef) => {
         setFormData(chef);
-        setOriginalName(chef.name);
+        setOriginalName(chef.name); // this is already normalized
         setEditMode(true);
         setShowForm(true);
     };
@@ -152,7 +170,10 @@ export default function ChefManagementPage() {
                                 />
                             )}
                             <div className="p-4">
-                                <h3 className="text-xl font-bold text-gray-800 mb-1">{chef.name}</h3>
+                                <h3 className="text-xl font-bold text-gray-800 mb-1">
+                                    {formatNameForDisplay(chef.name)}
+                                </h3>
+
                                 <p className="text-gray-600 text-sm mb-4">{chef.bio || 'No bio available.'}</p>
                                 <div className="flex justify-end gap-3">
                                     <button

@@ -55,7 +55,7 @@ export const POST = async (request: NextRequest) => {
             const discount = snack.discount || 0;
             const count = item.count;
 
-            const PriceItem = price * (1 - discount) * count;
+            const PriceItem = price * (1 - discount/100) * count;
             totalPrice += PriceItem;
 
             items.push({

@@ -33,7 +33,12 @@ export default function SnacksPage() {
   useEffect(() => {
     fetchSnacks();
   }, [resName]);
-
+  function formatSnackName(slug: string): string {
+    return slug
+      .split('-')                          // split by dash
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1)) // capitalize first letter
+      .join(' ');                          // join with space
+  }
   const fetchSnacks = async () => {
     try {
       const res = await fetch(`/api/restaurant/${resName}`);
@@ -45,7 +50,6 @@ export default function SnacksPage() {
       setLoading(false);
     }
   };
-
   const handleDelete = async (snackName: string) => {
     const confirmDelete = confirm(`Are you sure you want to delete "${snackName}"?`);
     if (!confirmDelete) return;
@@ -69,9 +73,10 @@ export default function SnacksPage() {
       alert("Name, Price, and Image are required.");
       return;
     }
+    const normalizedName = name.toLowerCase().replace(/\s+/g, '-');
 
     const payload: any = {
-      name,
+      name: normalizedName,
       info,
       price,
       img,
@@ -142,7 +147,7 @@ export default function SnacksPage() {
           {snacks.map((snack) => (
             <li key={snack._id} className="border p-4 rounded-lg shadow-sm flex flex-col justify-between">
               <div>
-                <h2 className="text-xl font-semibold">{snack.name}</h2>
+                <h2 className="text-xl font-semibold">{formatSnackName(snack.name)}</h2>
                 <p className="text-sm text-gray-600">{snack.info}</p>
                 <p className="text-sm mt-1">💵 ${snack.price}</p>
                 <p className="text-sm">
@@ -179,8 +184,9 @@ export default function SnacksPage() {
         <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
           <div className="bg-white p-6 rounded-lg w-full max-w-lg relative">
             <h2 className="text-xl font-bold mb-4">
-              {editMode ? `Edit: ${formData.name}` : 'Add New Snack'}
+              {editMode ? `Edit: ${formatSnackName(formData.name || '')}` : 'Add New Snack'}
             </h2>
+
 
             <div className="space-y-4">
               <div>
