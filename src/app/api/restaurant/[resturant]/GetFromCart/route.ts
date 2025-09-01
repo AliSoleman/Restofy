@@ -3,7 +3,6 @@ import connect from "@/utils/db";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
 import AddToCart from "@/models/AddToCart"
-// Get all items the user made then delete it
 export const POST = async (request: NextRequest) => {
     try {
 
@@ -29,7 +28,7 @@ export const POST = async (request: NextRequest) => {
                 { status: 400 },
             );
         }
-
+        console.log(1);
         const cartItems = await AddToCart.find({
             user: user._id,
             restaurant: restaurant._id,
@@ -55,22 +54,22 @@ export const POST = async (request: NextRequest) => {
             const discount = snack.discount || 0;
             const count = item.count;
 
-            const PriceItem = price * (1 - discount/100) * count;
-            totalPrice += PriceItem;
+            const rawPriceItem = price * (1 - discount / 100) * count;
+            totalPrice += rawPriceItem;
 
             items.push({
                 snack: snack.name,
+                img: snack.img,
+                rate: snack.rate,
+                clients: snack.numberOfUser,
                 price,
                 discount,
                 count,
-                PriceItem,
+                PriceItem: Number(rawPriceItem.toFixed(2)),
+
             });
         }
-
-        await AddToCart.deleteMany({
-            user: user._id,
-            restaurant: restaurant._id,
-        });
+        totalPrice = Number(totalPrice.toFixed(2));
         return NextResponse.json(
             {
                 message: "Cart items retrieved successfully",
@@ -87,3 +86,4 @@ export const POST = async (request: NextRequest) => {
         );
     }
 };
+

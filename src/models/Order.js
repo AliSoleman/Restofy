@@ -1,26 +1,36 @@
 import mongoose from "mongoose"
 
-const OrderSchema = new mongoose.Schema (
+const OrderSchema = new mongoose.Schema(
     {
-        user : {
-            type : mongoose.Schema.Types.ObjectId,
-            ref : "User",
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
         },
-        resturant : {
-            type : mongoose.Schema.Types.ObjectId,
-            ref : "Resturant",
+        resturant: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Resturant",
         },
-        amount : {
-            type : Number,
-            require : true
+        amount: {
+            type: Number,
+            require: true
         },
-        snacks: {
-            type: [String], // Array of snack names
-        },
-         
-    },  
+        snacks: [{
+            snack: String,
+            id: mongoose.Schema.Types.ObjectId,
+            img: String,
+            rate: Number,
+            clients: Number,
+            price: Number,
+            discount: Number,
+            count: Number,
+            PriceItem: Number
+        }]
+
+    },
     { timestamps: true },
 );
 
-const Order = mongoose.models.Order || mongoose.model ( "Order" , OrderSchema );
+const Order = mongoose.models.Order || mongoose.model("Order", OrderSchema);
 export default Order;
+
+

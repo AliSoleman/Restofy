@@ -6,13 +6,29 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
+
 
 export default function ProfilePage() {
   const { user, isLoading } = useAuth({ required: true });
+  const router = useRouter();
+  function formatForBackend(name: string): string {
+    return name.trim().toLowerCase().replace(/\s+/g, "-");
+  }
+
+  function formatForDisplay(name: string): string {
+    return name
+      .replace(/-/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+  }
+
 
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [newName, setNewName] = useState(user?.name || "");
+  const [newName, setNewName] = useState(() =>
+    formatForDisplay(user?.name || "")
+  );
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -26,42 +42,48 @@ export default function ProfilePage() {
   }
 
   const handleUpdate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage("");
-    setIsSuccess(false);
+  e.preventDefault();
+  setLoading(true);
+  setMessage("");
+  setIsSuccess(false);
 
-    try {
-      const res = await fetch("/api/auth/change", {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: user?.email,
-          oldPassword,
-          newPassword: newPassword || undefined, // Don't send empty string
-          newName: newName !== user?.name ? newName : undefined,
-        }),
-      });
+  try {
+    const res = await fetch("/api/auth/change", {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: user?.email,
+        oldPassword,
+        newPassword: newPassword || undefined,
+        newName:
+          formatForBackend(newName) !== user?.name
+            ? formatForBackend(newName)
+            : undefined,
+      }),
+    });
 
-      const data = await res.json();
+    const data = await res.json();
 
-      if (!res.ok) {
-        throw new Error(data.error || "Something went wrong");
-      }
-
-      setMessage("Profile updated successfully!");
-      setIsSuccess(true)
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-    } catch (error: any) {
-      setMessage(error.message || "Update failed");
-    } finally {
-      setLoading(false);
+    if (!res.ok) {
+      throw new Error(data.error || "Something went wrong");
     }
-  };
+
+    setMessage("Profile updated successfully! Redirecting to login...");
+    setIsSuccess(true);
+
+    setTimeout(async () => {
+      await signOut({ redirect: false });
+      router.push("/login");
+    }, 1500);
+  } catch (error: any) {
+    setMessage(error.message || "Update failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="container mx-auto py-10">
@@ -77,7 +99,7 @@ export default function ProfilePage() {
             <div className="space-y-4">
               <div>
                 <p className="text-sm font-medium text-gray-500">Name</p>
-                <p className="text-lg font-medium">{user?.name}</p>
+                <p className="text-lg font-medium">{formatForDisplay(user?.name || "")}</p>
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-500">Email</p>
@@ -85,7 +107,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-500">Role</p>
-                <p className="text-lg font-medium">{user?.role || "X"}</p>
+                <p className="text-lg font-medium">{user?.role}</p>
               </div>
             </div>
           </CardContent>
