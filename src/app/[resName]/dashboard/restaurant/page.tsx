@@ -67,6 +67,10 @@ export default function RestaurantManagement() {
     e.preventDefault();
     setIsSaving(true);
     setMessage('');
+    const formattedRestaurant = {
+    ...restaurant,
+    name: restaurant.name.toLowerCase().replace(/\s+/g, '-'),
+  };
 
     try {
       const res = await fetch(`/api/restaurant/${restaurantName}/editRestaurant`, {
@@ -74,13 +78,15 @@ export default function RestaurantManagement() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(restaurant),
+        body: JSON.stringify(formattedRestaurant),
       });
 
       if (!res.ok) throw new Error('Failed to update restaurant');
 
       const result = await res.json();
       setMessage('Restaurant information updated successfully!');
+      const formattedName = restaurant.name.toLowerCase().replace(/\s+/g, '-');
+      router.push(`/${formattedName}/dashboard/restaurant`);
     } catch (error) {
       console.error('Failed to update restaurant:', error);
       setMessage('Failed to update restaurant information.');

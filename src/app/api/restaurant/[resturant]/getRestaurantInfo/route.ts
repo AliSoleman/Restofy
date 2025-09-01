@@ -23,6 +23,7 @@ export const GET = async (request: NextRequest) => {
 
         const customers = snacks.reduce((sum, snack) => sum + (snack.numberOfUser || 0), 0);
         const meals = snacks.length;
+        console.log(meals);
 
         return NextResponse.json(
             {

@@ -1,7 +1,6 @@
 // src/app/dashboard/page.tsx
 'use client';
 
-import Link from 'next/link';
 import { useRouter , useParams } from 'next/navigation';
 
 export default function Dashboard() {
