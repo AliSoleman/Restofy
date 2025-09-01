@@ -111,7 +111,11 @@ const Page: React.FC = () => {
         <h1 className="flex justify-center font-semibold text-[30px] text-Fbrown">
           Similar Food
         </h1>
-        <MenuProductDetails />
+        <MenuProductDetails
+          resName={resName}
+          currentSnackId={snack._id}
+          currentType={snack.type ?? ""}
+        />
       </div>
     </div>
   );

@@ -48,6 +48,7 @@ type CommentApiItem = {
 type CommentsResponse = { comments: CommentApiItem[] };
 
 const ReviewProduct: React.FC<ReviewProductProps> = ({
+  // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
   description,
   reviews,
   onSubmitReview,
@@ -64,7 +65,7 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [fetchedReviews, setFetchedReviews] = useState<Review[]>([]);
 
-  const hasDescription = !!description && description.trim().length > 0;
+  // const hasDescription = !!description && description.trim().length > 0;
 
   /** Map API -> UI */
   const toReview = (c: CommentApiItem): Review => ({
@@ -135,7 +136,7 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
     <div className="mb-14">
       {/* Tabs */}
       <div className="flex justify-center">
-        <Button
+        {/* <Button
           variant="none"
           className={`${
             tabIsDescription ? "text-Forange " : "text-Fbrown hover:text-Forange"
@@ -143,12 +144,12 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
           onClick={() => setTabIsDescription(true)}
         >
           Description
-        </Button>
+        </Button> */}
 
         <Button
           variant="none"
           className={`${
-            tabIsDescription ? "text-Fbrown hover:text-Forange" : "text-Forange "
+            tabIsDescription ? "text-Fbrown !cursor-default hover:text-Forange" : "text-Forange "
           } px-[40px] py-[23px] w-[168px] font-semibold text-[24px] transition-colors`}
           onClick={() => setTabIsDescription(false)}
         >
@@ -158,14 +159,14 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
 
       <div className="bg-FlightGray mx-[10%] w-[80%] h-[1px]" />
 
-      {/* Description */}
+      {/* Description
       {tabIsDescription && (
         <div className="mx-[10%] mt-11 w-[80%] text-[16px] text-FdarkGray whitespace-pre-line">
           {hasDescription
             ? description
             : "No description is available for this dish at the moment."}
         </div>
-      )}
+      )} */}
 
       {/* Reviews */}
       {!tabIsDescription && (

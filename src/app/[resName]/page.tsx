@@ -4,64 +4,91 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useParams } from "next/navigation";
 
-import { AboutMain, Hero, SpecialOffer, MenuRes, PopularRes, ChefRes, TestimonialRes } from "@/components";
+import {
+  AboutMain,
+  Hero,
+  SpecialOffer,
+  MenuRes,
+  PopularRes,
+  ChefRes,
+  TestimonialRes,
+} from "@/components";
 
-/* ---------- API types (per your Postman screenshot) ---------- */
+/* ---------- API types ---------- */
 type RestaurantInfoApi = {
   _id: string;
-  name: string;        // e.g., "ali-sleman"
-  logo?: string;       // hero image url
-  info?: string;       // about text
+  name: string;
+  logo?: string;
+  info?: string;
   subtitle?: string;
   title?: string;
   customers?: number;
   meals?: number;
 };
 
-type RestaurantInfoResponse = {
-  restaurants: RestaurantInfoApi[];
-};
+type RestaurantInfoResponseA = { restaurant: RestaurantInfoApi };          // actual response in your screenshot
+type RestaurantInfoResponseB = { restaurants: RestaurantInfoApi[] };       // previous assumption
+type RestaurantInfoResponse = RestaurantInfoResponseA | RestaurantInfoResponseB;
+
+function isA(d: RestaurantInfoResponse): d is RestaurantInfoResponseA {
+  return (d as RestaurantInfoResponseA).restaurant !== undefined;
+}
+
+function isB(d: RestaurantInfoResponse): d is RestaurantInfoResponseB {
+  return Array.isArray((d as RestaurantInfoResponseB).restaurants);
+}
 
 const Page: React.FC = () => {
   const params = useParams();
-  const resName = (params?.resName as string) || ""; // expects app/[resName]/page.tsx
+  const resName = (params?.resName as string) || "";
 
   const [data, setData] = useState<RestaurantInfoApi | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
-  /* ---- nice split for the fancy colored restaurant name ---- */
+  /* ---- split colored restaurant name ---- */
   const [resNameF, resNameL] = useMemo(() => {
     const name = data?.name?.trim() || "";
     if (!name) return ["", ""];
-    // prefer splitting by '-' or space: "ali-sleman" -> ["ali", "sleman"]
     const byDash = name.split("-").filter(Boolean);
-    if (byDash.length >= 2) return [capitalize(byDash[0]), capitalize(byDash.slice(1).join(" "))];
+    if (byDash.length >= 2)
+      return [capitalize(byDash[0]), capitalize(byDash.slice(1).join(" "))];
     const bySpace = name.split(" ").filter(Boolean);
-    if (bySpace.length >= 2) return [capitalize(bySpace[0]), capitalize(bySpace.slice(1).join(" "))];
-    // fallback: first half / second half
+    if (bySpace.length >= 2)
+      return [capitalize(bySpace[0]), capitalize(bySpace.slice(1).join(" "))];
     const mid = Math.ceil(name.length / 2);
     return [capitalize(name.slice(0, mid)), name.slice(mid)];
   }, [data?.name]);
 
-  const fetchInfo = useCallback(async (signal?: AbortSignal) => {
-    if (!resName) return;
-    try {
-      setLoading(true);
-      setErr(null);
-      const { data } = await axios.get<RestaurantInfoResponse>(
-        `/api/restaurant/${encodeURIComponent(resName)}/getRestaurantInfo`,
-        { headers: { "Content-Type": "application/json" }, signal }
-      );
-      const info = data?.restaurants?.[0] ?? null;
-      setData(info);
-    } catch (e: unknown) {
-      if (axios.isCancel(e)) return;
-      setErr((e as Error)?.message || "Failed to load restaurant info.");
-    } finally {
-      setLoading(false);
-    }
-  }, [resName]);
+  const fetchInfo = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!resName) return;
+      try {
+        setLoading(true);
+        setErr(null);
+
+        const { data } = await axios.get<RestaurantInfoResponse>(
+          `/api/restaurant/${encodeURIComponent(resName)}/getRestaurantInfo`,
+          { headers: { "Content-Type": "application/json" }, signal }
+        );
+
+        // Handle both shapes safely
+        const info = isA(data)
+          ? data.restaurant
+          : isB(data)
+          ? data.restaurants?.[0] ?? null
+          : null;
+
+        setData(info);
+      } catch (e: unknown) {
+        if (axios.isCancel(e)) return;
+        setErr((e as Error)?.message || "Failed to load restaurant info.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [resName]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,7 +96,7 @@ const Page: React.FC = () => {
     return () => controller.abort();
   }, [fetchInfo]);
 
-  // keep your hash-scroll behavior
+  // keep hash-scroll behavior
   useEffect(() => {
     const hash = window.location.hash;
     if (hash) {
@@ -93,11 +120,10 @@ const Page: React.FC = () => {
   if (err || !data) {
     return (
       <div className="mx-[10%] my-16 text-center">
-        <p className="mb-4 text-destructive">{err ?? "Restaurant not found."}</p>
-        <button
-          onClick={() => fetchInfo()}
-          className="underline underline-offset-4"
-        >
+        <p className="mb-4 text-destructive">
+          {err ?? "Restaurant not found."}
+        </p>
+        <button onClick={() => fetchInfo()} className="underline underline-offset-4">
           Retry
         </button>
       </div>
@@ -113,8 +139,14 @@ const Page: React.FC = () => {
           mainText="Welcome to "
           resNameF={resNameF}
           resNameL={resNameL}
-          seconderyText={data.title || "where we help you turn your vision of your restaurant into a premium reality!"}
-          lastText={data.subtitle || 'Join us to explore innovative solutions that will ensure your success in "the culinary world."'}
+          seconderyText={
+            data.title ||
+            "where we help you turn your vision of your restaurant into a premium reality!"
+          }
+          lastText={
+            data.subtitle ||
+            'Join us to explore innovative solutions that will ensure your success in "the culinary world."'
+          }
           buttonText="Order Now"
           link="/check-out"
         />
