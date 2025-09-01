@@ -85,7 +85,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-500">Role</p>
-                <p className="text-lg font-medium">{user?.role || "User"}</p>
+                <p className="text-lg font-medium">{user?.role || "X"}</p>
               </div>
             </div>
           </CardContent>

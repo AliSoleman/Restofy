@@ -8,6 +8,7 @@ export const POST = async (request: NextRequest) => {
         const p = pathname.split("/");
         const encodedName = p[3];
         const resName = decodeURIComponent(encodedName);
+        console.log(resName)
         const { name, logo, info, open , title , subtitle } = await request.json();
         const res = await Restaurant.findOne({ name: resName });
         if (!res) {
@@ -18,7 +19,7 @@ export const POST = async (request: NextRequest) => {
         }
         const newRes = await Restaurant.findOneAndUpdate(
             { name: resName },
-            { name, logo, info, open },
+            { name, logo, info, open , title , subtitle },
             { new: true }
         );
         await newRes.save();

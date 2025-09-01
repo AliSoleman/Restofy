@@ -3,7 +3,6 @@ import connect from "@/utils/db";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
 import AddToCart from "@/models/AddToCart"
-import { FaCommentsDollar } from "react-icons/fa6";
 // Get all items the user made then delete it
 export const POST = async (request: NextRequest) => {
     try {
@@ -33,8 +32,8 @@ export const POST = async (request: NextRequest) => {
 
         const cartItems = await AddToCart.find({
             user: user._id,
-            restaurnat: restaurant._id,
-        });
+            restaurant: restaurant._id,
+        }).populate("snack");
         console.log(cartItems);
 
         if (cartItems.length === 0) {
@@ -47,7 +46,7 @@ export const POST = async (request: NextRequest) => {
             );
         }
 
-        let total = 0;
+        let totalPrice = 0;
         const items = [];
 
         for (const item of cartItems) {
@@ -56,27 +55,27 @@ export const POST = async (request: NextRequest) => {
             const discount = snack.discount || 0;
             const count = item.count;
 
-            const itemTotal = price * (1 - discount) * count;
-            total += itemTotal;
+            const PriceItem = price * (1 - discount) * count;
+            totalPrice += PriceItem;
 
             items.push({
                 snack: snack.name,
                 price,
                 discount,
                 count,
-                itemTotal,
+                PriceItem,
             });
         }
 
         await AddToCart.deleteMany({
             user: user._id,
-            restaurnat: restaurant._id,
+            restaurant: restaurant._id,
         });
         return NextResponse.json(
             {
                 message: "Cart items retrieved successfully",
                 items,
-                total,
+                totalPrice
             },
             { status: 200 },
         );

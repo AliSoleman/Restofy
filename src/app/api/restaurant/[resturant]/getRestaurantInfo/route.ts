@@ -1,46 +1,50 @@
 import Restaurant from "@/models/Restaurant";
-import { NextRequest, NextResponse } from "next/server";
+import Snack from "@/models/Snack";
+import { NextResponse, NextRequest } from "next/server";
 import connect from "@/utils/db";
 
-export const GET = async () => {
+export const GET = async (request: NextRequest) => {
     try {
         await connect();
 
-        const restaurantWithStats = await Restaurant.aggregate([
-            {
-                $lookup: {
-                    from: "snacks",
-                    localField: "_id",
-                    foreignField: "restaurant",
-                    as: "snacks"
-                }
-            },
-            {
-                $project: {
-                    name: 1,
-                    logo: 1,    
-                    title:1,
-                    subtitle:1,
-                    info:1,
-                    customers: { $sum: "$snacks.numberOfUser" },
-                    meals: { $size: "$snacks" },
-                    
-                }
-            }
-        ]);
+        const { pathname } = new URL(request.url);
+        const p = pathname.split("/");
+        const restname = decodeURIComponent(p[3]);
+
+        const rest = await Restaurant.findOne({ name: restname });
+        if (!rest) {
+            return NextResponse.json(
+                { message: "Please enter a valid restaurant name" },
+                { status: 400 }
+            );
+        }
+
+        const snacks = await Snack.find({ restaurant: rest._id });
+
+        const customers = snacks.reduce((sum, snack) => sum + (snack.numberOfUser || 0), 0);
+        const meals = snacks.length;
 
         return NextResponse.json(
             {
-                message: `info about a specific restaurant`,
-                restaurants: restaurantWithStats
+                message: "Info about a specific restaurant",
+                restaurant: {
+                    _id: rest._id,
+                    name: rest.name,
+                    logo: rest.logo,
+                    title: rest.title,
+                    subtitle: rest.subtitle,
+                    info: rest.info,
+                    customers,
+                    meals,
+                }
             },
-            { status: 200 },
+            { status: 200 }
         );
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "Unknown Error";
         return NextResponse.json(
-            { message: "Failed to fetch restaurants", errorMessage },
-            { status: 500 },
+            { message: "Failed to fetch restaurant info", errorMessage },
+            { status: 500 }
         );
     }
-}
+};

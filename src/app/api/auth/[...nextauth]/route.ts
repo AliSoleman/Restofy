@@ -72,6 +72,7 @@ const handler = NextAuth({
             id: user._id.toString(),
             name: user.name,
             email: user.email,
+            role: user.role,
           };
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : "unknown error";

@@ -38,10 +38,9 @@ export const POST = async (request: NextRequest) => {
                 { status: 400 },
             );
         }
-        console.log(rest._id);
         const newAdd = new AddToCart({
             user: user._id,
-            restaurnat: rest._id,
+            restaurant: rest._id,
             snack: snack._id,
             count: count
         });

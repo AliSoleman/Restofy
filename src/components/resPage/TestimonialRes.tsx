@@ -55,7 +55,7 @@ const TestimonialRes: React.FC = () => {
         setError(null);
 
         const { data } = await axios.get<CommentsResponse>(
-          `/api/restaurant/${encodeURIComponent(resName)}/comment`, // 🔸
+          `/api/restaurant/${decodeURIComponent(resName)}/comment`, // 🔸
           { headers: { "Content-Type": "application/json" }, signal }
         );
 
