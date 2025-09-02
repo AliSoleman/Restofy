@@ -32,7 +32,7 @@ export const POST = async (request: NextRequest) => {
         const createdAt = new Date();
         const { content, username } = await request.json();
 
-        const user = await User.findOne({ name: username });
+        const user = await User.findOne({ name: name });
         if (!user) {
             return NextResponse.json(
                 { message: "Invalid Username" },
