@@ -20,7 +20,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {  FaUserAlt } from "react-icons/fa";
+import { FaUserAlt } from "react-icons/fa";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -56,13 +56,13 @@ const formSchema = z.object({
 
 // Interface for cart items from API
 interface CartItemApi {
-  snack: string;     // snack name
-  img: string;       // image URL
-  rate: number;      // rating
-  clients: number;   // number of clients
-  price: number;     // unit price
-  discount: number;  // discount percentage
-  count: number;     // quantity
+  snack: string; // snack name
+  img: string; // image URL
+  rate: number; // rating
+  clients: number; // number of clients
+  price: number; // unit price
+  discount: number; // discount percentage
+  count: number; // quantity
   PriceItem: number; // line total
 }
 
@@ -73,7 +73,13 @@ interface GetFromCartResponse {
 }
 
 // Payment Form Component
-const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItemApi[], totalAmount: number }) => {
+const PaymentForm = ({
+  cartItems,
+  totalAmount,
+}: {
+  cartItems: CartItemApi[];
+  totalAmount: number;
+}) => {
   const router = useRouter();
   const { resName } = useParams() as { resName: string };
   const stripe = useStripe();
@@ -116,7 +122,9 @@ const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItemApi[], tot
       // Check if card number is complete
       const cardNumberResult = await stripe.createToken(cardNumber);
       if (cardNumberResult.error) {
-        setMessage(cardNumberResult.error.message || "Card information is invalid");
+        setMessage(
+          cardNumberResult.error.message || "Card information is invalid"
+        );
         setLoading(false);
         return;
       }
@@ -128,7 +136,9 @@ const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItemApi[], tot
     }
 
     // Get product names for metadata
-    const productNames = cartItems.map(item => `${item.snack} (x${item.count})`).join(', ');
+    const productNames = cartItems
+      .map((item) => `${item.snack} (x${item.count})`)
+      .join(", ");
     try {
       // Create payment intent
       const res = await fetch("/api/payment-intents", {
@@ -148,9 +158,9 @@ const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItemApi[], tot
           },
         }),
       });
-      
+
       const paymentData = await res.json();
-      
+
       console.log("API Response:", paymentData);
       console.log("Response Status:", res.status);
 
@@ -168,70 +178,73 @@ const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItemApi[], tot
         },
       });
 
-console.log("result/// ",result)
+      console.log("result/// ", result);
 
       if (result.error) {
         // Handle different types of Stripe errors
         let errorMessage = "An error occurred during payment";
-        
+
         switch (result.error.code) {
-          case 'incomplete_number':
+          case "incomplete_number":
             errorMessage = "رقم البطاقة غير مكتمل";
             break;
-          case 'incomplete_expiry':
+          case "incomplete_expiry":
             errorMessage = "تاريخ انتهاء البطاقة غير مكتمل";
             break;
-          case 'incomplete_cvc':
+          case "incomplete_cvc":
             errorMessage = "رمز الحماية غير مكتمل";
             break;
-          case 'invalid_number':
+          case "invalid_number":
             errorMessage = "رقم البطاقة غير صحيح";
             break;
-          case 'invalid_expiry':
+          case "invalid_expiry":
             errorMessage = "تاريخ انتهاء البطاقة غير صحيح";
             break;
-          case 'invalid_cvc':
+          case "invalid_cvc":
             errorMessage = "رمز الحماية غير صحيح";
             break;
-          case 'expired_card':
+          case "expired_card":
             errorMessage = "البطاقة منتهية الصلاحية";
             break;
-          case 'incorrect_cvc':
+          case "incorrect_cvc":
             errorMessage = "رمز الحماية غير صحيح";
             break;
-          case 'card_declined':
+          case "card_declined":
             errorMessage = "تم رفض البطاقة";
             break;
-          case 'insufficient_funds':
+          case "insufficient_funds":
             errorMessage = "الرصيد غير كافي";
             break;
           default:
             errorMessage = result.error.message || "حدث خطأ في الدفع";
         }
-        
+
         setMessage(errorMessage);
         console.error("Payment error:", result.error);
       } else {
-                  if (result.paymentIntent?.status === "succeeded") {
-            alert("Payment succeeded");
-            
-            // Clean the cart after successful payment
-            try {
-              await axios.delete(`/api/restaurant/${encodeURIComponent(resName)}/CleanTheCart`, {
+        if (result.paymentIntent?.status === "succeeded") {
+          alert("Payment succeeded");
+
+          // Clean the cart after successful payment
+          try {
+            await axios.delete(
+              `/api/restaurant/${encodeURIComponent(resName)}/CleanTheCart`,
+              {
                 headers: {
                   "Content-Type": "application/json",
                 },
                 data: {
-                  email: values.email
-                }
-              });
-              console.log("Cart cleaned successfully");
-            } catch (error) {
-              console.error("Failed to clean cart:", error);
-            }
-            
-            router.push(`/${resName}`);
-          } else {
+                  email: values.email,
+                },
+              }
+            );
+            console.log("Cart cleaned successfully");
+          } catch (error) {
+            console.error("Failed to clean cart:", error);
+          }
+
+          router.push(`/${resName}`);
+        } else {
           alert("Payment failed");
         }
       }
@@ -247,7 +260,7 @@ console.log("result/// ",result)
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handlePayment)} className="space-y-4">
         <h3 className="text-gray-500 text-sm mb-2">1. Contact Information</h3>
-        
+
         {/* Email */}
         <FormField
           control={form.control}
@@ -272,7 +285,7 @@ console.log("result/// ",result)
         />
 
         <h3 className="text-gray-500 text-sm mb-2">2. Delivery Information</h3>
-        
+
         <div className="flex gap-4">
           {/* City */}
           <FormField
@@ -283,10 +296,7 @@ console.log("result/// ",result)
                 <FormLabel className="!text-black ml-1">City</FormLabel>
                 <div className="relative">
                   <FormControl>
-                    <Select
-                      onValueChange={field.onChange}
-                      value={field.value}
-                    >
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <SelectTrigger className="-mt-1 pl-9 pr-4 border rounded-md w-full">
                         <SelectValue placeholder="Select a city" />
                       </SelectTrigger>
@@ -334,11 +344,7 @@ console.log("result/// ",result)
                 <FormLabel className="!text-black ml-1">Zip Code</FormLabel>
                 <div className="relative">
                   <FormControl>
-                    <Input
-                      placeholder="11111"
-                      {...field}
-                      className="-mt-1"
-                    />
+                    <Input placeholder="11111" {...field} className="-mt-1" />
                   </FormControl>
                 </div>
                 <FormMessage />
@@ -348,7 +354,7 @@ console.log("result/// ",result)
         </div>
 
         <h3 className="text-gray-500 text-sm mb-2">3. Payment Information</h3>
-        
+
         {/* Card Number */}
         <div className="space-y-4">
           <div>
@@ -356,18 +362,19 @@ console.log("result/// ",result)
               Card Number
             </label>
             <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
-              <CardNumberElement 
+              <CardNumberElement
                 options={{
                   style: {
                     base: {
-                      fontSize: '16px',
-                      color: '#424770',
-                      '::placeholder': {
-                        color: '#aab7c4',
+                      fontSize: "16px",
+                      color: "#424770",
+                      "::placeholder": {
+                        color: "#aab7c4",
                       },
                     },
                   },
-                  placeholder: '1234 1234 1234 1234',
+                  placeholder: "1234 1234 1234 1234",
+                  disableLink: true,
                 }}
               />
             </div>
@@ -380,18 +387,18 @@ console.log("result/// ",result)
                 Expiration Date
               </label>
               <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
-                <CardExpiryElement 
+                <CardExpiryElement
                   options={{
                     style: {
                       base: {
-                        fontSize: '16px',
-                        color: '#424770',
-                        '::placeholder': {
-                          color: '#aab7c4',
+                        fontSize: "16px",
+                        color: "#424770",
+                        "::placeholder": {
+                          color: "#aab7c4",
                         },
                       },
                     },
-                    placeholder: 'MM/YY',
+                    placeholder: "MM/YY",
                   }}
                 />
               </div>
@@ -401,18 +408,18 @@ console.log("result/// ",result)
                 Security Code
               </label>
               <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
-                <CardCvcElement 
+                <CardCvcElement
                   options={{
                     style: {
                       base: {
-                        fontSize: '16px',
-                        color: '#424770',
-                        '::placeholder': {
-                          color: '#aab7c4',
+                        fontSize: "16px",
+                        color: "#424770",
+                        "::placeholder": {
+                          color: "#aab7c4",
                         },
                       },
                     },
-                    placeholder: '123',
+                    placeholder: "123",
                   }}
                 />
               </div>
@@ -452,7 +459,8 @@ export default function CheckoutPage() {
 const CheckoutPageContent = () => {
   const { resName } = useParams() as { resName: string };
   const { data: session, status } = useSession();
-  const userEmail = (session?.user as { email?: string } | undefined)?.email || "";
+  const userEmail =
+    (session?.user as { email?: string } | undefined)?.email || "";
 
   const [cartItems, setCartItems] = useState<CartItemApi[]>([]);
   const [totalPrice, setTotalPrice] = useState<number>(0);
@@ -477,7 +485,8 @@ const CheckoutPageContent = () => {
         setTotalPrice(data?.totalPrice ?? 0);
       } catch (e: unknown) {
         if (axios.isCancel(e)) return;
-        const errorMessage = e instanceof Error ? e.message : "Failed to load cart.";
+        const errorMessage =
+          e instanceof Error ? e.message : "Failed to load cart.";
         setErr(errorMessage);
       } finally {
         setLoading(false);
@@ -498,11 +507,36 @@ const CheckoutPageContent = () => {
     return () => c.abort();
   }, [fetchCart, status, userEmail]);
 
-
-
+  const router = useRouter();
   // Remove item from cart
-  const removeItem = (index: number) => {
-    setCartItems(prev => prev.filter((_, i) => i !== index));
+  const removeItem = async (index: number) => {
+    if (!userEmail) return;
+
+    try {
+      const itemToRemove = cartItems[index];
+      const { data } = await axios.delete(
+        `/api/restaurant/${encodeURIComponent(resName)}/${encodeURIComponent(
+          itemToRemove.snack
+        )}/DeleteFromCart`,
+        { data: { email: userEmail } }
+      );
+
+      if (data.success) {
+        // تحديث الـ state بحيث ينعكس على الـ UI
+        setCartItems((prev) => {
+          const updated = prev.filter((_, i) => i !== index);
+          const newTotal = updated.reduce(
+            (sum, item) => sum + item.PriceItem,
+            0
+          );
+          setTotalPrice(newTotal);
+          return updated;
+          router.refresh();
+        });
+      }
+    } catch (error) {
+      console.error("Failed to remove item from cart:", error);
+    }
   };
 
   // Calculate totals
@@ -541,7 +575,7 @@ const CheckoutPageContent = () => {
       <div className="flex justify-center items-center h-[70vh]">
         <div className="text-center">
           <p className="mb-3 text-red-600">{err}</p>
-          <button 
+          <button
             onClick={() => fetchCart()}
             className="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600"
           >
@@ -556,9 +590,7 @@ const CheckoutPageContent = () => {
     return (
       <div className="flex justify-center items-center h-[70vh]">
         <div className="text-center">
-          <h3 className="text-gray-600 text-lg mb-4">
-            Your cart is empty.
-          </h3>
+          <h3 className="text-gray-600 text-lg mb-4">Your cart is empty.</h3>
           <a
             href={`/${encodeURIComponent(resName)}`}
             className="bg-orange-500 text-white px-6 py-3 rounded hover:bg-orange-600"
@@ -583,13 +615,13 @@ const CheckoutPageContent = () => {
 
         {/* Right Section - Order Summary */}
         <div className="bg-white p-6 rounded-lg shadow-md w-[400px] max-h-[600px]">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">Order ({cartItems.length} items)</h2>
-          
+          <h2 className="text-2xl font-semibold mb-4 text-gray-800">
+            Order ({cartItems.length} items)
+          </h2>
+
           {/* Carousel for multiple products */}
           <div className="mb-4">
-            <Carousel 
-              className="w-full max-w-sm mx-auto"
-            >
+            <Carousel className="w-full max-w-sm mx-auto">
               <CarouselContent>
                 {cartItems.map((item, index) => (
                   <CarouselItem key={`${item.snack}-${index}`}>
@@ -602,34 +634,39 @@ const CheckoutPageContent = () => {
                           alt={item.snack}
                           className="rounded-md w-80 h-48 object-cover object-center justify-center items-center"
                         />
-                        <button 
+                        <button
                           onClick={() => removeItem(index)}
                           className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm"
                         >
                           ×
                         </button>
                       </div>
-                      
+
                       <div className="text-center w-full">
                         <h3 className="text-lg font-medium mb-2 text-left">
                           {item.snack}
                         </h3>
-                        
+
                         <div className="flex justify-between items-center mb-3">
                           <p className="text-sm">PRICE: ${item.price}</p>
                           <div className="flex items-center gap-2">
-                            <span className="mx-2 min-w-[20px] text-center">Count: {item.count}</span>
+                            <span className="mx-2 min-w-[20px] text-center">
+                              Count: {item.count}
+                            </span>
                           </div>
                         </div>
-                        
+
                         {item.discount > 0 && (
                           <p className="text-sm text-green-600 mb-2">
                             Discount: {item.discount}% OFF
                           </p>
                         )}
-                        
+
                         <p className="font-bold text-left text-lg">
-                          ITEM TOTAL: <span className="text-red-600">${item.PriceItem}</span>
+                          ITEM TOTAL:{" "}
+                          <span className="text-red-600">
+                            ${item.PriceItem}
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -653,4 +690,4 @@ const CheckoutPageContent = () => {
       </div>
     </div>
   );
-}
+};

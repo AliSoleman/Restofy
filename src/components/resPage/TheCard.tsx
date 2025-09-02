@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { FaStar } from 'react-icons/fa';
 import { Button } from '../ui/button';
 import { SpecialOffersType } from '@/types/restypes';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 
@@ -63,6 +63,7 @@ const TheCard: React.FC<TheCardProps> = ({
       setSubmitting(false);
     }
   };
+  const router = useRouter();
 
   // NEW: remove from cart
   const handleRemoveFromCart = async () => {
@@ -82,6 +83,7 @@ const TheCard: React.FC<TheCardProps> = ({
       );
       console.log('REMOVED FROM CART', data);
       setStatusMsg('Removed from cart ✔');
+      router.refresh();
       // Optional: you can also optimistically hide the card here if you want.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e: any) {
