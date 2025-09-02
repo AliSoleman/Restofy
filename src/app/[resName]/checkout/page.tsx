@@ -540,5 +540,7 @@ const CheckoutPageContent = () => {
         </div>
       </div>
     </div>
+
+    
   );
 }
