@@ -2,7 +2,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   Elements,
@@ -20,7 +20,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {  FaUserAlt, FaPlus, FaMinus } from "react-icons/fa";
+import {  FaUserAlt } from "react-icons/fa";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -38,9 +38,10 @@ import {
   CarouselDots,
 } from "@/components/ui/carousel";
 import Image from "next/image";
-import { ResMenu } from "@/utils/resMenu";
-import { SpecialOffersType } from "@/types/restypes";
-
+import { useParams } from "next/navigation";
+import { useSession } from "next-auth/react";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 // Initialize Stripe
 const stripePromise = loadStripe(
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
@@ -53,14 +54,28 @@ const formSchema = z.object({
   zipCode: z.string().min(5, "Zip Code must be at least 5 digits"),
 });
 
-// Interface for cart items with quantity
-interface CartItem extends SpecialOffersType {
-  id: number;
-  quantity: number;
+// Interface for cart items from API
+interface CartItemApi {
+  snack: string;     // snack name
+  img: string;       // image URL
+  rate: number;      // rating
+  clients: number;   // number of clients
+  price: number;     // unit price
+  discount: number;  // discount percentage
+  count: number;     // quantity
+  PriceItem: number; // line total
+}
+
+interface GetFromCartResponse {
+  message: string;
+  items: CartItemApi[];
+  totalPrice: number;
 }
 
 // Payment Form Component
-const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItem[], totalAmount: number }) => {
+const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItemApi[], totalAmount: number }) => {
+  const router = useRouter();
+  const { resName } = useParams() as { resName: string };
   const stripe = useStripe();
   const elements = useElements();
 
@@ -113,7 +128,7 @@ const PaymentForm = ({ cartItems, totalAmount }: { cartItems: CartItem[], totalA
     }
 
     // Get product names for metadata
-    const productNames = cartItems.map(item => `${item.name} (x${item.quantity})`).join(', ');
+    const productNames = cartItems.map(item => `${item.snack} (x${item.count})`).join(', ');
     try {
       // Create payment intent
       const res = await fetch("/api/payment-intents", {
@@ -157,7 +172,7 @@ console.log("result/// ",result)
 
       if (result.error) {
         // Handle different types of Stripe errors
-        let errorMessage = "حدث خطأ في الدفع";
+        let errorMessage = "An error occurred during payment";
         
         switch (result.error.code) {
           case 'incomplete_number':
@@ -197,14 +212,31 @@ console.log("result/// ",result)
         setMessage(errorMessage);
         console.error("Payment error:", result.error);
       } else {
-        if (result.paymentIntent?.status === "succeeded") {
-          alert("Payment succeeded");
-        } else {
+                  if (result.paymentIntent?.status === "succeeded") {
+            alert("Payment succeeded");
+            
+            // Clean the cart after successful payment
+            try {
+              await axios.delete(`/api/restaurant/${encodeURIComponent(resName)}/CleanTheCart`, {
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                data: {
+                  email: values.email
+                }
+              });
+              console.log("Cart cleaned successfully");
+            } catch (error) {
+              console.error("Failed to clean cart:", error);
+            }
+            
+            router.push(`/${resName}`);
+          } else {
           alert("Payment failed");
         }
       }
     } catch (error) {
-      setMessage("حدث خطأ أثناء معالجة الدفع");
+      setMessage("An error occurred during payment");
       console.error("Payment error:", error);
     }
 
@@ -394,7 +426,7 @@ console.log("result/// ",result)
           disabled={!stripe || loading}
           className="w-full bg-orange-500 text-white p-3 rounded-md hover:bg-orange-600 transition-colors disabled:opacity-50"
         >
-          {loading ? "جاري المعالجة..." : `Pay $${totalAmount}`}
+          {loading ? "Processing..." : `Pay $${totalAmount}`}
         </button>
 
         {message && (
@@ -418,34 +450,125 @@ export default function CheckoutPage() {
 
 // Main Checkout Component
 const CheckoutPageContent = () => {
-  // Cart items with different products and quantities
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    { ...ResMenu[0], id: 1, quantity: 2 },
-    { ...ResMenu[1], id: 2, quantity: 1 },
-    { ...ResMenu[2], id: 3, quantity: 3 },
-    { ...ResMenu[3], id: 4, quantity: 1 },
-    { ...ResMenu[4], id: 5, quantity: 2 },
-  ]);
+  const { resName } = useParams() as { resName: string };
+  const { data: session, status } = useSession();
+  const userEmail = (session?.user as { email?: string } | undefined)?.email || "";
 
-  // Update quantity functions
-  const updateQuantity = (id: number, change: number) => {
-    setCartItems(prev => 
-      prev.map(item => 
-        item.id === id 
-          ? { ...item, quantity: Math.max(1, item.quantity + change) }
-          : item
-      )
-    );
-  };
+  const [cartItems, setCartItems] = useState<CartItemApi[]>([]);
+  const [totalPrice, setTotalPrice] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+
+  // Fetch cart data from API
+  const fetchCart = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!resName || !userEmail) return;
+      try {
+        setLoading(true);
+        setErr(null);
+
+        const { data } = await axios.post<GetFromCartResponse>(
+          `/api/restaurant/${encodeURIComponent(resName)}/GetFromCart`,
+          { email: userEmail },
+          { headers: { "Content-Type": "application/json" }, signal }
+        );
+        console.log("Cart data from API:", data);
+        setCartItems(Array.isArray(data?.items) ? data.items : []);
+        setTotalPrice(data?.totalPrice ?? 0);
+      } catch (e: unknown) {
+        if (axios.isCancel(e)) return;
+        const errorMessage = e instanceof Error ? e.message : "Failed to load cart.";
+        setErr(errorMessage);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [resName, userEmail]
+  );
+
+  useEffect(() => {
+    // Wait for session to resolve first
+    if (status === "loading") return;
+    if (!userEmail) {
+      setLoading(false);
+      return;
+    }
+    const c = new AbortController();
+    fetchCart(c.signal);
+    return () => c.abort();
+  }, [fetchCart, status, userEmail]);
+
+
 
   // Remove item from cart
-  const removeItem = (id: number) => {
-    setCartItems(prev => prev.filter(item => item.id !== id));
+  const removeItem = (index: number) => {
+    setCartItems(prev => prev.filter((_, i) => i !== index));
   };
 
   // Calculate totals
-  const subtotal = cartItems.reduce((sum, item) => sum + ((item.price || 0) * item.quantity), 0);
-  const totalAmount = subtotal;
+  const totalAmount = totalPrice;
+
+  // Session loading UI
+  if (status === "loading") {
+    return (
+      <div className="flex justify-center items-center h-[70vh]">
+        <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+      </div>
+    );
+  }
+
+  // Not signed in
+  if (!userEmail) {
+    return (
+      <div className="flex flex-col justify-center items-center gap-4 h-[70vh]">
+        <h3 className="text-gray-600 text-lg">
+          Please sign in to proceed to checkout.
+        </h3>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-[70vh]">
+        <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+      </div>
+    );
+  }
+
+  if (err) {
+    return (
+      <div className="flex justify-center items-center h-[70vh]">
+        <div className="text-center">
+          <p className="mb-3 text-red-600">{err}</p>
+          <button 
+            onClick={() => fetchCart()}
+            className="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (cartItems.length === 0) {
+    return (
+      <div className="flex justify-center items-center h-[70vh]">
+        <div className="text-center">
+          <h3 className="text-gray-600 text-lg mb-4">
+            Your cart is empty.
+          </h3>
+          <a
+            href={`/${encodeURIComponent(resName)}`}
+            className="bg-orange-500 text-white px-6 py-3 rounded hover:bg-orange-600"
+          >
+            Continue Shopping
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
@@ -466,22 +589,21 @@ const CheckoutPageContent = () => {
           <div className="mb-4">
             <Carousel 
               className="w-full max-w-sm mx-auto"
-
             >
               <CarouselContent>
-                {cartItems.map((item) => (
-                  <CarouselItem key={item.id}>
+                {cartItems.map((item, index) => (
+                  <CarouselItem key={`${item.snack}-${index}`}>
                     <div className="flex flex-col items-center">
                       <div className="relative mb-3">
                         <Image
-                          src={item.image}
+                          src={item.img || "/resources/spf4.webp"}
                           width={300}
                           height={200}
-                          alt={item.name}
-                          className="rounded-md w-full h-48 object-cover"
+                          alt={item.snack}
+                          className="rounded-md w-80 h-48 object-cover object-center justify-center items-center"
                         />
                         <button 
-                          onClick={() => removeItem(item.id)}
+                          onClick={() => removeItem(index)}
                           className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm"
                         >
                           ×
@@ -490,48 +612,38 @@ const CheckoutPageContent = () => {
                       
                       <div className="text-center w-full">
                         <h3 className="text-lg font-medium mb-2 text-left">
-                          {item.name}
+                          {item.snack}
                         </h3>
                         
                         <div className="flex justify-between items-center mb-3">
-                          <p className="text-sm">PRICE: ${item.price || 0}</p>
+                          <p className="text-sm">PRICE: ${item.price}</p>
                           <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => updateQuantity(item.id, -1)}
-                              className="bg-gray-200 hover:bg-gray-300 rounded-full w-6 h-6 flex items-center justify-center text-sm"
-                            >
-                              <FaMinus className="w-2 h-2" />
-                            </button>
-                            <span className="mx-2 min-w-[20px] text-center">{item.quantity}</span>
-                            <button
-                              onClick={() => updateQuantity(item.id, 1)}
-                              className="bg-gray-200 hover:bg-gray-300 rounded-full w-6 h-6 flex items-center justify-center text-sm"
-                            >
-                              <FaPlus className="w-2 h-2" />
-                            </button>
+                            <span className="mx-2 min-w-[20px] text-center">Count: {item.count}</span>
                           </div>
                         </div>
                         
+                        {item.discount > 0 && (
+                          <p className="text-sm text-green-600 mb-2">
+                            Discount: {item.discount}% OFF
+                          </p>
+                        )}
+                        
                         <p className="font-bold text-left text-lg">
-                          ITEM TOTAL: <span className="text-red-600">${(item.price || 0) * item.quantity}</span>
+                          ITEM TOTAL: <span className="text-red-600">${item.PriceItem}</span>
                         </p>
                       </div>
                     </div>
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="left-2" />
-              <CarouselNext className="right-2" />
+              <CarouselPrevious className="left-1 " size="sm" />
+              <CarouselNext className="right-2" size="sm" />
               <CarouselDots />
             </Carousel>
           </div>
 
           {/* Order Summary */}
-          <div className="mt-4 space-y-2 border-t pt-4">
-            <div className="flex justify-between">
-              <span>Subtotal:</span>
-              <span>${subtotal}</span>
-            </div>
+          <div className="mt-4 space-y-2 pt-4">
             <div className="flex justify-between font-bold text-lg text-red-500 border-t pt-2">
               <span>TOTAL:</span>
               <span>${totalAmount}</span>
@@ -540,7 +652,5 @@ const CheckoutPageContent = () => {
         </div>
       </div>
     </div>
-
-    
   );
 }

@@ -17,4 +17,31 @@ export interface MenuItem {
       client:string,
       link:string|null,
   }
+
+export interface OrderSnack {
+  snack: string;
+  id: string;
+  img: string;
+  rate: number;
+  clients: number;
+  price: number;
+  discount: number;
+  count: number;
+  PriceItem: number;
+  _id: string;
+}
+
+export interface Order {
+  _id: string;
+  user: string;
+  snacks: OrderSnack[];
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+export interface OrdersResponse {
+  message: string;
+  orders: Order[];
+}
   
