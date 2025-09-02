@@ -94,8 +94,8 @@ const handler = NextAuth({
       // Make user information available in the session
       if (token && session.user) {
         session.user.id = token.id;
-         session.user.email = token.email as string;
-         session.user.role = token.role as string;
+        session.user.email = token.email as string;
+        session.user.role = token.role as string;
       }
       return session;
     },
@@ -107,7 +107,7 @@ const handler = NextAuth({
   },
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 2 * 60 * 60, // 2 hours in seconds
   },
   secret: process.env.NEXTAUTH_SECRET || "default-secret-key-change-in-production",
 });

@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
                 console.log('subscription created');
 
                 const restaurant = new Restaurant({
-                    name: RestaurantName,
+                    name: RestaurantName.toLowerCase().replace(/\s+/g, '-'),
                     email: paymentIntent.metadata.customer_email,
                     user: user._id,
                     subscriptionId: subscription.id.toString(),

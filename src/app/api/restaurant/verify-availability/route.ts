@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   try {
     await connect();
     
-    const { restaurantName , userId} = await req.json();
+    const { restaurantName , userId } = await req.json();
 
     if (!restaurantName) {
       return NextResponse.json(
@@ -18,6 +18,8 @@ export async function POST(req: NextRequest) {
     }
 
     const restaurant = await Restaurant.findOne({ name: restaurantName })
+    // const test = await Restaurant.find({});
+    // console.log(test);
     if (!restaurant) {
         return NextResponse.json({ 
             exists: false,
