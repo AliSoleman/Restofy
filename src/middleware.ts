@@ -1,13 +1,12 @@
 // import { NextRequest, NextResponse } from 'next/server'
 // import { getToken } from 'next-auth/jwt'
-// import connect from './utils/db'
-// import Restaurant from '@/models/Restaurant'
 
 // export const config = {
 //   matcher: [
-//     '/((?!api|_next|favicon.ico|resources|login|signup|profile|dashboard).*)'
+//     '/((?!api|_next|favicon.ico|resources|login|signup|profile|subscriptions|dashboard|forget-password|new-password|otp).*)'
 //   ],
 // }
+
 
 
 // export async function middleware(request: NextRequest) {
@@ -38,18 +37,63 @@
 //   }
 //   //check if the restaurant available 
 
-//   const pathSegments = pathname.split('/').filter(segment => segment !== '');
+
+//   const pathSegments = pathname.split('/').filter(Boolean);
+
+//   // Check if the path matches /[resName]/dashboard
+//   if (pathSegments.length >= 2 && pathSegments[1] === 'dashboard') {
+//     const resName = decodeURIComponent(pathSegments[0]);
+
+//     try {
+//       const verifyResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-ownership`, {
+//         method: 'POST',
+//         headers: {
+//           'Content-Type': 'application/json',
+//           'Cookie': request.headers.get('Cookie') || '',
+//         },
+//         body: JSON.stringify({
+//           userId: token?.id,
+//           name: resName
+//         })
+//       })
+
+//       if (!verifyResponse.ok) {
+//         throw new Error('Failed to verify ownership');
+//       }
+
+//       const { verified } = await verifyResponse.json();
+
+//       if (!verified) {
+//         const referer = request.headers.get('referer');
+//         const redirectUrl = new URL(referer || '/', request.url);
+//         redirectUrl.searchParams.set('error', 'forbidden');
+//         return NextResponse.redirect(redirectUrl);
+//       }
+//     } catch (error) {
+//       console.error('Ownership verification failed:', error);
+//       return new NextResponse('Internal Server Error', { status: 500 });
+//     }
+//   }
 
 //   if (pathSegments.length > 0) {
 //     const firstSegment = pathSegments[0];
-//     const reservedRoutes = ['login', 'profile', 'signup', 'dashboard', 'api', '_next', 'resources'];
+//     const reservedRoutes = [
+//       'login',
+//       'signup',
+//       'profile',
+//       'dashboard',
+//       'subscriptions',
+//       'forget-password',
+//       'new-password',
+//       'otp',
+//       'api',
+//       '_next',
+//       'resources'
+//     ];
 
-//     if (!reservedRoutes.includes(firstSegment) &&
-//       !firstSegment.includes('.') && // exclude files
-//       firstSegment !== '') {
 
+//     if (!reservedRoutes.includes(firstSegment) && !firstSegment.includes('.')) {
 //       const resName = decodeURIComponent(firstSegment);
-//       console.log(resName)
 
 //       try {
 //         const availabilityResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-availability`, {
@@ -76,50 +120,19 @@
 
 //         if (!availabilityData.isActive) {
 //           if (availabilityData.isOwner) {
-//             return NextResponse.redirect(new URL(`/${resName}/payPage`, request.url));
+//             return NextResponse.redirect(new URL(`/${resName}/subscriptions`, request.url));
 //           } else {
 //             return NextResponse.redirect(new URL('/', request.url));
 //           }
 //         }
-//         return NextResponse.next();
-
 //       } catch (error) {
-//         console.error('Middleware availability check error:', error);
-//         return NextResponse.next(); // Continue on error to avoid blocking the site
+//         console.error('Availability check failed:', error);
+//         return NextResponse.next();
 //       }
 //     }
 //   }
 
 
-//   // Check if the path matches /[resName]/dashboard
-//   const resNameDashboardRegex = /^\/([^\/]+)\/dashboard\/?$/;
-//   const match = pathname.match(resNameDashboardRegex);
-
-//   if (match) {
-//     const encodeName = match[1]
-//     const resName = decodeURIComponent(encodeName);
-
-//     try {
-//       const verifyResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-ownership`, {
-//         method: 'POST',
-//         headers: {
-//           'Content-Type': 'application/json',
-//         },
-//         body: JSON.stringify({
-//           userId: token?.id,
-//           name: resName
-//         })
-//       })
-
-//       const { verified } = await verifyResponse.json()
-
-//       if (!verified) {
-//         return new NextResponse('Forbidden - Access Denied', { status: 403 })
-//       }
-//     } catch (error) {
-//       return new NextResponse('Internal Server Error', { status: 500 })
-//     }
-//   }
 
 //   return NextResponse.next()
 // }

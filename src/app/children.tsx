@@ -8,8 +8,18 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import queryClient from "@/query/queryClient";
 import { Footer, NavBar } from "@/components";
 import AuthProvider from "@/utils/SessionProvider";
+import { useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
 
 const children = ({ children }: { children: any }) => {
+  const searchParams = useSearchParams();
+  const error = searchParams.get('error');
+
+  useEffect(() => {
+    if (error === 'forbidden') {
+      alert('Forbidden - Access Denied');
+    }
+  }, [error]);
   return (
     <AuthProvider>
       <div className='bg-Fwhite font-robo'>
