@@ -1,7 +1,7 @@
 import connect from '@/utils/db';
 import { rateLimit } from "@/lib/security/rateLimit";
 // import Restaurant from '@/models/Restaurant';
-// import Subscription from "@/models/Subscription";
+import Subscription from "@/models/Subscription";
 import { stripe } from '@/lib/stripe/client';
 import { NextRequest, NextResponse } from "next/server";
 import User from '@/models/User';
@@ -17,7 +17,24 @@ export async function POST(request: NextRequest) {
         }
         await connect();
 
-        const { planType, email } = await request.json();
+        const { planType, email, RestaurantName } = await request.json();
+        const subscription = await Subscription.findOne({ customer_email: email,planType:planType });
+        const planPrices = {
+            basic: 1999,
+            premium: 4999,
+            enterprise: 9999
+        };
+
+        const price = planPrices[planType as keyof typeof planPrices] || planPrices.basic;
+        if (subscription) {
+            if (subscription.price > price && subscription.status == 'active') {
+                return NextResponse.json({
+                    message: `You cannot do this now because your subscription is on a higher plan. Please wait ${Math.ceil((subscription.currentPeriodEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))} dayes`
+                }, { status: 500 });
+            }
+            console.log("find Subscription !");
+        }
+
         const user = await User.findOne({ email: email });
         if (!user) {
             return NextResponse.json(
@@ -29,14 +46,8 @@ export async function POST(request: NextRequest) {
             }
             )
         }
-        const RestaurantName =  user.name;
-        const planPrices = {
-            basic: 1999,
-            premium: 4999,
-            enterprise: 9999
-        };
+        //const RestaurantName =  user.name;
 
-        const price = planPrices[planType as keyof typeof planPrices] || planPrices.basic;
 
         const paymentIntent = await stripe.paymentIntents.create({
             amount: price,
