@@ -31,7 +31,8 @@ const TheCard: React.FC<TheCardProps> = ({
   const resName = (params?.resName as string) || '';
 
   const { data: session, status } = useSession();
-  const userEmail = (session?.user as { email?: string } | undefined)?.email || '';
+  const userEmail =
+    (session?.user as { email?: string } | undefined)?.email || '';
 
   const slug = slugify(items.name);
   const href = `/${resName}/${slug}`;
@@ -48,14 +49,45 @@ const TheCard: React.FC<TheCardProps> = ({
       setSubmitting(true);
       setStatusMsg(null);
       const { data } = await axios.post(
-        `/api/restaurant/${encodeURIComponent(resName)}/${encodeURIComponent(slug)}/AddToCart`,
+        `/api/restaurant/${encodeURIComponent(resName)}/${encodeURIComponent(
+          slug
+        )}/AddToCart`,
         { email: userEmail, count }
       );
-      console.log("ADDED TO CART",data);
+      console.log('ADDED TO CART', data);
       setStatusMsg('Added to cart ✔');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e: any) {
       setStatusMsg(e?.response?.data?.message || 'Failed to add to cart.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // NEW: remove from cart
+  const handleRemoveFromCart = async () => {
+    if (!userEmail) {
+      setStatusMsg('Please sign in to manage your cart.');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      setStatusMsg(null);
+      // axios.delete body must be passed in the "data" field of the config
+      const { data } = await axios.delete(
+        `/api/restaurant/${encodeURIComponent(resName)}/${encodeURIComponent(
+          slug
+        )}/DeleteFromCart`,
+        { data: { email: userEmail } }
+      );
+      console.log('REMOVED FROM CART', data);
+      setStatusMsg('Removed from cart ✔');
+      // Optional: you can also optimistically hide the card here if you want.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (e: any) {
+      setStatusMsg(
+        e?.response?.data?.message || 'Failed to remove item from cart.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -66,7 +98,9 @@ const TheCard: React.FC<TheCardProps> = ({
       <div className="relative flex flex-col justify-around items-center bg-FlightGray p-5 rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-full h-[458px] overflow-hidden text-center">
         {/* NEW OFFER ribbon */}
         <div
-          className={`${!items.offer && 'hidden'} top-[-12px] right-[-80px] z-10 absolute bg-Forange px-20 pt-6 pb-2 font-semibold text-white text-xl rotate-45 select-none`}
+          className={`${
+            !items.offer && 'hidden'
+          } top-[-12px] right-[-80px] z-10 absolute bg-Forange px-20 pt-6 pb-2 font-semibold text-white text-xl rotate-45 select-none`}
         >
           <p>NEW</p>
           <p>OFFER</p>
@@ -116,9 +150,17 @@ const TheCard: React.FC<TheCardProps> = ({
 
         {/* Price + meta */}
         <div className="flex justify-between items-center mt-3 w-full">
-          <h2 className={`${items.price == null ? 'hidden' : ''} font-semibold text-3xl`}>
+          <h2
+            className={`${
+              items.price == null ? 'hidden' : ''
+            } font-semibold text-3xl`}
+          >
             <span className="text-Forange">{items.price}$</span>
-            <span className={`${items.oldPrice == null ? 'hidden' : ''} ml-3 text-FdarkGray line-through`}>
+            <span
+              className={`${
+                items.oldPrice == null ? 'hidden' : ''
+              } ml-3 text-FdarkGray line-through`}
+            >
               {items.oldPrice}$
             </span>
           </h2>
@@ -130,18 +172,26 @@ const TheCard: React.FC<TheCardProps> = ({
 
         {/* Button */}
         {!isChefCard && (
-          <div className={`${!items.buttonText && 'hidden'} flex flex-col justify-center items-center mt-3 w-full`}>
+          <div
+            className={`${
+              !items.buttonText && 'hidden'
+            } flex flex-col justify-center items-center mt-3 w-full`}
+          >
             <Button
               variant="default"
               disabled={submitting || status === 'loading'}
-              onClick={!isCartPage ? handleAddToCart : undefined}
+              onClick={isCartPage ? handleRemoveFromCart : handleAddToCart}
               className={`${
-                isCartPage ? 'bg-Fbrown hover:bg-Forange' : 'bg-Forange hover:bg-Fbrown'
+                isCartPage
+                  ? 'bg-Fbrown hover:bg-Forange'
+                  : 'bg-Forange hover:bg-Fbrown'
               } px-[40px] py-[23px] w-1/2 font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer`}
             >
               <p className="flex justify-around items-center">
                 {isCartPage
-                  ? 'Remove from Cart'
+                  ? submitting
+                    ? 'Removing...'
+                    : 'Remove from Cart'
                   : submitting
                   ? 'Adding...'
                   : items.buttonText || 'Add to Cart'}
@@ -149,10 +199,15 @@ const TheCard: React.FC<TheCardProps> = ({
             </Button>
 
             {/* Session-aware helper text */}
-            {statusMsg && <p className="mt-2 text-FdarkGray text-sm">{statusMsg}</p>}
+            {statusMsg && (
+              <p className="mt-2 text-FdarkGray text-sm">{statusMsg}</p>
+            )}
             {!userEmail && status !== 'loading' && (
               <p className="mt-2 text-FdarkGray text-xs">
-                <Link href="/login" className="underline">Sign in</Link> to add items to your cart.
+                <Link href="/login" className="underline">
+                  Sign in
+                </Link>{' '}
+                to manage your cart.
               </p>
             )}
           </div>

@@ -16,6 +16,9 @@ type CartItemApi = {
   discount: number;  // percent or absolute
   count: number;     // quantity
   PriceItem: number; // line total
+  clients: number;
+  img: string;
+  rate: number;
 };
 
 type GetFromCartResponse = {
@@ -77,16 +80,16 @@ const CartPage: React.FC = () => {
   const mapped: SpecialOffersType[] = useMemo(
     () =>
       items.map<SpecialOffersType>((it) => ({
-        image: "/resources/spf4.webp",     // placeholder (replace if you have images)
+        image: it.img || "/resources/spf4.webp",     // placeholder (replace if you have images)
         offer: it.discount ? true : null,
         price: it.PriceItem,               // show line total on the card
         oldPrice: null,
         description: `Qty: ${it.count}`,
         buttonText: "Remove",
         name: it.snack,
-        starNum: "0",
+        starNum: it.rate != null ? String(it.rate) : "",
         dish: null,
-        client: String(it.count),
+        client: String(it.clients),
         link: null,
       })),
     [items]
