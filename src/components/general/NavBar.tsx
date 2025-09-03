@@ -67,6 +67,12 @@ const NavBar = () => {
       window.location.href = `${targetPath}#${id}`;
     }
   };
+  function formatSnackName(slug: string): string {
+    return slug
+      .split('-')                          // split by dash
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1)) // capitalize first letter
+      .join(' ');                          // join with space
+  }
 
   // 🔹 Get first segment of the path, e.g. "/KFC/cart" => "KFC"
   const dynamicName =
@@ -191,7 +197,7 @@ const NavBar = () => {
         {isAuthenticated ? (
           <div className="flex items-center gap-4">
             <Link href="/profile" className="font-semibold text-Fbrown">
-              {session?.user?.name || "Profile"}
+              {formatSnackName(session?.user?.name || "Profile") }
             </Link>
 
             <Button
