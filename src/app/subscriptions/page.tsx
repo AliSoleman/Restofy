@@ -3,14 +3,16 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
-import { 
+import { useRouter } from "next/navigation";
+import { signOut } from "next-auth/react";
+import {
   PricingCard,
   FAQItem,
   FeatureComparisonTable,
   SubscriptionDialog
 } from '@/components';
-import { 
-  FaChartLine, 
+import {
+  FaChartLine,
   FaHeadset,
   FaGlobe,
   FaShoppingCart,
@@ -51,13 +53,14 @@ const SubscriptionPageContent = () => {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null);
+  const router = useRouter();
   const pricingPlans: PricingPlan[] = [
     {
       id: 'basic',
       name: 'Basic Plan',
-      price: 19.99 ,
+      price: 19.99,
       originalPrice: undefined,
-      period:   'month' ,
+      period: 'month',
       description: 'Perfect for small restaurants getting started',
       popular: false,
       color: 'from-blue-500 to-blue-600',
@@ -80,9 +83,9 @@ const SubscriptionPageContent = () => {
     {
       id: 'premium',
       name: 'Premium Plan',
-      price:  49.99 ,
+      price: 49.99,
       originalPrice: undefined,
-      period:  'month' ,
+      period: 'month',
       description: 'Ideal for growing restaurants with advanced needs',
       popular: true,
       color: 'from-orange-500 to-red-500',
@@ -107,9 +110,9 @@ const SubscriptionPageContent = () => {
     {
       id: 'enterprise',
       name: 'Enterprise Plan',
-      price:  99.99 ,
-      originalPrice:  undefined,
-      period:  'month' ,
+      price: 99.99,
+      originalPrice: undefined,
+      period: 'month',
       description: 'Complete solution for large restaurant chains',
       popular: false,
       color: 'from-purple-500 to-purple-600',
@@ -168,9 +171,9 @@ const SubscriptionPageContent = () => {
     }
   };
 
-  const handleDialogSubscribe = async (data: { 
-    restaurantName: string; 
-    email: string; 
+  const handleDialogSubscribe = async (data: {
+    restaurantName: string;
+    email: string;
     planType: string;
     paymentIntentId?: string;
   }) => {
@@ -200,10 +203,15 @@ const SubscriptionPageContent = () => {
 
       if (response.ok && result.success) {
         console.log('Subscription created successfully:', result);
-        
+
         // Show success message
-        alert(`تم إنشاء الاشتراك بنجاح! مرحباً بك في ${selectedPlan?.name}!`);
-        
+        alert(`Subscription created successfully! Welcome to ${selectedPlan?.name}!`);
+        setTimeout(async () => {
+          await signOut({ redirect: false });
+          router.push("/login");
+        }, 1500);
+
+
         // You can redirect to dashboard or success page
         // window.location.href = `/dashboard`;
       } else {
@@ -235,10 +243,10 @@ const SubscriptionPageContent = () => {
               <span className="bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent"> Plan</span>
             </h1>
             <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              Transform your restaurant with our comprehensive digital solution. 
+              Transform your restaurant with our comprehensive digital solution.
               From online ordering to advanced analytics, we&apos;ve got everything you need to grow your business.
             </p>
-            
+
           </motion.div>
         </div>
       </section>
