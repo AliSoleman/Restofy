@@ -28,7 +28,11 @@ export const Pages=[
         name: 'Subscriptions',
         link:"subscriptions",
         path: "/subscriptions"
-    },
+    },{
+        name: 'Orders',
+        link:"orders",
+        path: "/orders"
+    }
 
 ]
 
