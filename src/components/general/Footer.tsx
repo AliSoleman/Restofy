@@ -8,6 +8,7 @@ import { FaLinkedinIn } from "react-icons/fa6";
 import { Button } from "../ui/button";
 import { Pages, PagesRes } from "../../utils/navbar";
 import { usePathname } from "next/navigation";
+import { formatSnackName } from "./NavBar";
 
 const Footer = () => {
   const pathname = usePathname();
@@ -15,7 +16,7 @@ const Footer = () => {
   // 🔹 Get first segment of the path, e.g. "/KFC/cart" => "KFC"
   const dynamicName =
     pathname && pathname !== "/" ? pathname.split("/")[1] : null;
-  const brandLabel = dynamicName ? decodeURIComponent(dynamicName) : null;
+  const brandLabel = dynamicName ? formatSnackName(dynamicName) : null;
 
   // Select Pages for '/', '/login', '/signup', etc.; PagesRes for other routes
   const quickLinks =
@@ -25,21 +26,22 @@ const Footer = () => {
     pathname === "/forget-password" ||
     pathname === "/new-password" ||
     pathname === "/otp" ||
-    pathname === "/subscriptions"
+    pathname === "/subscriptions" ||
+    pathname === "/profile" ||
+    pathname === "/orders"
       ? Pages
       : PagesRes;
 
   const handleScroll = (id: string, targetPath: string) => {
-    // Respect current brand base when inside a restaurant (like your NavBar)
-    const basePath = dynamicName ? `/${dynamicName}` : targetPath;
-
-    if (pathname === basePath) {
+    if (targetPath === "/subscriptions" || targetPath === "/orders") {
+      window.location.href = targetPath;
+    } else if (pathname === targetPath) {
       const element = document.getElementById(id);
       if (element) {
         element.scrollIntoView({ behavior: "smooth" });
       }
     } else {
-      window.location.href = `${basePath}#${id}`;
+      window.location.href = `${targetPath}#${id}`;
     }
   };
 
@@ -54,7 +56,9 @@ const Footer = () => {
           pathname === "/forget-password" ||
           pathname === "/new-password" ||
           pathname === "/otp" ||
-          pathname === "/subscriptions" ? (
+          pathname === "/subscriptions" ||
+          pathname === "/profile" ||
+          pathname === "/orders" ? (
             <Link href={`/`} scroll={false}>
               <h1 className="my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer">
                 Resto

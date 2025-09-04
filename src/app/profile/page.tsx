@@ -35,7 +35,7 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex justify-center items-center min-h-screen">
         <p className="text-lg">Loading...</p>
       </div>
     );
@@ -77,6 +77,7 @@ export default function ProfilePage() {
       await signOut({ redirect: false });
       router.push("/login");
     }, 1500);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     setMessage(error.message || "Update failed");
   } finally {
@@ -86,10 +87,10 @@ export default function ProfilePage() {
 
 
   return (
-    <div className="container mx-auto py-10">
-      <h1 className="text-2xl font-bold mb-6">Profile</h1>
+    <div className="mx-auto py-10 container">
+      <h1 className="mb-6 font-bold text-2xl">Profile</h1>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="gap-6 grid grid-cols-1 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>User Information</CardTitle>
@@ -98,16 +99,16 @@ export default function ProfilePage() {
           <CardContent>
             <div className="space-y-4">
               <div>
-                <p className="text-sm font-medium text-gray-500">Name</p>
-                <p className="text-lg font-medium">{formatForDisplay(user?.name || "")}</p>
+                <p className="font-medium text-gray-500 text-sm">Name</p>
+                <p className="font-medium text-lg">{formatForDisplay(user?.name || "")}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-500">Email</p>
-                <p className="text-lg font-medium">{user?.email}</p>
+                <p className="font-medium text-gray-500 text-sm">Email</p>
+                <p className="font-medium text-lg">{user?.email}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-500">Role</p>
-                <p className="text-lg font-medium">{user?.role}</p>
+                <p className="font-medium text-gray-500 text-sm">Role</p>
+                <p className="font-medium text-lg">{user?.role}</p>
               </div>
             </div>
           </CardContent>
@@ -167,6 +168,13 @@ export default function ProfilePage() {
             </form>
           </CardContent>
         </Card>
+        <Button
+          variant={"default"}
+          className="bg-Forange hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-white text-base transition-all duration-500 ease-in-out"
+          onClick={() => signOut({ callbackUrl: "/" })}
+        >
+          Logout
+        </Button>
       </div>
     </div>
   );
