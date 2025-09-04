@@ -3,7 +3,7 @@ import { getToken } from 'next-auth/jwt'
 
 export const config = {
   matcher: [
-    '/((?!api|_next|favicon.ico|resources|login|signup|forget-password).*)'
+    '/((?!api|_next|favicon.ico|resources|forget-password|otp|new-password).*)'
   ],
 }
 
