@@ -41,6 +41,7 @@ const NavBar = () => {
           }
 
           const data = await response.json();
+          // here also change it make it resturant not name 
           setResName(data.name);
         } catch (error) {
           console.error(
@@ -168,38 +169,54 @@ const NavBar = () => {
 
         {/* Right Side Buttons */}
         {pathname === "/" ||
-          pathname === "/login" ||
-          pathname === "/signup" ||
-          pathname === "/forget-password" ||
-          pathname === "/new-password" ||
-          pathname === "/otp" ||
-          pathname === "/profile" ||
-          pathname === "/subscriptions" ||
-          (pathname === "/orders" && (
-            <div>
-              {isAuthenticated &&
+        pathname === "/login" ||
+        pathname === "/signup" ||
+        pathname === "/forget-password" ||
+        pathname === "/new-password" ||
+        pathname === "/otp" ||
+        pathname === "/profile" ||
+        pathname === "/subscriptions" ||
+        pathname === "/orders" ? (
+          <div>
+            {isAuthenticated &&
+            session?.user?.role === "Restaurant" &&
+            resName ? (
+              <Button
+                variant={"default"}
+                className="bg-transparent hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-base transition-all duration-500 ease-in-out"
+              >
+                <Link href={`/${resName}`} scroll={false}>
+                {/* here chanege the name (put the res name ) */}
+                  {formatSnackName(resName)}
+                </Link>
+              </Button>
+            ) : (
+              <Link href={`/demo`} scroll={false} target="_blank">
+                <Button
+                  variant={"outline"}
+                  className="bg-transparent hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-base transition-all duration-500 ease-in-out"
+                >
+                  Demo
+                </Button>
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div>
+            {isAuthenticated &&
               session?.user?.role === "Restaurant" &&
-              resName ? (
+              resName && (
+                <Link href={`/${resName}/dashboard`} scroll={false}>
                 <Button
                   variant={"default"}
                   className="bg-transparent hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-base transition-all duration-500 ease-in-out"
                 >
-                  <Link href={`/${resName}/dashboard`} scroll={false}>
                     Dashboard
-                  </Link>
                 </Button>
-              ) : (
-                <Link href={`/demo`} scroll={false} target="_blank">
-                  <Button
-                    variant={"outline"}
-                    className="bg-transparent hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-base transition-all duration-500 ease-in-out"
-                  >
-                    Demo
-                  </Button>
                 </Link>
               )}
-            </div>
-          ))}
+          </div>
+        )}
         {isAuthenticated && (
           <div className="flex items-center gap-x-2">
             {pathname === "/" ||
