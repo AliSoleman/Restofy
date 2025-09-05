@@ -1,8 +1,16 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState, useCallback } from 'react';
-import axios from 'axios';
-import { AboutMain, FeatureMain, HeroMain, RestaurantMain, TestimonialMain } from '@/components';
+import React, { useEffect, useState, useCallback } from "react";
+import axios from "axios";
+import {
+  AboutMain,
+  FeatureMain,
+  HeroMain,
+  RestaurantMain,
+  TestimonialMain,
+} from "@/components";
+import Loader from "@/components/general/Loader";
+import FetchStateCard from "@/components/general/FetchStateCard";
 
 type MainInfoResponse = {
   message: string;
@@ -21,22 +29,22 @@ const Home: React.FC = () => {
       setLoading(true);
       setErr(null);
       const { data } = await axios.get<MainInfoResponse>(
-        '/api/restaurant/mainInfo',
-        { headers: { 'Content-Type': 'application/json' }, signal }
+        "/api/restaurant/mainInfo",
+        { headers: { "Content-Type": "application/json" }, signal }
       );
-      console.log(data);
+      console.log(data)
       setCustomers(data.customers ?? 0);
       setMeals(data.meals ?? 0);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e: any) {
       if (axios.isCancel(e)) return;
-      setErr(e?.message || 'Failed to load main info.');
+      setErr(e?.message || "Failed to load main info.");
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // initial fetch
+  // initial fetch with abort support
   useEffect(() => {
     const controller = new AbortController();
     fetchMainInfo(controller.signal);
@@ -47,9 +55,9 @@ const Home: React.FC = () => {
   useEffect(() => {
     const hash = window.location.hash;
     if (hash) {
-      const id = hash.replace('#', '');
+      const id = hash.replace("#", "");
       const el = document.getElementById(id);
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 100);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 100);
     }
   }, []);
 
@@ -61,16 +69,51 @@ const Home: React.FC = () => {
 
       <div id="about">
         {loading ? (
-          <div className="flex justify-center items-center h-[200px]">
-            <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-10 h-10 animate-spin" />
+          <div className="p-6">
+            <div className="flex justify-center items-center mb-6">
+              <div>
+                <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+                  About
+                </h1>
+                <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+                  Our story experience and innovation in restaurant management
+                </h2>
+              </div>
+            </div>
+            <div className="flex justify-center items-center h-64">
+              <Loader />
+            </div>
           </div>
         ) : err ? (
-          <div className="mx-[10%] my-6 text-center">
-            <p className="mb-3 text-destructive">{err}</p>
-            <button className="underline" onClick={() => fetchMainInfo()}>
-              Retry
-            </button>
-          </div>
+          <>
+            <div className="flex justify-center items-center mb-0">
+              <div>
+                <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+                  About
+                </h1>
+                <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+                  Our story experience and innovation in restaurant management
+                </h2>
+              </div>
+            </div>
+            <FetchStateCard
+              variant="error"
+              title="We couldn’t load the About section"
+              message={
+                <>
+                  Something went wrong while loading our stats. Please try again
+                  in a moment.
+                  <br />
+                  <span className="font-medium text-red-700">
+                    Details:
+                  </span>{" "}
+                  {err}
+                </>
+              }
+              action={{ label: "Retry", onClick: () => fetchMainInfo() }}
+              className="py-6"
+            />
+          </>
         ) : (
           <AboutMain
             name="Restofy"

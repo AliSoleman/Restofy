@@ -9,12 +9,12 @@ export async function GET() {
 
         const userCount = await User.countDocuments();
         const snackCount = await Snack.countDocuments();
-
+        console.log(userCount)
         return NextResponse.json(
             {
                 message: "Data Fetched Successfully",
-                customers: userCount,
-                meals: snackCount
+                customers: userCount ?? 0,
+                meals: snackCount ?? 0  
             },
             { status: 200 },
         );

@@ -1,48 +1,62 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
+// Only run middleware on protected routes
 export const config = {
   matcher: [
-    '/((?!api|_next|favicon.ico|resources|forget-password|otp|new-password).*)'
-  ],
+    '/',
+    '/login',
+    '/signup',
+    '/:restaurant/dashboard/:path*',
+    '/profile/:path*',
+    '/:restaurant'
+  ]
 }
-
-
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Get the JWT token from session
   const token = await getToken({
     req: request,
     secret: process.env.NEXTAUTH_SECRET || 'default-secret-key-change-in-production',
   })
+  const publicPaths = [
+    '/',
+    '/login',
+    '/signup',
+    '/forget-password',
+    '/otb',
+    '/new-passwords'
+  ]
 
-  //Allow access to `/` and auth routes (`/login`, `/signup`) without redirection
-  if (pathname === '/' || pathname === '/login' || pathname === '/signup') {
-
-    // If user is authenticated and tries to access `/login` or `/signup`, redirect to `/`
+  // Allow unauthenticated access to public paths
+  if (publicPaths.includes(pathname)) {
     if (token && (pathname === '/login' || pathname === '/signup')) {
-      return NextResponse.redirect(new URL('/', request.url));
+      return NextResponse.redirect(new URL('/', request.url))
     }
-    return NextResponse.next();
-
+    return NextResponse.next()
   }
 
-  // If user is not authenticated, redirect to `/login` for any other path
+  // Allow access to `/`, `/login`, `/signup` for unauthenticated users
+  if (pathname === '/' || pathname === '/login' || pathname === '/signup') {
+    if (token && (pathname === '/login' || pathname === '/signup')) {
+      return NextResponse.redirect(new URL('/', request.url))
+    }
+    return NextResponse.next()
+  }
+
+  // Require auth for all other matched routes
   if (!token) {
-    const url = new URL('/login', request.url);
-    url.searchParams.set('callbackUrl', encodeURI(pathname));
-    return NextResponse.redirect(url);
+    const loginUrl = new URL('/login', request.url)
+    loginUrl.searchParams.set('callbackUrl', encodeURIComponent(pathname))
+    return NextResponse.redirect(loginUrl)
   }
-  //check if the restaurant available 
 
+  const pathSegments = pathname.split('/').filter(Boolean)
 
-  const pathSegments = pathname.split('/').filter(Boolean);
-
-  // Check if the path matches /[resName]/dashboard
+  // ─── Check Ownership for /[restaurant]/dashboard/... ──────────────────────
   if (pathSegments.length >= 2 && pathSegments[1] === 'dashboard') {
-    const resName = decodeURIComponent(pathSegments[0]);
+    const resName = decodeURIComponent(pathSegments[0])
 
     try {
       const verifyResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-ownership`, {
@@ -57,90 +71,58 @@ export async function middleware(request: NextRequest) {
         })
       })
 
-      if (!verifyResponse.ok) {
-        throw new Error('Failed to verify ownership');
-      }
+      if (!verifyResponse.ok) throw new Error('Failed to verify ownership')
 
-      const { verified } = await verifyResponse.json();
+      const { verified } = await verifyResponse.json()
 
       if (!verified) {
-        const referer = request.headers.get('referer');
-        const redirectUrl = new URL(referer || '/', request.url);
-        redirectUrl.searchParams.set('error', 'forbidden');
-        return NextResponse.redirect(redirectUrl);
+        const referer = request.headers.get('referer')
+        const redirectUrl = new URL(referer || '/', request.url)
+        redirectUrl.searchParams.set('error', 'forbidden')
+        return NextResponse.redirect(redirectUrl)
       }
     } catch (error) {
-      console.error('Ownership verification failed:', error);
-      return new NextResponse('Internal Server Error', { status: 500 });
+      console.error('Ownership verification failed:', error)
+      return new NextResponse('Internal Server Error', { status: 500 })
     }
   }
 
-  if (pathSegments.length > 0) {
-    const firstSegment = pathSegments[0];
-    const reservedRoutes = [
-      'login',
-      'signup',
-      'profile',
-      'dashboard',
-      'subscriptions',
-      'forget-password',
-      'new-password',
-      'otp',
-      'orders',
-      'api',
-      '_next',
-      'resources'
-    ];
+  if (pathSegments.length >= 1) {
+    const resName = decodeURIComponent(pathSegments[0])
 
+    try {
+      const availabilityResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-availability`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Cookie': request.headers.get('Cookie') || '',
+        },
+        body: JSON.stringify({
+          restaurantName: resName,
+          userId: token?.id
+        })
+      })
 
-    if (!reservedRoutes.includes(firstSegment) && !firstSegment.includes('.')) {
-      const resName = decodeURIComponent(firstSegment);
+      if (!availabilityResponse.ok) throw new Error('Availability check failed')
 
-      try {
-        const availabilityResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-availability`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Cookie': request.headers.get('Cookie') || '',
-          },
-          body: JSON.stringify({
-            restaurantName: resName,
-            userId: token?.id
-          })
-        });
+      const availabilityData = await availabilityResponse.json()
 
-        if (!availabilityResponse.ok) {
-          throw new Error('Availability check failed');
-        }
-
-        const availabilityData = await availabilityResponse.json();
-
-        if (!availabilityData.exists) {
-          return NextResponse.redirect(new URL('/', request.url));
-        }
-
-        if (!availabilityData.isActive) {
-          if (availabilityData.isOwner) {
-            return NextResponse.redirect(new URL(`/${resName}/subscriptions`, request.url));
-          } else {
-            return NextResponse.redirect(new URL('/', request.url));
-          }
-        }
-      } catch (error) {
-        console.error('Availability check failed:', error);
-        return NextResponse.next();
+      if (!availabilityData.exists) {
+        return NextResponse.redirect(new URL('/', request.url))
       }
+
+      if (!availabilityData.isActive) {
+        if (availabilityData.isOwner) {
+          return NextResponse.redirect(new URL(`/${resName}/subscriptions`, request.url))
+        } else {
+          return NextResponse.redirect(new URL('/', request.url))
+        }
+      }
+    } catch (error) {
+      console.error('Availability check failed:', error)
+      return NextResponse.next()
     }
   }
-
-
 
   return NextResponse.next()
 }
-
-// import { NextResponse } from 'next/server'
-
-// export function middleware() {
-//   // This middleware does nothing and allows all requests to pass
-//   return NextResponse.next()
-// }
