@@ -1,8 +1,9 @@
 "use client";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   Elements,
@@ -38,15 +39,18 @@ import {
   CarouselDots,
 } from "@/components/ui/carousel";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import axios from "axios";
-import { useRouter } from "next/navigation";
-// Initialize Stripe
+import Loader from "@/components/general/Loader";
+import FetchStateCard from "@/components/general/FetchStateCard";
+
+/* ---------------- Stripe ---------------- */
 const stripePromise = loadStripe(
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
 );
 
+/* ---------------- Validation ---------------- */
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email"),
   city: z.string().min(1, "City is required"),
@@ -54,25 +58,26 @@ const formSchema = z.object({
   zipCode: z.string().min(5, "Zip Code must be at least 5 digits"),
 });
 
-// Interface for cart items from API
+/* ---------------- API Types ---------------- */
 interface CartItemApi {
-  snack: string; // snack name
-  img: string; // image URL
-  rate: number; // rating
-  clients: number; // number of clients
-  price: number; // unit price
-  discount: number; // discount percentage
-  count: number; // quantity
-  PriceItem: number; // line total
+  snack: string;
+  img: string;
+  rate: number;
+  clients: number;
+  price: number;
+  discount: number;
+  count: number;
+  PriceItem: number;
 }
-
 interface GetFromCartResponse {
   message: string;
   items: CartItemApi[];
   totalPrice: number;
 }
 
-// Payment Form Component
+/* =========================================================
+   Payment Form
+========================================================= */
 const PaymentForm = ({
   cartItems,
   totalAmount,
@@ -86,69 +91,56 @@ const PaymentForm = ({
   const elements = useElements();
 
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<{
+    type: "error" | "success";
+    text: string;
+  } | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: "",
-      city: "",
-      address: "",
-      zipCode: "",
-    },
+    defaultValues: { email: "", city: "", address: "", zipCode: "" },
   });
 
   const handlePayment = async (values: z.infer<typeof formSchema>) => {
-    if (!stripe || !elements) {
-      return;
-    }
+    if (!stripe || !elements) return;
 
     setLoading(true);
-    setMessage("");
+    setMessage(null);
 
-    // Get all card elements
-    const cardNumber = elements.getElement(CardNumberElement);
-    const cardExpiry = elements.getElement(CardExpiryElement);
-    const cardCvc = elements.getElement(CardCvcElement);
-
-    if (!cardNumber || !cardExpiry || !cardCvc) {
-      setMessage("Please fill in all card details");
-      setLoading(false);
-      return;
-    }
-
-    // Validate card elements before proceeding
     try {
-      // Check if card number is complete
-      const cardNumberResult = await stripe.createToken(cardNumber);
-      if (cardNumberResult.error) {
-        setMessage(
-          cardNumberResult.error.message || "Card information is invalid"
-        );
+      const cardNumber = elements.getElement(CardNumberElement);
+      const cardExpiry = elements.getElement(CardExpiryElement);
+      const cardCvc = elements.getElement(CardCvcElement);
+
+      if (!cardNumber || !cardExpiry || !cardCvc) {
+        setMessage({ type: "error", text: "Please fill in all card details" });
         setLoading(false);
         return;
       }
-    } catch (validationError) {
-      console.error("Card validation error:", validationError);
-      setMessage("Please check your card information");
-      setLoading(false);
-      return;
-    }
 
-    // Get product names for metadata
-    const productNames = cartItems
-      .map((item) => `${item.snack} (x${item.count})`)
-      .join(", ");
-    try {
-      // Create payment intent
+      // Light validation (createToken will validate number presence/format)
+      const tokenCheck = await stripe.createToken(cardNumber);
+      if (tokenCheck.error) {
+        setMessage({
+          type: "error",
+          text: tokenCheck.error.message || "Card information is invalid",
+        });
+        setLoading(false);
+        return;
+      }
+
+      // Build metadata
+      const productNames = cartItems
+        .map((item) => `${item.snack} (x${item.count})`)
+        .join(", ");
+
+      // Create PaymentIntent
       const res = await fetch("/api/payment-intents", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: values.email,
-          amount: Math.round(totalAmount * 100), // Convert to cents (must be number)
+          amount: Math.round(totalAmount * 100), // cents
           currency: "usd",
           metadata: {
             productName: productNames,
@@ -160,106 +152,69 @@ const PaymentForm = ({
       });
 
       const paymentData = await res.json();
-
-      console.log("API Response:", paymentData);
-      console.log("Response Status:", res.status);
-
       if (!res.ok || !paymentData.success) {
         throw new Error(paymentData.error || `API Error: ${res.status}`);
       }
 
-      // Confirm payment
+      // Confirm the payment
       const result = await stripe.confirmCardPayment(paymentData.clientSecret, {
         payment_method: {
           card: cardNumber,
-          billing_details: {
-            email: values.email,
-          },
+          billing_details: { email: values.email },
         },
       });
 
-      console.log("result/// ", result);
-
       if (result.error) {
-        // Handle different types of Stripe errors
-        let errorMessage = "An error occurred during payment";
-
-        switch (result.error.code) {
-          case "incomplete_number":
-            errorMessage = "رقم البطاقة غير مكتمل";
-            break;
-          case "incomplete_expiry":
-            errorMessage = "تاريخ انتهاء البطاقة غير مكتمل";
-            break;
-          case "incomplete_cvc":
-            errorMessage = "رمز الحماية غير مكتمل";
-            break;
-          case "invalid_number":
-            errorMessage = "رقم البطاقة غير صحيح";
-            break;
-          case "invalid_expiry":
-            errorMessage = "تاريخ انتهاء البطاقة غير صحيح";
-            break;
-          case "invalid_cvc":
-            errorMessage = "رمز الحماية غير صحيح";
-            break;
-          case "expired_card":
-            errorMessage = "البطاقة منتهية الصلاحية";
-            break;
-          case "incorrect_cvc":
-            errorMessage = "رمز الحماية غير صحيح";
-            break;
-          case "card_declined":
-            errorMessage = "تم رفض البطاقة";
-            break;
-          case "insufficient_funds":
-            errorMessage = "الرصيد غير كافي";
-            break;
-          default:
-            errorMessage = result.error.message || "حدث خطأ في الدفع";
+        // Friendly messages
+        const codes: Record<string, string> = {
+          incomplete_number: "Card number is incomplete",
+          incomplete_expiry: "Expiry date is incomplete",
+          incomplete_cvc: "CVC is incomplete",
+          invalid_number: "Card number is invalid",
+          invalid_expiry: "Expiry date is invalid",
+          invalid_cvc: "CVC is invalid",
+          expired_card: "This card has expired",
+          incorrect_cvc: "The CVC is incorrect",
+          card_declined: "The card was declined",
+          insufficient_funds: "Insufficient funds",
+        };
+        const msg =
+          (result.error.code && codes[result.error.code]) ||
+          result.error.message ||
+          "Payment failed";
+        setMessage({ type: "error", text: msg });
+      } else if (result.paymentIntent?.status === "succeeded") {
+        setMessage({ type: "success", text: "Payment succeeded" });
+        // Clean cart
+        try {
+          await axios.delete(
+            `/api/restaurant/${encodeURIComponent(resName)}/CleanTheCart`,
+            {
+              headers: { "Content-Type": "application/json" },
+              data: { email: values.email },
+            }
+          );
+        } catch (e) {
+          // Non-blocking
+          console.error("Cart clean failed:", e);
         }
-
-        setMessage(errorMessage);
-        console.error("Payment error:", result.error);
+        // Go back to restaurant page
+        router.push(`/${resName}`);
       } else {
-        if (result.paymentIntent?.status === "succeeded") {
-          alert("Payment succeeded");
-
-          // Clean the cart after successful payment
-          try {
-            await axios.delete(
-              `/api/restaurant/${encodeURIComponent(resName)}/CleanTheCart`,
-              {
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                data: {
-                  email: values.email,
-                },
-              }
-            );
-            console.log("Cart cleaned successfully");
-          } catch (error) {
-            console.error("Failed to clean cart:", error);
-          }
-
-          router.push(`/${resName}`);
-        } else {
-          alert("Payment failed");
-        }
+        setMessage({ type: "error", text: "Payment failed" });
       }
     } catch (error) {
-      setMessage("An error occurred during payment");
-      console.error("Payment error:", error);
+      console.error(error);
+      setMessage({ type: "error", text: "An error occurred during payment" });
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handlePayment)} className="space-y-4">
-        <h3 className="text-gray-500 text-sm mb-2">1. Contact Information</h3>
+        <h3 className="mb-2 text-gray-500 text-sm">1. Contact Information</h3>
 
         {/* Email */}
         <FormField
@@ -284,7 +239,7 @@ const PaymentForm = ({
           )}
         />
 
-        <h3 className="text-gray-500 text-sm mb-2">2. Delivery Information</h3>
+        <h3 className="mb-2 text-gray-500 text-sm">2. Delivery Information</h3>
 
         <div className="flex gap-4">
           {/* City */}
@@ -293,22 +248,20 @@ const PaymentForm = ({
             name="city"
             render={({ field }) => (
               <FormItem className="w-full text-left">
-                <FormLabel className="!text-black ml-1">City</FormLabel>
-                <div className="relative">
-                  <FormControl>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger className="-mt-1 pl-9 pr-4 border rounded-md w-full">
-                        <SelectValue placeholder="Select a city" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="cairo">Cairo</SelectItem>
-                        <SelectItem value="alexandria">Alexandria</SelectItem>
-                        <SelectItem value="giza">Giza</SelectItem>
-                        <SelectItem value="luxor">Luxor</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                </div>
+                <FormLabel className="ml-1 !text-black">City</FormLabel>
+                <FormControl>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger className="-mt-1 pr-4">
+                      <SelectValue placeholder="Select a city" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cairo">Cairo</SelectItem>
+                      <SelectItem value="alexandria">Alexandria</SelectItem>
+                      <SelectItem value="giza">Giza</SelectItem>
+                      <SelectItem value="luxor">Luxor</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
@@ -320,16 +273,14 @@ const PaymentForm = ({
             name="address"
             render={({ field }) => (
               <FormItem className="w-full text-left">
-                <FormLabel className="!text-black ml-1">Address</FormLabel>
-                <div className="relative">
-                  <FormControl>
-                    <Input
-                      placeholder="123 Main St"
-                      {...field}
-                      className="-mt-1"
-                    />
-                  </FormControl>
-                </div>
+                <FormLabel className="ml-1 !text-black">Address</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="123 Main St"
+                    {...field}
+                    className="-mt-1"
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
@@ -341,36 +292,32 @@ const PaymentForm = ({
             name="zipCode"
             render={({ field }) => (
               <FormItem className="w-full text-left">
-                <FormLabel className="!text-black ml-1">Zip Code</FormLabel>
-                <div className="relative">
-                  <FormControl>
-                    <Input placeholder="11111" {...field} className="-mt-1" />
-                  </FormControl>
-                </div>
+                <FormLabel className="ml-1 !text-black">Zip Code</FormLabel>
+                <FormControl>
+                  <Input placeholder="11111" {...field} className="-mt-1" />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
 
-        <h3 className="text-gray-500 text-sm mb-2">3. Payment Information</h3>
+        <h3 className="mb-2 text-gray-500 text-sm">3. Payment Information</h3>
 
         {/* Card Number */}
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block mb-2 font-medium text-gray-700 text-sm">
               Card Number
             </label>
-            <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+            <div className="p-3 border border-gray-300 focus-within:border-orange-500 rounded-md focus-within:ring-1 focus-within:ring-orange-500">
               <CardNumberElement
                 options={{
                   style: {
                     base: {
                       fontSize: "16px",
                       color: "#424770",
-                      "::placeholder": {
-                        color: "#aab7c4",
-                      },
+                      "::placeholder": { color: "#aab7c4" },
                     },
                   },
                   placeholder: "1234 1234 1234 1234",
@@ -380,22 +327,20 @@ const PaymentForm = ({
             </div>
           </div>
 
-          {/* Expiry and CVC */}
+          {/* Expiry & CVC */}
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block mb-2 font-medium text-gray-700 text-sm">
                 Expiration Date
               </label>
-              <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+              <div className="p-3 border border-gray-300 focus-within:border-orange-500 rounded-md focus-within:ring-1 focus-within:ring-orange-500">
                 <CardExpiryElement
                   options={{
                     style: {
                       base: {
                         fontSize: "16px",
                         color: "#424770",
-                        "::placeholder": {
-                          color: "#aab7c4",
-                        },
+                        "::placeholder": { color: "#aab7c4" },
                       },
                     },
                     placeholder: "MM/YY",
@@ -404,19 +349,17 @@ const PaymentForm = ({
               </div>
             </div>
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block mb-2 font-medium text-gray-700 text-sm">
                 Security Code
               </label>
-              <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+              <div className="p-3 border border-gray-300 focus-within:border-orange-500 rounded-md focus-within:ring-1 focus-within:ring-orange-500">
                 <CardCvcElement
                   options={{
                     style: {
                       base: {
                         fontSize: "16px",
                         color: "#424770",
-                        "::placeholder": {
-                          color: "#aab7c4",
-                        },
+                        "::placeholder": { color: "#aab7c4" },
                       },
                     },
                     placeholder: "123",
@@ -427,18 +370,26 @@ const PaymentForm = ({
           </div>
         </div>
 
-        {/* Submit Button */}
+        {/* Submit */}
         <button
           type="submit"
           disabled={!stripe || loading}
-          className="w-full bg-orange-500 text-white p-3 rounded-md hover:bg-orange-600 transition-colors disabled:opacity-50"
+          className="bg-Forange hover:bg-Fbrown disabled:opacity-50 p-3 rounded-md w-full text-white transition-colors"
         >
           {loading ? "Processing..." : `Pay $${totalAmount}`}
         </button>
 
         {message && (
-          <div className="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-            {message}
+          <div
+            className={`mt-4 px-3 py-2 rounded-md text-sm ${
+              message.type === "success"
+                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                : "bg-red-50 text-red-700 border border-red-200"
+            }`}
+            role="status"
+            aria-live="polite"
+          >
+            {message.text}
           </div>
         )}
       </form>
@@ -446,7 +397,9 @@ const PaymentForm = ({
   );
 };
 
-// Main Export Component with Stripe Elements Provider
+/* =========================================================
+   Wrapper with Stripe Elements
+========================================================= */
 export default function CheckoutPage() {
   return (
     <Elements stripe={stripePromise}>
@@ -455,7 +408,9 @@ export default function CheckoutPage() {
   );
 }
 
-// Main Checkout Component
+/* =========================================================
+   Main Checkout Component (with cart, removing, loaders, errors)
+========================================================= */
 const CheckoutPageContent = () => {
   const { resName } = useParams() as { resName: string };
   const { data: session, status } = useSession();
@@ -467,27 +422,26 @@ const CheckoutPageContent = () => {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
-  // Fetch cart data from API
   const fetchCart = useCallback(
     async (signal?: AbortSignal) => {
-      if (!resName || !userEmail) return;
+      if (!resName || !userEmail) {
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         setErr(null);
-
         const { data } = await axios.post<GetFromCartResponse>(
           `/api/restaurant/${encodeURIComponent(resName)}/GetFromCart`,
           { email: userEmail },
           { headers: { "Content-Type": "application/json" }, signal }
         );
-        console.log("Cart data from API:", data);
         setCartItems(Array.isArray(data?.items) ? data.items : []);
         setTotalPrice(data?.totalPrice ?? 0);
       } catch (e: unknown) {
         if (axios.isCancel(e)) return;
-        const errorMessage =
-          e instanceof Error ? e.message : "Failed to load cart.";
-        setErr(errorMessage);
+        const msg = e instanceof Error ? e.message : "Failed to load cart.";
+        setErr(msg);
       } finally {
         setLoading(false);
       }
@@ -496,7 +450,6 @@ const CheckoutPageContent = () => {
   );
 
   useEffect(() => {
-    // Wait for session to resolve first
     if (status === "loading") return;
     if (!userEmail) {
       setLoading(false);
@@ -508,120 +461,144 @@ const CheckoutPageContent = () => {
   }, [fetchCart, status, userEmail]);
 
   const router = useRouter();
-  // Remove item from cart
+
+  // Remove item (optimistic + sync)
   const removeItem = async (index: number) => {
     if (!userEmail) return;
+    const itemToRemove = cartItems[index];
+    if (!itemToRemove) return;
+
+    // Optimistically update UI
+    setCartItems((prev) => prev.filter((_, i) => i !== index));
+    setTotalPrice((prev) => {
+      const delta = itemToRemove.PriceItem || 0;
+      const next = Math.max(0, (prev || 0) - delta);
+      return Number(next.toFixed(2));
+    });
 
     try {
-      const itemToRemove = cartItems[index];
-      const { data } = await axios.delete(
+      await axios.delete(
         `/api/restaurant/${encodeURIComponent(resName)}/${encodeURIComponent(
           itemToRemove.snack
         )}/DeleteFromCart`,
         { data: { email: userEmail } }
       );
-
-      if (data.success) {
-        // تحديث الـ state بحيث ينعكس على الـ UI
-        setCartItems((prev) => {
-          const updated = prev.filter((_, i) => i !== index);
-          const newTotal = updated.reduce(
-            (sum, item) => sum + item.PriceItem,
-            0
-          );
-          setTotalPrice(newTotal);
-          return updated;
-          router.refresh();
-        });
-      }
+      // Re-fetch to ensure server truth (quantities, totals)
+      fetchCart();
+      // If you're using Next.js caching for the page, this helps
+      router.refresh();
     } catch (error) {
+      // Rollback by refetching the whole cart
+      await fetchCart();
       console.error("Failed to remove item from cart:", error);
     }
   };
 
-  // Calculate totals
-  const totalAmount = totalPrice;
+  const totalAmount = useMemo(() => totalPrice, [totalPrice]);
 
-  // Session loading UI
+  /* ---------------- UI states ---------------- */
+
   if (status === "loading") {
     return (
-      <div className="flex justify-center items-center h-[70vh]">
-        <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+      <div className="py-10">
+        <div className="flex justify-center items-center mb-6">
+          <div>
+            <h1 className="mt-6 font-semibold text-Forange text-2xl text-center">
+              Check out
+            </h1>
+            <h2 className="mt-4 mb-8 font-semibold text-Fbrown text-3xl text-center">
+              Processing…
+            </h2>
+          </div>
+        </div>
+        <div className="flex justify-center items-center h-64">
+          <Loader />
+        </div>
       </div>
     );
   }
 
-  // Not signed in
   if (!userEmail) {
     return (
-      <div className="flex flex-col justify-center items-center gap-4 h-[70vh]">
-        <h3 className="text-gray-600 text-lg">
-          Please sign in to proceed to checkout.
-        </h3>
+      <div className="mx-[10%] my-12">
+        <FetchStateCard
+          variant="empty"
+          title="Please sign in to proceed to checkout"
+          message="Your items are tied to your account."
+          action={{ label: "Sign in", href: "/login" }}
+          className="py-12"
+        />
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[70vh]">
-        <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+      <div className="py-10">
+        <div className="flex justify-center items-center h-64">
+          <Loader />
+        </div>
       </div>
     );
   }
 
   if (err) {
     return (
-      <div className="flex justify-center items-center h-[70vh]">
-        <div className="text-center">
-          <p className="mb-3 text-red-600">{err}</p>
-          <button
-            onClick={() => fetchCart()}
-            className="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600"
-          >
-            Retry
-          </button>
-        </div>
+      <div className="mx-[10%] my-12">
+        <FetchStateCard
+          variant="error"
+          title="We couldn’t load your cart"
+          message={
+            <>
+              Something went wrong while loading your cart. Please try again.
+              <br />
+              <span className="font-medium text-red-700">Details:</span> {err}
+            </>
+          }
+          action={{ label: "Retry", onClick: () => fetchCart() }}
+          className="py-12"
+        />
       </div>
     );
   }
 
   if (cartItems.length === 0) {
     return (
-      <div className="flex justify-center items-center h-[70vh]">
-        <div className="text-center">
-          <h3 className="text-gray-600 text-lg mb-4">Your cart is empty.</h3>
-          <a
-            href={`/${encodeURIComponent(resName)}`}
-            className="bg-orange-500 text-white px-6 py-3 rounded hover:bg-orange-600"
-          >
-            Continue Shopping
-          </a>
-        </div>
+      <div className="mx-[10%] my-12">
+        <FetchStateCard
+          variant="empty"
+          title="Your cart is empty"
+          message="Browse meals and add your favorites."
+          action={{
+            label: "Browse Meals",
+            href: `/${encodeURIComponent(resName)}`,
+          }}
+          className="py-12"
+        />
       </div>
     );
   }
 
+  /* ---------------- Normal render ---------------- */
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="flex flex-col md:flex-row gap-6 w-full pl-[156px]">
-        {/* Left Section - Payment Form */}
-        <div className="bg-white p-6 rounded-lg shadow-md w-[745px]">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">
+    <div className="flex justify-center items-center p-4 min-h-screen">
+      <div className="flex md:flex-row flex-col gap-6 md:pl-[156px] w-full">
+        {/* Left: Payment Form */}
+        <div className="bg-white shadow-md p-6 rounded-lg w-full md:w-[745px]">
+          <h2 className="mb-4 font-semibold text-gray-800 text-2xl">
             Checkout
           </h2>
           <PaymentForm cartItems={cartItems} totalAmount={totalAmount} />
         </div>
 
-        {/* Right Section - Order Summary */}
-        <div className="bg-white p-6 rounded-lg shadow-md w-[400px] max-h-[600px]">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">
+        {/* Right: Order Summary */}
+        <div className="bg-white shadow-md p-6 rounded-lg w-full md:w-[400px] max-h-[600px]">
+          <h2 className="mb-4 font-semibold text-gray-800 text-2xl">
             Order ({cartItems.length} items)
           </h2>
 
-          {/* Carousel for multiple products */}
           <div className="mb-4">
-            <Carousel className="w-full max-w-sm mx-auto">
+            <Carousel className="mx-auto w-full max-w-sm">
               <CarouselContent>
                 {cartItems.map((item, index) => (
                   <CarouselItem key={`${item.snack}-${index}`}>
@@ -632,18 +609,19 @@ const CheckoutPageContent = () => {
                           width={300}
                           height={200}
                           alt={item.snack}
-                          className="rounded-md w-80 h-48 object-cover object-center justify-center items-center"
+                          className="rounded-md w-80 h-48 object-center object-cover"
                         />
                         <button
                           onClick={() => removeItem(index)}
-                          className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm"
+                          className="top-2 right-2 absolute flex justify-center items-center bg-red-500 hover:bg-red-600 rounded-full w-6 h-6 text-white text-sm"
+                          aria-label={`Remove ${item.snack}`}
                         >
                           ×
                         </button>
                       </div>
 
-                      <div className="text-center w-full">
-                        <h3 className="text-lg font-medium mb-2 text-left">
+                      <div className="w-full text-center">
+                        <h3 className="mb-2 font-medium text-lg text-left">
                           {item.snack}
                         </h3>
 
@@ -657,12 +635,12 @@ const CheckoutPageContent = () => {
                         </div>
 
                         {item.discount > 0 && (
-                          <p className="text-sm text-green-600 mb-2">
+                          <p className="mb-2 text-green-600 text-sm">
                             Discount: {item.discount}% OFF
                           </p>
                         )}
 
-                        <p className="font-bold text-left text-lg">
+                        <p className="font-bold text-lg text-left">
                           ITEM TOTAL:{" "}
                           <span className="text-red-600">
                             ${item.PriceItem}
@@ -673,15 +651,15 @@ const CheckoutPageContent = () => {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="left-1 " size="sm" />
+              <CarouselPrevious className="left-1" size="sm" />
               <CarouselNext className="right-2" size="sm" />
               <CarouselDots />
             </Carousel>
           </div>
 
           {/* Order Summary */}
-          <div className="mt-4 space-y-2 pt-4">
-            <div className="flex justify-between font-bold text-lg text-red-500 border-t pt-2">
+          <div className="space-y-2 mt-4 pt-4">
+            <div className="flex justify-between pt-2 border-t font-bold text-red-500 text-lg">
               <span>TOTAL:</span>
               <span>${totalAmount}</span>
             </div>
