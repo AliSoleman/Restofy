@@ -43,18 +43,18 @@ const Page = () => {
 
   if (loading) {
     return (
-      <div className="px-4 sm:px-6 lg:px-8 py-6">
+      <div className="p-6">
         <div className="flex justify-center items-center mb-6">
           <div>
-            <h1 className="mt-10 font-semibold text-Forange text-xl sm:text-2xl text-center">
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
               Restaurant
             </h1>
-            <h2 className="mt-3 sm:mt-4 mb-8 sm:mb-10 font-semibold text-Fbrown text-xl sm:text-3xl text-center leading-snug">
-              Our restaurants — an unforgettable dining experience
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Our restaurants an unforgettable dining experience
             </h2>
           </div>
         </div>
-        <div className="flex justify-center items-center h-56 sm:h-64">
+        <div className="flex justify-center items-center h-64">
           <Loader />
         </div>
       </div>
@@ -63,7 +63,7 @@ const Page = () => {
 
   if (error) {
     return (
-      <div className="flex justify-center items-center px-4 sm:px-6 lg:px-8 py-8 min-h-[60vh]">
+      <div className="flex justify-center items-center p-6 min-h-[60vh]">
         <div className="mx-auto w-full max-w-xl">
           <FetchStateCard
             variant="error"
@@ -85,7 +85,7 @@ const Page = () => {
 
   if (restaurants.length === 0) {
     return (
-      <div className="px-4 sm:px-6 lg:px-8 py-16 w-full text-center">
+      <div className="py-16 w-full text-center">
         <p className="text-muted-foreground text-sm">No restaurants found.</p>
       </div>
     );
@@ -93,39 +93,30 @@ const Page = () => {
 
   return (
     <>
-      {/* Section header */}
-      <div className="flex justify-center items-center mb-2 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-5xl">
-          <h1 className="mt-10 font-semibold text-Forange text-xl sm:text-2xl text-center">
+      <div className="flex justify-center items-center mb-0">
+        <div>
+          <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
             Restaurant
           </h1>
-          <h2 className="mt-3 sm:mt-4 mb-6 sm:mb-8 font-semibold text-Fbrown text-xl sm:text-3xl text-center leading-snug">
-            Our restaurants — an unforgettable dining experience
+          <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+            Our restaurants an unforgettable dining experience
           </h2>
         </div>
       </div>
 
-      {/* Grid */}
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 pb-10 max-w-7xl">
-        <div
-          className="gap-4 sm:gap-5 lg:gap-6 grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
-        >
-          {restaurants.map((res) => (
-            <div key={res.id} className="w-full">
-              {/* Wrap card to enforce consistent image aspect on mobile */}
-              <div className="bg-white border rounded-xl h-full overflow-hidden">
-                <RestaurantCard
-                  image={res.image || ""}
-                  client={String(res.client || 0)}
-                  dish={String(res.dish || 0)}
-                  link={res.link}
-                  name={res.name}
-                  starNum={String(res.starNum)}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="gap-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mx-[10%] my-10">
+        {restaurants.map((res) => (
+          <div key={res.id} className="p-1 w-full">
+            <RestaurantCard
+              image={res.image || ""}
+              client={String(res.client || 0)}
+              dish={String(res.dish || 0)}
+              link={res.link}
+              name={res.name}
+              starNum={String(res.starNum)}
+            />
+          </div>
+        ))}
       </div>
     </>
   );

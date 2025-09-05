@@ -7,43 +7,57 @@ import { FaInstagram } from "react-icons/fa";
 import { FaLinkedinIn } from "react-icons/fa6";
 import { Button } from "../ui/button";
 import { Pages, PagesRes } from "../../utils/navbar";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { formatSnackName } from "./NavBar";
+
+const CORE_PATHS = new Set([
+  "/",
+  "/login",
+  "/signup",
+  "/forget-password",
+  "/new-password",
+  "/otp",
+  "/subscriptions",
+  "/profile",
+  "/restaurants",
+  "/orders",
+]);
 
 const Footer = () => {
   const pathname = usePathname();
+  const router = useRouter();
 
-  // 🔹 Get first segment of the path, e.g. "/KFC/cart" => "KFC"
+  const isCorePage = CORE_PATHS.has(pathname || "/");
+
+  // first segment e.g. "/KFC/cart" → "KFC"
   const dynamicName =
     pathname && pathname !== "/" ? pathname.split("/")[1] : null;
   const brandLabel = dynamicName ? formatSnackName(dynamicName) : null;
 
-  // Select Pages for '/', '/login', '/signup', etc.; PagesRes for other routes
-  const quickLinks =
-    pathname === "/" ||
-    pathname === "/login" ||
-    pathname === "/signup" ||
-    pathname === "/forget-password" ||
-    pathname === "/new-password" ||
-    pathname === "/otp" ||
-    pathname === "/subscriptions" ||
-    pathname === "/profile" ||
-    pathname === "/restaurants" ||
-    pathname === "/orders"
-      ? Pages
-      : PagesRes;
+  // Pick menu set based on page kind
+  const quickLinks = isCorePage ? Pages : PagesRes;
 
-  const handleScroll = (id: string, targetPath: string) => {
-    if (targetPath === "/subscriptions" || targetPath === "/orders") {
-      window.location.href = targetPath;
-    } else if (pathname === targetPath) {
-      const element = document.getElementById(id);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    } else {
-      window.location.href = `${targetPath}#${id}`;
+  const handleScroll = (id: string, targetBasePath: string) => {
+    // full-page routes (no hash sections)
+    if (targetBasePath === "/subscriptions" || targetBasePath === "/orders") {
+      router.push(targetBasePath);
+      return;
     }
+
+    // same page → smooth scroll
+    if (pathname === targetBasePath) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      // section not mounted yet: push hash
+      router.push(`${targetBasePath}#${id}`);
+      return;
+    }
+
+    // different page → push with hash (your Home already reads hash and scrolls)
+    router.push(`${targetBasePath}#${id}`);
   };
 
   return (
@@ -51,22 +65,10 @@ const Footer = () => {
       <div className="relative flex justify-between bg-[url(/resources/Footer1.webp)] px-[10%] pt-[50px] w-full h-[421px]">
         {/* Left: Brand + Social */}
         <div className="w-[33%]">
-          {pathname === "/" ||
-          pathname === "/login" ||
-          pathname === "/signup" ||
-          pathname === "/forget-password" ||
-          pathname === "/new-password" ||
-          pathname === "/otp" ||
-          pathname === "/subscriptions" ||
-          pathname === "/profile" ||
-          pathname === "/restaurants" ||
-          pathname === "/orders" ? (
+          {isCorePage ? (
             <Link href={`/`} scroll={false}>
               <h1 className="my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer">
-                Resto
-                <span className="text-Fwhite transition-colors duration-500 ease-in-out">
-                  fy
-                </span>
+                Resto<span className="text-Fwhite">fy</span>
               </h1>
             </Link>
           ) : (
@@ -75,16 +77,11 @@ const Footer = () => {
                 {brandLabel ? (
                   <>
                     {brandLabel.slice(0, 2)}
-                    <span className="text-Fwhite transition-colors duration-500 ease-in-out">
-                      {brandLabel.slice(2)}
-                    </span>
+                    <span className="text-Fwhite">{brandLabel.slice(2)}</span>
                   </>
                 ) : (
                   <>
-                    De
-                    <span className="text-Fwhite transition-colors duration-500 ease-in-out">
-                      mo
-                    </span>
+                    De<span className="text-Fwhite">mo</span>
                   </>
                 )}
               </h1>
@@ -143,26 +140,31 @@ const Footer = () => {
               Quick Links
             </h1>
             <div className="flex flex-col justify-around px-6 h-[65%] text-Fwhite">
-              {quickLinks.map((Page, i) => (
-                <div
-                  className="cursor-pointer"
-                  key={i}
-                  onClick={() =>
-                    handleScroll(
-                      Page.link,
-                      dynamicName ? `/${dynamicName}` : Page.path
-                    )
-                  }
-                >
-                  <p
-                    className={`${
-                      Page.name == "Contact us" && "hidden"
-                    } font-medium hover:text-Forange text-xl transition-colors duration-300 ease-in-out`}
+              {quickLinks.map((Page, i) => {
+                // base is "/" or restaurant root depending on where we are
+                const targetBase = isCorePage ? Page.path : `/${dynamicName ?? ""}`;
+                return (
+                  <div
+                    className="cursor-pointer"
+                    key={i}
+                    onClick={() => handleScroll(Page.link, targetBase)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) =>
+                      (e.key === "Enter" || e.key === " ") &&
+                      handleScroll(Page.link, targetBase)
+                    }
                   >
-                    {Page.name}
-                  </p>
-                </div>
-              ))}
+                    <p
+                      className={`${
+                        Page.name === "Contact us" && "hidden"
+                      } font-medium hover:text-Forange text-xl transition-colors duration-300 ease-in-out`}
+                    >
+                      {Page.name}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
