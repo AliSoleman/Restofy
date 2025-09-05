@@ -26,6 +26,9 @@ export const GET = async () => {
                     logo: 1, 
                     title : 1,
                     subtitle : 1,   
+                    facebook : 1,
+                    instagram : 1,
+                    linkedIn : 1,
                     rate: {
                         $cond: {
                             if: { $gt: [{ $size: "$snacks" }, 0] },

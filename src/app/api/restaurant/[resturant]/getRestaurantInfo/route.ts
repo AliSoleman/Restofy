@@ -35,8 +35,13 @@ export const GET = async (request: NextRequest) => {
                     title: rest.title,
                     subtitle: rest.subtitle,
                     info: rest.info,
+                    facebook : rest.facebook,
+                    email : rest.email,
+                    instagram : rest.instagram,
+                    linkedIn : rest.linkedIn,
                     customers,
                     meals,
+
                 }
             },
             { status: 200 }

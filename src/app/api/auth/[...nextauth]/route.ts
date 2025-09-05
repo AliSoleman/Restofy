@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import connect from "@/utils/db";
 import User from "@/models/User";
+import Restaurant from "@/models/Restaurant";
 
 declare module "next-auth" {
   interface Session {
@@ -12,7 +13,9 @@ declare module "next-auth" {
       email?: string | null;
       role?: string | null;
     };
+    restName?: string | null;
   }
+
 
   interface User {
     id: string;
@@ -91,12 +94,29 @@ const handler = NextAuth({
       return token;
     },
     async session({ session, token }) {
-      // Make user information available in the session
       if (token && session.user) {
         session.user.id = token.id;
         session.user.email = token.email as string;
         session.user.role = token.role as string;
+
+        let restName = session.user.name || "";
+
+        if (token.role === "Restaurant" && token.email) {
+          try {
+            await connect();
+            const restaurant = await Restaurant.findOne({ email: token.email });
+            if (restaurant) {
+              restName = restaurant.name;
+            }
+          } catch (err) {
+            console.error("Error fetching restaurant:", err);
+          }
+        }
+
+        // Add restName to session
+        (session as any).restName = restName;
       }
+
       return session;
     },
   },

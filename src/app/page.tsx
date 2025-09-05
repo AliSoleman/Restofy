@@ -32,6 +32,7 @@ const Home: React.FC = () => {
         "/api/restaurant/mainInfo",
         { headers: { "Content-Type": "application/json" }, signal }
       );
+      console.log(data)
       setCustomers(data.customers ?? 0);
       setMeals(data.meals ?? 0);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

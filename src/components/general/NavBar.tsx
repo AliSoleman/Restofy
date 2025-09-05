@@ -23,32 +23,7 @@ const NavBar = () => {
   useEffect(() => {
     const fetchRestaurantName = async () => {
       if (isAuthenticated && session?.user?.role === "Restaurant") {
-        try {
-          console.log(session.user.email);
-          const response = await fetch("/api/restaurant/get-restaurant-name", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ email: session.user.email }),
-          });
-
-          if (!response.ok) {
-            const errText = await response.text(); // Read the error body
-            console.error("❌ Fetch failed with status:", response.status);
-            console.error("❌ Error body:", errText);
-            return;
-          }
-
-          const data = await response.json();
-          // here also change it make it resturant not name 
-          setResName(data.name);
-        } catch (error) {
-          console.error(
-            "❌ Network error while fetching restaurant name:",
-            error
-          );
-        }
+        setResName(session.restName as string);
       }
     };
     fetchRestaurantName();

@@ -12,7 +12,12 @@ interface Restaurant {
   open: boolean;
   title: string;
   subtitle: string;
+  facebook?: string;
+  email?: string;
+  instagram?: string;
+  linkedIn?: string;
 }
+
 
 export default function RestaurantManagement() {
   const router = useRouter();
@@ -51,7 +56,12 @@ export default function RestaurantManagement() {
           open: data.restaurant.open,
           title: data.restaurant.title || '',
           subtitle: data.restaurant.subtitle || '',
+          facebook: data.restaurant.facebook || '',
+          email: data.restaurant.email || '',
+          instagram: data.restaurant.instagram || '',
+          linkedIn: data.restaurant.linkedIn || '',
         });
+
 
         setIsLoading(false);
       } catch (error) {
@@ -68,9 +78,9 @@ export default function RestaurantManagement() {
     setIsSaving(true);
     setMessage('');
     const formattedRestaurant = {
-    ...restaurant,
-    name: restaurant.name.toLowerCase().replace(/\s+/g, '-'),
-  };
+      ...restaurant,
+      name: restaurant.name.toLowerCase().replace(/\s+/g, '-'),
+    };
 
     try {
       const res = await fetch(`/api/restaurant/${restaurantName}/editRestaurant`, {
@@ -152,7 +162,6 @@ export default function RestaurantManagement() {
               value={restaurant.name}
               onChange={handleChange}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-              required
             />
           </div>
 
@@ -168,7 +177,6 @@ export default function RestaurantManagement() {
               onChange={handleChange}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
               placeholder="Enter page title"
-              required
             />
           </div>
 
@@ -184,7 +192,6 @@ export default function RestaurantManagement() {
               onChange={handleChange}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
               placeholder="Enter subtitle"
-              required
             />
           </div>
 
@@ -200,7 +207,6 @@ export default function RestaurantManagement() {
               onChange={handleChange}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
               placeholder="Enter image URL"
-              required
             />
             {restaurant.logo && (
               <div className="mt-2">
@@ -224,6 +230,66 @@ export default function RestaurantManagement() {
               placeholder="Enter restaurant description"
             />
           </div>
+          <div>
+            <label htmlFor="facebook" className="block text-sm font-medium text-gray-700 mb-1">
+              Facebook URL
+            </label>
+            <input
+              type="text"
+              id="facebook"
+              name="facebook"
+              value={restaurant.facebook || ''}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Enter Facebook URL"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              Contact Email
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={restaurant.email || ''}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Enter email address"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="instagram" className="block text-sm font-medium text-gray-700 mb-1">
+              Instagram URL
+            </label>
+            <input
+              type="text"
+              id="instagram"
+              name="instagram"
+              value={restaurant.instagram || ''}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Enter Instagram URL"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="linkedIn" className="block text-sm font-medium text-gray-700 mb-1">
+              LinkedIn URL
+            </label>
+            <input
+              type="text"
+              id="linkedIn"
+              name="linkedIn"
+              value={restaurant.linkedIn || ''}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Enter LinkedIn URL"
+            />
+          </div>
+
 
           <div className="flex items-center">
             <input
@@ -233,7 +299,6 @@ export default function RestaurantManagement() {
               checked={restaurant.open}
               onChange={handleChange}
               className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              required
             />
             <label htmlFor="open" className="ml-2 block text-sm text-gray-700">
               Restaurant is open
