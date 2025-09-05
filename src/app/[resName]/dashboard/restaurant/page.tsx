@@ -13,7 +13,6 @@ interface Restaurant {
   title: string;
   subtitle: string;
   facebook?: string;
-  email?: string;
   instagram?: string;
   linkedIn?: string;
 }
@@ -57,7 +56,6 @@ export default function RestaurantManagement() {
           title: data.restaurant.title || '',
           subtitle: data.restaurant.subtitle || '',
           facebook: data.restaurant.facebook || '',
-          email: data.restaurant.email || '',
           instagram: data.restaurant.instagram || '',
           linkedIn: data.restaurant.linkedIn || '',
         });
@@ -244,22 +242,6 @@ export default function RestaurantManagement() {
               placeholder="Enter Facebook URL"
             />
           </div>
-
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-              Contact Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={restaurant.email || ''}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Enter email address"
-            />
-          </div>
-
           <div>
             <label htmlFor="instagram" className="block text-sm font-medium text-gray-700 mb-1">
               Instagram URL

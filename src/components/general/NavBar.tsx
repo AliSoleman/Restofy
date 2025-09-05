@@ -24,6 +24,7 @@ const NavBar = () => {
     const fetchRestaurantName = async () => {
       if (isAuthenticated && session?.user?.role === "Restaurant") {
         setResName(session.restName as string);
+        console.log(session.restName);
       }
     };
     fetchRestaurantName();

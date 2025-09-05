@@ -19,7 +19,6 @@ export const POST = async (request: NextRequest) => {
       title,
       subtitle,
       facebook,
-      email,
       instagram,
       linkedIn,
     } = await request.json();
@@ -43,7 +42,6 @@ export const POST = async (request: NextRequest) => {
         title,
         subtitle,
         facebook,
-        email,
         instagram,
         linkedIn,
       },
@@ -77,7 +75,7 @@ export const GET = async (req: NextRequest) => {
     const resName = decodeURIComponent(pathname.split('/')[3]);
     console.log(resName);
 
-    const restaurant = await Restaurant.findOne({ name: resName }).select('name logo info open title subtitle');
+    const restaurant = await Restaurant.findOne({ name: resName }).select('name logo info open title subtitle facebook instagram linkedIn');
 
     if (!restaurant) {
       return NextResponse.json(
