@@ -13,6 +13,8 @@ import {
   ChefRes,
   TestimonialRes,
 } from "@/components";
+import Loader from "@/components/general/Loader";
+import FetchStateCard from "@/components/general/FetchStateCard";
 
 /* ---------- API types ---------- */
 type RestaurantInfoApi = {
@@ -26,16 +28,32 @@ type RestaurantInfoApi = {
   meals?: number;
 };
 
-type RestaurantInfoResponseA = { restaurant: RestaurantInfoApi };          // actual response in your screenshot
-type RestaurantInfoResponseB = { restaurants: RestaurantInfoApi[] };       // previous assumption
+type RestaurantInfoResponseA = { restaurant: RestaurantInfoApi };
+type RestaurantInfoResponseB = { restaurants: RestaurantInfoApi[] };
 type RestaurantInfoResponse = RestaurantInfoResponseA | RestaurantInfoResponseB;
 
 function isA(d: RestaurantInfoResponse): d is RestaurantInfoResponseA {
   return (d as RestaurantInfoResponseA).restaurant !== undefined;
 }
-
 function isB(d: RestaurantInfoResponse): d is RestaurantInfoResponseB {
   return Array.isArray((d as RestaurantInfoResponseB).restaurants);
+}
+
+/* --------- helpers --------- */
+function capitalize(s: string) {
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
+function splitFancy(nameRaw?: string): [string, string] {
+  const name = (nameRaw || "").trim();
+  if (!name) return ["", ""];
+  const byDash = name.split("-").filter(Boolean);
+  if (byDash.length >= 2)
+    return [capitalize(byDash[0]), capitalize(byDash.slice(1).join(" "))];
+  const bySpace = name.split(" ").filter(Boolean);
+  if (bySpace.length >= 2)
+    return [capitalize(bySpace[0]), capitalize(bySpace.slice(1).join(" "))];
+  const mid = Math.ceil(name.length / 2);
+  return [capitalize(name.slice(0, mid)), name.slice(mid)];
 }
 
 const Page: React.FC = () => {
@@ -46,23 +64,19 @@ const Page: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
-  /* ---- split colored restaurant name ---- */
-  const [resNameF, resNameL] = useMemo(() => {
-    const name = data?.name?.trim() || "";
-    if (!name) return ["", ""];
-    const byDash = name.split("-").filter(Boolean);
-    if (byDash.length >= 2)
-      return [capitalize(byDash[0]), capitalize(byDash.slice(1).join(" "))];
-    const bySpace = name.split(" ").filter(Boolean);
-    if (bySpace.length >= 2)
-      return [capitalize(bySpace[0]), capitalize(bySpace.slice(1).join(" "))];
-    const mid = Math.ceil(name.length / 2);
-    return [capitalize(name.slice(0, mid)), name.slice(mid)];
-  }, [data?.name]);
+  const [resNameF, resNameL] = useMemo(
+    () => splitFancy(data?.name),
+    [data?.name]
+  );
 
   const fetchInfo = useCallback(
     async (signal?: AbortSignal) => {
-      if (!resName) return;
+      if (!resName) {
+        setErr("Missing restaurant name in the URL.");
+        setData(null);
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         setErr(null);
@@ -72,17 +86,22 @@ const Page: React.FC = () => {
           { headers: { "Content-Type": "application/json" }, signal }
         );
 
-        // Handle both shapes safely
         const info = isA(data)
           ? data.restaurant
           : isB(data)
           ? data.restaurants?.[0] ?? null
           : null;
 
-        setData(info);
+        if (!info) {
+          setErr("Restaurant not found.");
+          setData(null);
+        } else {
+          setData(info);
+        }
       } catch (e: unknown) {
         if (axios.isCancel(e)) return;
         setErr((e as Error)?.message || "Failed to load restaurant info.");
+        setData(null);
       } finally {
         setLoading(false);
       }
@@ -90,42 +109,87 @@ const Page: React.FC = () => {
     [resName]
   );
 
+  // initial fetch with abort support
   useEffect(() => {
     const controller = new AbortController();
     fetchInfo(controller.signal);
     return () => controller.abort();
   }, [fetchInfo]);
 
-  // keep hash-scroll behavior
+  // keep hash-scroll behavior (same as Home)
   useEffect(() => {
     const hash = window.location.hash;
     if (hash) {
       const id = hash.replace("#", "");
       const el = document.getElementById(id);
-      if (el) {
-        setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 100);
-      }
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 100);
     }
   }, []);
 
   /* ---------------- UI states ---------------- */
+
+  // Global loading: show hero header skeleton + centered loader so layout doesn't jump
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+      <div>
+        <div id="heroRes" className="mb-6">
+          <div className="relative bg-FlightGray w-full h-[250px] animate-pulse" />
+        </div>
+
+        <section id="aboutRes" className="px-[10%]">
+          <div className="flex justify-center items-center mb-0">
+            <div>
+              <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+                About
+              </h1>
+              <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+                Our story experience and innovation in the food industry
+              </h2>
+            </div>
+          </div>
+          <div className="flex justify-center items-center h-64">
+            <Loader />
+          </div>
+        </section>
+
+        {/* keep page skeletons light */}
+        <section id="Menu" className="px-[10%] py-10">
+          <div className="bg-FlightGray rounded-lg w-full h-40 animate-pulse" />
+        </section>
       </div>
     );
   }
 
+  // Error: mimic Home's FetchStateCard pattern with a Retry
   if (err || !data) {
     return (
-      <div className="mx-[10%] my-16 text-center">
-        <p className="mb-4 text-destructive">
-          {err ?? "Restaurant not found."}
-        </p>
-        <button onClick={() => fetchInfo()} className="underline underline-offset-4">
-          Retry
-        </button>
+      <div className="mx-[10%] my-12">
+        <div className="flex justify-center items-center mb-0">
+          <div>
+            <h1 className="mt-6 font-semibold text-Forange text-2xl text-center">
+              Restaurant
+            </h1>
+            <h2 className="mt-4 mb-8 font-semibold text-Fbrown text-3xl text-center">
+              We’re having trouble loading this page
+            </h2>
+          </div>
+        </div>
+
+        <FetchStateCard
+          variant="error"
+          title="Failed to load restaurant info"
+          message={
+            <>
+              We couldn’t fetch the restaurant details right now. Please try
+              again in a moment.
+              <br />
+              <span className="font-medium text-red-700">Details:</span>{" "}
+              {err ?? "Unknown error"}
+            </>
+          }
+          action={{ label: "Retry", onClick: () => fetchInfo() }}
+          className="py-6"
+        />
       </div>
     );
   }
@@ -183,8 +247,3 @@ const Page: React.FC = () => {
 };
 
 export default Page;
-
-/* --------- helpers --------- */
-function capitalize(s: string) {
-  return s ? s[0].toUpperCase() + s.slice(1) : s;
-}

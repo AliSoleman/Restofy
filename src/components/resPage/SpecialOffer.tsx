@@ -9,6 +9,8 @@ import { Menu, TheCard } from "@/components";
 import { MenuTypes } from "@/utils/selectionMenu";
 import { Button } from "../ui/button";
 import type { SpecialOffersType } from "@/types/restypes";
+import Loader from "@/components/general/Loader";
+import FetchStateCard from "@/components/general/FetchStateCard";
 
 /* ---------- API types ---------- */
 type SnackApiItem = {
@@ -48,7 +50,7 @@ const isTruthy = (v: unknown) =>
 const isSpecialOffer = (s: SnackApiItem) =>
   isTruthy(s.specialOrder) || isTruthy(s.specialorder) || (s.discount ?? 0) > 0;
 
-/* ---------- Mapper to <TheCard /> ---------- */
+/** API → TheCard props */
 const toCard = (s: SnackApiItem): SpecialOffersType => {
   const hasDiscount = (s.discount ?? 0) > 0;
   const offer = isSpecialOffer(s);
@@ -65,7 +67,7 @@ const toCard = (s: SnackApiItem): SpecialOffersType => {
     starNum: s.rate != null ? String(s.rate) : "",
     dish: "",
     client: s.numberOfUser != null ? `+${s.numberOfUser}` : "",
-    link: s._id, // or `/product/${s._id}`
+    link: s._id,
   };
 };
 
@@ -76,17 +78,22 @@ const SpecialOffer: React.FC = () => {
 
   const [snacks, setSnacks] = useState<SnackApiItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   const [selectedLabel, setSelectedLabel] = useState<string>("All");
   const [displayCount, setDisplayCount] = useState<number>(6);
 
   const fetchSnacks = useCallback(
     async (signal?: AbortSignal) => {
-      if (!resName) return;
+      if (!resName) {
+        setErr("Missing restaurant name in the URL.");
+        setSnacks([]);
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
-        setError(null);
+        setErr(null);
 
         const { data } = await axios.get<SnacksResponse>(
           `/api/restaurant/${encodeURIComponent(resName)}`,
@@ -94,9 +101,10 @@ const SpecialOffer: React.FC = () => {
         );
 
         setSnacks((data?.snacks ?? []).filter((s) => s.isAvailable !== false));
-      } catch (err: unknown) {
-        if (axios.isCancel(err)) return;
-        setError((err as Error)?.message || "Failed to fetch special offers.");
+      } catch (e: unknown) {
+        if (axios.isCancel(e)) return;
+        setErr((e as Error)?.message || "Failed to fetch special offers.");
+        setSnacks([]);
       } finally {
         setLoading(false);
       }
@@ -134,35 +142,79 @@ const SpecialOffer: React.FC = () => {
   /* ---------------- UI states ---------------- */
   if (loading) {
     return (
-      <div className="mx-[10%] p-6">
-        <h1 className="font-bold text-gray-800 text-2xl">Special Offer</h1>
+      <div className="p-6">
+        <div className="flex justify-center items-center mb-6">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Special Offer
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Enjoy our offers flavors at special prices
+            </h2>
+          </div>
+        </div>
         <div className="flex justify-center items-center h-64">
-          <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+          <Loader />
         </div>
       </div>
     );
   }
 
-  if (error) {
+  if (err) {
     return (
-      <div className="mx-[10%] my-16 text-center">
-        <p className="mb-3 text-destructive">{error}</p>
-        <button onClick={() => fetchSnacks()} className="underline underline-offset-4">
-          Retry
-        </button>
-      </div>
+      <>
+        <div className="flex justify-center items-center mb-0">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Special Offer
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Enjoy our offers flavors at special prices
+            </h2>
+          </div>
+        </div>
+        <FetchStateCard
+          variant="error"
+          title="We couldn’t load special offers"
+          message={
+            <>
+              Something went wrong while loading special offers. Please try again
+              in a moment.
+              <br />
+              <span className="font-medium text-red-700">Details:</span> {err}
+            </>
+          }
+          action={{ label: "Try again", onClick: () => fetchSnacks() }}
+          className="py-16"
+        />
+      </>
     );
   }
 
   if (cards.length === 0) {
     return (
-      <div className="mx-[10%] my-16 text-center">
-        <h1 className="mt-14 font-semibold text-Forange text-2xl">Special Offer</h1>
-        <Menu items={MenuTypes} selected={selectedLabel} onSelect={handleSelect} />
-        <h2 className="mt-6 font-semibold text-Fbrown text-3xl">
-          No special offers available right now.
-        </h2>
-      </div>
+      <>
+        <div className="flex justify-center items-center mb-0">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Special Offer
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Enjoy our offers flavors at special prices
+            </h2>
+          </div>
+        </div>
+
+        <div className="mx-[10%]">
+          <Menu items={MenuTypes} selected={selectedLabel} onSelect={handleSelect} />
+          <FetchStateCard
+            variant="empty"
+            title="No special offers right now"
+            message="Try another category or check back later!"
+            className="mt-6 py-12"
+          />
+        </div>
+      </>
     );
   }
 
@@ -180,7 +232,7 @@ const SpecialOffer: React.FC = () => {
 
       <Menu items={MenuTypes} selected={selectedLabel} onSelect={handleSelect} />
 
-      <div className="gap-5 grid grid-cols-3 mt-10">
+      <div className="gap-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mt-10">
         {cards.slice(0, displayCount).map((card, index) => (
           <motion.div
             key={index}
@@ -190,13 +242,13 @@ const SpecialOffer: React.FC = () => {
             transition={{ duration: 1, type: "spring", delay: 0.2 }}
             className="p-1 w-full"
           >
-              <TheCard items={card} />
+            <TheCard items={card} />
           </motion.div>
         ))}
       </div>
 
       {displayCount < cards.length && (
-        <div className="mt-10">
+        <div className="flex justify-center mt-10">
           <Button
             variant="outline"
             className="bg-Fwhite px-[40px] py-[23px] border-Forange hover:border-Fbrown w-[168px] font-semibold text-[18.5px] text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer"

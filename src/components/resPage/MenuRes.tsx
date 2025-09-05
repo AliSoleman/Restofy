@@ -9,6 +9,8 @@ import { Menu, TheCard } from "@/components";
 import { MenuTypes } from "@/utils/selectionMenu";
 import { Button } from "../ui/button";
 import type { SpecialOffersType } from "@/types/restypes";
+import Loader from "@/components/general/Loader";
+import FetchStateCard from "@/components/general/FetchStateCard";
 
 /* ----------- API types (matches your Postman) ----------- */
 type SnackApiItem = {
@@ -70,15 +72,20 @@ const MenuRes: React.FC = () => {
   const [displayCount, setDisplayCount] = useState(6);
   const [selectedLabel, setSelectedLabel] = useState<string>("All");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   /* -------- fetch all snacks for this restaurant -------- */
   const fetchSnacks = useCallback(
     async (signal?: AbortSignal) => {
-      if (!resName) return;
+      if (!resName) {
+        setErr("Missing restaurant name in the URL.");
+        setSnacks([]);
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
-        setError(null);
+        setErr(null);
 
         const { data } = await axios.get<SnacksResponse>(
           `/api/restaurant/${encodeURIComponent(resName)}`,
@@ -87,9 +94,10 @@ const MenuRes: React.FC = () => {
 
         const list = (data?.snacks ?? []).filter((s) => s.isAvailable !== false);
         setSnacks(list);
-      } catch (err: unknown) {
-        if (axios.isCancel(err)) return;
-        setError((err as Error)?.message || "Failed to fetch menu.");
+      } catch (e: unknown) {
+        if (axios.isCancel(e)) return;
+        setErr((e as Error)?.message || "Failed to fetch menu.");
+        setSnacks([]);
       } finally {
         setLoading(false);
       }
@@ -120,40 +128,82 @@ const MenuRes: React.FC = () => {
   };
 
   /* ----------------------- UI States ----------------------- */
+
   if (loading) {
     return (
-      <div className="mx-[10%] p-6">
-        <div className="flex items-center mb-6">
-          <h1 className="font-bold text-gray-800 text-2xl">Menu</h1>
+      <div className="p-6">
+        <div className="flex justify-center items-center mb-6">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Menu
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Choose Your Test
+            </h2>
+          </div>
         </div>
         <div className="flex justify-center items-center h-64">
-          <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+          <Loader />
         </div>
       </div>
     );
   }
 
-  if (error) {
+  if (err) {
     return (
-      <div className="mx-[10%] mb-16 py-10 w-full text-center">
-        <p className="mb-3 text-destructive">{error}</p>
-        <button onClick={() => fetchSnacks()} className="underline underline-offset-4">
-          Retry
-        </button>
-      </div>
+      <>
+        <div className="flex justify-center items-center mb-0">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Menu
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Choose Your Test
+            </h2>
+          </div>
+        </div>
+        <FetchStateCard
+          variant="error"
+          title="We couldn’t load the menu"
+          message={
+            <>
+              Something went wrong while loading menu items. Please try again in
+              a moment.
+              <br />
+              <span className="font-medium text-red-700">Details:</span> {err}
+            </>
+          }
+          action={{ label: "Try again", onClick: () => fetchSnacks() }}
+          className="py-16"
+        />
+      </>
     );
   }
 
   if (cards.length === 0) {
     return (
-      <div className="mx-[10%] mb-16 py-10 w-full text-center">
-        <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">Menu</h1>
-        <h2 className="mt-5 mb-6 font-semibold text-Fbrown text-3xl text-center">
-          Choose Your Test
-        </h2>
-        <Menu items={MenuTypes} selected={selectedLabel} onSelect={handleSelect} />
-        <p className="mt-8 text-muted-foreground text-sm">No snacks match this category.</p>
-      </div>
+      <>
+        <div className="flex justify-center items-center mb-0">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Menu
+            </h1>
+            <h2 className="mt-5 mb-6 font-semibold text-Fbrown text-3xl text-center">
+              Choose Your Test
+            </h2>
+          </div>
+        </div>
+
+        <div className="mx-[10%]">
+          <Menu items={MenuTypes} selected={selectedLabel} onSelect={handleSelect} />
+          <FetchStateCard
+            variant="empty"
+            title="No items for this category"
+            message="Try another category or check back later!"
+            className="mt-6 py-12"
+          />
+        </div>
+      </>
     );
   }
 
@@ -161,7 +211,9 @@ const MenuRes: React.FC = () => {
   return (
     <div className="mx-[10%]">
       <div>
-        <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">Menu</h1>
+        <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+          Menu
+        </h1>
         <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
           Choose Your Test
         </h2>
@@ -170,7 +222,7 @@ const MenuRes: React.FC = () => {
       {/* If your <Menu /> already manages state internally, remove selected/onSelect */}
       <Menu items={MenuTypes} selected={selectedLabel} onSelect={handleSelect} />
 
-      <div className="gap-5 grid grid-cols-3 mt-10">
+      <div className="gap-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mt-10">
         {cards.slice(0, displayCount).map((card, index) => (
           <motion.div
             key={index}
@@ -186,7 +238,7 @@ const MenuRes: React.FC = () => {
       </div>
 
       {displayCount < cards.length && (
-        <div className="mt-10">
+        <div className="flex justify-center mt-10">
           <Button
             variant="outline"
             className="bg-Fwhite px-[40px] py-[23px] border-Forange hover:border-Fbrown w-[168px] font-semibold text-[18.5px] text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer"

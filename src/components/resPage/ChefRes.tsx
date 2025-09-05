@@ -11,6 +11,8 @@ import {
   CarouselPrevious,
 } from "../ui/carousel";
 import { useParams } from "next/navigation";
+import Loader from "../general/Loader";
+import FetchStateCard from "../general/FetchStateCard";
 import { SpecialOffersType } from "@/types/restypes";
 
 /** ---------- API & UI types ---------- */
@@ -33,38 +35,44 @@ const mapToSpecialOffer = (c: ChefApiItem): SpecialOffersType => ({
   description: c.bio || "No bio provided",
   buttonText: null,
   name: c.name,
-  starNum: "5K", // 🔸 put real rating if API adds it later
-  dish: "+30",   // 🔸 placeholder until backend sends real stats
+  starNum: "5K", // TODO: replace when backend provides rating
+  dish: "+30",   // TODO: replace when backend provides stats
   client: "+200",
-  link: "#",     // 🔸 or maybe link to a detail page
+  link: "#",
 });
 
-/** ---------- Component ---------- */
 const ChefRes: React.FC = () => {
   const params = useParams();
   const resName = (params?.resName as string) || "";
 
   const [items, setItems] = useState<SpecialOffersType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   const fetchChefs = useCallback(
     async (signal?: AbortSignal) => {
-      if (!resName) return;
+      if (!resName) {
+        setErr("Missing restaurant name in the URL.");
+        setItems([]);
+        setLoading(false);
+        return;
+      }
+
       try {
         setLoading(true);
-        setError(null);
+        setErr(null);
 
         const { data } = await axios.get<ChefsResponse>(
-          `/api/restaurant/${decodeURIComponent(resName)}/chef`,
+          `/api/restaurant/${encodeURIComponent(resName)}/chef`,
           { headers: { "Content-Type": "application/json" }, signal }
         );
 
         const list = (data?.chefs ?? []).map(mapToSpecialOffer);
         setItems(list);
-      } catch (err: unknown) {
-        if (axios.isCancel(err)) return;
-        setError((err as Error)?.message || "Failed to fetch chefs.");
+      } catch (e: unknown) {
+        if (axios.isCancel(e)) return;
+        setErr((e as Error)?.message || "Failed to fetch chefs.");
+        setItems([]);
       } finally {
         setLoading(false);
       }
@@ -78,53 +86,101 @@ const ChefRes: React.FC = () => {
     return () => controller.abort();
   }, [fetchChefs]);
 
+  /* ---------- Loading ---------- */
   if (loading) {
     return (
-      <div className="mx-[10%] p-6">
-        <div className="flex items-center mb-6">
-          <h1 className="font-bold text-gray-800 text-2xl">Chef</h1>
+      <div className="p-6">
+        <div className="flex justify-center items-center mb-6">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Chef
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Get to know our chefs
+            </h2>
+          </div>
         </div>
         <div className="flex justify-center items-center h-64">
-          <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
+          <Loader />
         </div>
       </div>
     );
   }
 
-  if (error) {
+  /* ---------- Error ---------- */
+  if (err) {
     return (
-      <div className="mx-[10%] mb-16 py-10 w-full text-center">
-        <p className="mb-3 text-destructive">{error}</p>
-        <button onClick={() => fetchChefs()} className="underline underline-offset-4">
-          Retry
-        </button>
-      </div>
+      <>
+        <div className="flex justify-center items-center mb-0">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Chef
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Get to know our chefs
+            </h2>
+          </div>
+        </div>
+        <FetchStateCard
+          variant="error"
+          title="We couldn’t load chefs"
+          message={
+            <>
+              Something went wrong while loading chefs. Please try again in a
+              moment.
+              <br />
+              <span className="font-medium text-red-700">Details:</span> {err}
+            </>
+          }
+          action={{ label: "Try again", onClick: () => fetchChefs() }}
+          className="py-16"
+        />
+      </>
     );
   }
 
+  /* ---------- Empty ---------- */
   if (items.length === 0) {
     return (
-      <div className="mx-[10%] mb-16 py-10 w-full text-center">
-        <p className="text-muted-foreground text-sm">No chefs found for this restaurant.</p>
-      </div>
+      <>
+        <div className="flex justify-center items-center mb-0">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Chef
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              Get to know our chefs
+            </h2>
+          </div>
+        </div>
+        <FetchStateCard
+          variant="empty"
+          title="No chefs found"
+          message="This restaurant hasn't added chefs yet. Please check back later!"
+          className="py-16"
+        />
+      </>
     );
   }
 
+  /* ---------- Success ---------- */
   return (
     <div className="mx-[10%]">
       <div>
-        <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">Chef</h1>
+        <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+          Chef
+        </h1>
         <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
           Get to know our chefs
         </h2>
       </div>
 
-      <Carousel opts={{ align: "start", loop: true }} className="mx-auto w-[100%]">
+      <Carousel opts={{ align: "start", loop: true }} className="mx-auto w-full">
         <CarouselContent>
           {items.map((chef, index) => (
             <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
               <div className="p-1 w-full">
-              <TheCard items={chef} isChefCard />
+                <TheCard items={chef} isChefCard />
               </div>
             </CarouselItem>
           ))}

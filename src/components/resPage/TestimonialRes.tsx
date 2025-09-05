@@ -9,12 +9,13 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "../ui/carousel";
-import { useParams } from "next/navigation";
-import { useSession } from "next-auth/react";
-import Link from "next/link";
 import Image from "next/image";
-import malek from "../../../public/resources/malek.webp";
+import Link from "next/link";
+import malek from "../../../public/resources/user.png";
+import { useSession } from "next-auth/react";
+import { useParams } from "next/navigation";
 import Loader from "../general/Loader";
+import FetchStateCard from "../general/FetchStateCard";
 
 /** ---------- API & UI types ---------- */
 type CommentApiItem = {
@@ -43,13 +44,17 @@ const mapToTestimonial = (c: CommentApiItem): Testimonial => ({
 
 /** ---------- Component ---------- */
 const TestimonialRes: React.FC = () => {
+  const { data: session, status } = useSession();
+  const isAuthed = !!session?.user;
+
+  const params = useParams();
+  const resName = (params?.resName as string) || "";
+
   const [items, setItems] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // write-a-review state
-  const { data: session, status } = useSession();
-  const isAuthed = !!session?.user;
   const [draft, setDraft] = useState("");
   const [posting, setPosting] = useState(false);
   const [postErr, setPostErr] = useState<string | null>(null);
@@ -58,12 +63,14 @@ const TestimonialRes: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const focusReviewInput = () => inputRef.current?.focus();
 
-  const params = useParams();
-  const resName = (params?.resName as string) || "";
-
   const fetchComments = useCallback(
     async (signal?: AbortSignal) => {
-      if (!resName) return;
+      if (!resName) {
+        setError("Missing restaurant name in the URL.");
+        setLoading(false);
+        return;
+      }
+
       try {
         setLoading(true);
         setError(null);
@@ -104,11 +111,8 @@ const TestimonialRes: React.FC = () => {
       setSuccessMsg(null);
 
       const nameFromSession =
-        (session?.user as { name?: string; email?: string } | undefined)
-          ?.name ||
-        (session?.user as { email?: string } | undefined)?.email?.split(
-          "@"
-        )[0] ||
+        (session?.user as { name?: string; email?: string } | undefined)?.name ||
+        (session?.user as { email?: string } | undefined)?.email?.split("@")[0] ||
         "user";
 
       await axios.post(
@@ -118,10 +122,12 @@ const TestimonialRes: React.FC = () => {
       );
 
       // optimistic add
+      const displayName =
+        (session?.user as { name?: string } | undefined)?.name || "You";
       setItems((prev) => [
         {
           id: `temp-${Date.now()}`,
-          userName: nameFromSession,
+          userName: displayName,
           message: content,
           createdAt: new Date().toISOString(),
         },
@@ -130,7 +136,7 @@ const TestimonialRes: React.FC = () => {
       setDraft("");
       setSuccessMsg("✅ Review added successfully!");
       setTimeout(() => setSuccessMsg(null), 4000);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e: any) {
       setPostErr(e?.response?.data?.message || "Failed to post review.");
       fetchComments();
@@ -138,6 +144,8 @@ const TestimonialRes: React.FC = () => {
       setPosting(false);
     }
   };
+
+  /* ---------------- UI states ---------------- */
 
   if (loading) {
     return (
@@ -161,17 +169,36 @@ const TestimonialRes: React.FC = () => {
 
   if (error) {
     return (
-      <div className="mb-16 py-10 w-full text-center">
-        <p className="mb-3 text-destructive">{error}</p>
-        <button
-          onClick={() => fetchComments()}
-          className="underline underline-offset-4"
-        >
-          Retry
-        </button>
-      </div>
+      <>
+        <div className="flex justify-center items-center mb-0">
+          <div>
+            <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+              Testimonial
+            </h1>
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+              What Are Saying Our Customers
+            </h2>
+          </div>
+        </div>
+        <FetchStateCard
+          variant="error"
+          title="We couldn’t load reviews"
+          message={
+            <>
+              Something went wrong while loading testimonials. Please try again
+              in a moment.
+              <br />
+              <span className="font-medium text-red-700">Details:</span> {error}
+            </>
+          }
+          action={{ label: "Retry", onClick: () => fetchComments() }}
+          className="py-10"
+        />
+      </>
     );
   }
+
+  /* ---------------- Normal render ---------------- */
 
   return (
     <div className="mb-16">
@@ -209,7 +236,7 @@ const TestimonialRes: React.FC = () => {
           <CarouselNext className="!bg-transparent -mr-5 !border-0 text-Forange text-9xl" />
         </Carousel>
       ) : (
-        // --- EMPTY STATE (same style as before) ---
+        /* --- EMPTY STATE (orange theme) --- */
         <div className="mx-auto w-[35%]">
           <div className="bg-orange-50/50 shadow-sm p-8 border border-orange-200/70 rounded-2xl text-center">
             <div className="flex justify-center items-center bg-white shadow mx-auto mb-4 rounded-full w-14 h-14">
@@ -223,9 +250,7 @@ const TestimonialRes: React.FC = () => {
               </svg>
             </div>
 
-            <h3 className="font-semibold text-Fbrown text-xl">
-              No reviews yet
-            </h3>
+            <h3 className="font-semibold text-Fbrown text-xl">No reviews yet</h3>
             <p className="mt-2 text-FdarkGray">
               Be the first to share your experience and help others!
             </p>
@@ -234,14 +259,14 @@ const TestimonialRes: React.FC = () => {
               {isAuthed ? (
                 <button
                   onClick={focusReviewInput}
-                  className="bg-Forange hover:opacity-90 px-5 py-2 rounded-xl font-medium text-white transition"
+                  className="bg-Forange hover:bg-Fbrown px-5 py-2 rounded-xl font-medium text-white transition-all duration-500 ease-in-out"
                 >
                   Be the first one!
                 </button>
               ) : (
                 <Link
                   href="/login"
-                  className="bg-Forange hover:opacity-90 px-5 py-2 rounded-xl font-medium text-white transition"
+                  className="bg-Forange hover:bg-Fbrown px-5 py-2 rounded-xl font-medium text-white transition-all duration-500 ease-in-out"
                 >
                   Sign in & be the first!
                 </Link>
@@ -251,7 +276,7 @@ const TestimonialRes: React.FC = () => {
         </div>
       )}
 
-      {/* Write a Review — only when logged in */}
+      {/* Write a Review — visible only when logged in */}
       {isAuthed && status !== "loading" && (
         <div className="mx-auto mt-7 w-[35%]">
           <h4 className="mb-2 font-semibold text-gray-800 text-lg">
@@ -259,13 +284,13 @@ const TestimonialRes: React.FC = () => {
           </h4>
           <div className="flex items-start gap-4">
             <div className="flex-shrink-0">
-              <div className="rounded-full ring-2 ring-orange-100 w-12 h-12 overflow-hidden">
+              <div className="flex justify-center items-center rounded-full ring-2 ring-orange-100 w-12 h-12 overflow-hidden">
                 <Image
                   src={malek}
                   alt="Your profile"
-                  className="w-full h-full object-cover"
-                  width={48}
-                  height={48}
+                  className="size-[30px] object-center object-cover"
+                  width={40}
+                  height={40}
                 />
               </div>
             </div>
@@ -287,21 +312,13 @@ const TestimonialRes: React.FC = () => {
                   className="top-1/2 right-3 absolute disabled:opacity-50 text-orange-500 hover:text-orange-600 transition-colors -translate-y-1/2 duration-200"
                   aria-label="Send"
                 >
-                  <svg
-                    className="w-5 h-5"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
                   </svg>
                 </button>
               </div>
-              {postErr && (
-                <p className="mt-2 text-destructive text-sm">{postErr}</p>
-              )}
-              {successMsg && (
-                <p className="mt-2 text-green-600 text-sm">{successMsg}</p>
-              )}
+              {postErr && <p className="mt-2 text-destructive text-sm">{postErr}</p>}
+              {successMsg && <p className="mt-2 text-green-600 text-sm">{successMsg}</p>}
             </div>
           </div>
         </div>

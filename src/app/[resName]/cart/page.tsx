@@ -9,6 +9,8 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { TheCard } from "@/components";
 import type { SpecialOffersType } from "@/types/restypes";
+import Loader from "@/components/general/Loader";
+import FetchStateCard from "@/components/general/FetchStateCard";
 
 type CartItemApi = {
   snack: string;     // snack name
@@ -27,11 +29,13 @@ type GetFromCartResponse = {
   totalPrice: number;
 };
 
+const fmtMoney = (n: number) =>
+  new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(n || 0);
+
 const CartPage: React.FC = () => {
   const { resName } = useParams() as { resName: string };
   const { data: session, status } = useSession();
-  const userEmail =
-    (session?.user as { email?: string } | undefined)?.email || "";
+  const userEmail = (session?.user as { email?: string } | undefined)?.email || "";
 
   const [items, setItems] = useState<CartItemApi[]>([]);
   const [totalPrice, setTotalPrice] = useState<number>(0);
@@ -40,7 +44,10 @@ const CartPage: React.FC = () => {
 
   const fetchCart = useCallback(
     async (signal?: AbortSignal) => {
-      if (!resName || !userEmail) return;
+      if (!resName || !userEmail) {
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         setErr(null);
@@ -50,13 +57,14 @@ const CartPage: React.FC = () => {
           { email: userEmail },
           { headers: { "Content-Type": "application/json" }, signal }
         );
-        console.log("CARTTTT",data);
+
         setItems(Array.isArray(data?.items) ? data.items : []);
         setTotalPrice(data?.totalPrice ?? 0);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (e: any) {
+      } catch (e: unknown) {
         if (axios.isCancel(e)) return;
-        setErr(e?.response?.data?.message || e?.message || "Failed to load cart.");
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const anyErr = e as any;
+        setErr(anyErr?.response?.data?.message || anyErr?.message || "Failed to load cart.");
       } finally {
         setLoading(false);
       }
@@ -65,41 +73,50 @@ const CartPage: React.FC = () => {
   );
 
   useEffect(() => {
-    // wait for session to resolve first
     if (status === "loading") return;
-    if (!userEmail) {
-      setLoading(false);
-      return;
-    }
-    const c = new AbortController();
-    fetchCart(c.signal);
-    return () => c.abort();
-  }, [fetchCart, status, userEmail]);
+    const controller = new AbortController();
+    fetchCart(controller.signal);
+    return () => controller.abort();
+  }, [fetchCart, status]);
 
   // Map API item -> SpecialOffersType the card needs
   const mapped: SpecialOffersType[] = useMemo(
     () =>
       items.map<SpecialOffersType>((it) => ({
-        image: it.img || "/resources/spf4.webp",     // placeholder (replace if you have images)
+        image: it.img || "/resources/spf4.webp",
         offer: it.discount ? true : null,
-        price: it.PriceItem,               // show line total on the card
+        price: it.PriceItem, // show line total on the card
         oldPrice: null,
         description: `Qty: ${it.count}`,
         buttonText: "Remove",
         name: it.snack,
         starNum: it.rate != null ? String(it.rate) : "",
         dish: null,
-        client: String(it.clients),
+        client: String(it.clients ?? 0),
         link: null,
       })),
     [items]
   );
 
-  // Session loading UI
+  /* ---------------- Unified states ---------------- */
+
+  // Session loading
   if (status === "loading") {
     return (
-      <div className="flex justify-center items-center h-[70vh]">
-        <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+      <div className="py-10">
+        <div className="flex justify-center items-center mb-6">
+          <div>
+            <h1 className="mt-6 font-semibold text-Forange text-2xl text-center">
+              Your Cart
+            </h1>
+            <h2 className="mt-4 mb-8 font-semibold text-Fbrown text-3xl text-center">
+              Checking your session…
+            </h2>
+          </div>
+        </div>
+        <div className="flex justify-center items-center h-64">
+          <Loader />
+        </div>
       </div>
     );
   }
@@ -107,41 +124,63 @@ const CartPage: React.FC = () => {
   // Not signed in
   if (!userEmail) {
     return (
-      <div className="flex flex-col justify-center items-center gap-4 h-[70vh]">
-        <h3 className="text-FdarkGray text-lg">
-          Please sign in to view your cart.
-        </h3>
-        <Link
-          href="/login"
-          className="bg-Forange px-6 py-3 rounded-md text-white text-lg"
-        >
-          Sign in
-        </Link>
+      <div className="mx-[10%] my-12">
+        <FetchStateCard
+          variant="empty"
+          title="Please sign in to view your cart"
+          message="Your items are tied to your account."
+          action={{ label: "Sign in", href: "/login" }}
+          className="py-12"
+        />
       </div>
     );
   }
 
+  // Loading cart
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[70vh]">
-        <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin" />
+      <div className="py-10">
+        <div className="flex justify-center items-center mb-6">
+          <div>
+            <h1 className="mt-6 font-semibold text-Forange text-2xl text-center">
+              Your Cart
+            </h1>
+            <h2 className="mt-4 mb-8 font-semibold text-Fbrown text-3xl text-center">
+              Fetching your items…
+            </h2>
+          </div>
+        </div>
+        <div className="flex justify-center items-center h-64">
+          <Loader />
+        </div>
       </div>
     );
   }
 
+  // Error
   if (err) {
     return (
-      <div className="mx-[10%] my-10 text-center">
-        <p className="mb-3 text-destructive">{err}</p>
-        <Button variant="outline" onClick={() => fetchCart()}>
-          Retry
-        </Button>
+      <div className="mx-[10%] my-12">
+        <FetchStateCard
+          variant="error"
+          title="We couldn’t load your cart"
+          message={
+            <>
+              Something went wrong while loading your cart. Please try again.
+              <br />
+              <span className="font-medium text-red-700">Details:</span> {err}
+            </>
+          }
+          action={{ label: "Retry", onClick: () => fetchCart() }}
+          className="py-12"
+        />
       </div>
     );
   }
 
   const hasItems = mapped.length > 0;
 
+  /* ---------------- Normal render ---------------- */
   return (
     <div className="mb-10">
       <div className="flex justify-center items-center mb-8">
@@ -168,9 +207,9 @@ const CartPage: React.FC = () => {
           </div>
 
           {/* Summary + Checkout */}
-          <div className="flex justify-between items-center mt-10">
+          <div className="flex sm:flex-row flex-col justify-between items-center gap-4 mt-10">
             <p className="font-semibold text-Fbrown text-xl">
-              Total: <span className="text-Forange">${totalPrice}</span>
+              Total: <span className="text-Forange">{fmtMoney(totalPrice)}</span>
             </p>
 
             <Button
@@ -184,16 +223,14 @@ const CartPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col justify-center items-center h-[70vh]">
-          <h3 className="mb-6 text-FdarkGray text-lg">
-            Your cart is empty.
-          </h3>
-          <Link
-            className="bg-Forange py-3 rounded-md w-[254px] text-white text-lg text-center"
-            href={`/${encodeURIComponent(resName)}`}
-          >
-            Browse Meal
-          </Link>
+        <div className="mx-[10%] my-12">
+          <FetchStateCard
+            variant="empty"
+            title="Your cart is empty"
+            message="Browse meals and add your favorites."
+            action={{ label: "Browse Meals", href: `/${encodeURIComponent(resName)}` }}
+            className="py-12"
+          />
         </div>
       )}
     </div>

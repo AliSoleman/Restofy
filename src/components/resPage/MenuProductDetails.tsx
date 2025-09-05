@@ -6,6 +6,8 @@ import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { TheCard } from "@/components";
 import { SpecialOffersType } from "@/types/restypes";
+import Loader from "@/components/general/Loader";
+import FetchStateCard from "@/components/general/FetchStateCard";
 
 /* ----- API Types (backend) ----- */
 type Snack = {
@@ -24,10 +26,7 @@ type Snack = {
   specialOrder?: boolean;
 };
 
-type SnacksResponse = {
-  message?: string;
-  snacks: Snack[];
-};
+type SnacksResponse = { message?: string; snacks: Snack[] };
 
 type Props = {
   resName: string;        // e.g. "kfc"
@@ -47,23 +46,34 @@ const MenuProductDetails: React.FC<Props> = ({
   const [err, setErr] = useState<string | null>(null);
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
 
-  const fetchSnacks = useCallback(async (signal?: AbortSignal) => {
-    if (!resName) return;
-    try {
-      setLoading(true);
-      setErr(null);
-      const { data } = await axios.get<SnacksResponse>(
-        `/api/restaurant/${encodeURIComponent(resName)}`,
-        { headers: { "Content-Type": "application/json" }, signal }
-      );
-      setAll(Array.isArray(data?.snacks) ? data.snacks : []);
-    } catch (e: unknown) {
-      if (axios.isCancel(e)) return;
-      setErr((e as Error)?.message || "Failed to load similar food.");
-    } finally {
-      setLoading(false);
-    }
-  }, [resName]);
+  const fetchSnacks = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!resName) {
+        setErr("Missing restaurant name.");
+        setAll([]);
+        setLoading(false);
+        return;
+      }
+      try {
+        setLoading(true);
+        setErr(null);
+
+        const { data } = await axios.get<SnacksResponse>(
+          `/api/restaurant/${encodeURIComponent(resName)}`,
+          { headers: { "Content-Type": "application/json" }, signal }
+        );
+
+        setAll(Array.isArray(data?.snacks) ? data.snacks : []);
+      } catch (e: unknown) {
+        if (axios.isCancel(e)) return;
+        setErr((e as Error)?.message || "Failed to load similar food.");
+        setAll([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [resName]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,12 +81,13 @@ const MenuProductDetails: React.FC<Props> = ({
     return () => controller.abort();
   }, [fetchSnacks]);
 
-  // Filter by same type & exclude the current snack
+  // Filter by same type & exclude the current snack (only available items)
   const filtered = useMemo(
     () =>
       all
         .filter((s) => (s.type ?? "") === (currentType ?? ""))
-        .filter((s) => s._id !== currentSnackId),
+        .filter((s) => s._id !== currentSnackId)
+        .filter((s) => s.isAvailable !== false),
     [all, currentType, currentSnackId]
   );
 
@@ -89,20 +100,19 @@ const MenuProductDetails: React.FC<Props> = ({
         ? Number((s.price / (1 - pct / 100)).toFixed(2))
         : null;
 
-      const item: SpecialOffersType = {
+      return {
         image: s.img || "/resources/spf4.webp",
-        offer: (s.popular || s.specialOrder || hasPct) ? true : null,
+        offer: s.popular || s.specialOrder || hasPct ? true : null,
         price: s.price ?? null,
         oldPrice,
         description: s.info || "",
         buttonText: "Order Now",
         name: s.name,
         starNum: String(s.rate ?? 0),
-        dish: null, // not in API
+        dish: null,
         client: String(s.numberOfUser ?? 0),
-        link: null, // TheCard builds its own link with slug/resName
+        link: null,
       };
-      return item;
     });
   }, [filtered]);
 
@@ -111,36 +121,61 @@ const MenuProductDetails: React.FC<Props> = ({
     [mapped, displayCount]
   );
 
+  /* ---------------- Unified states ---------------- */
+
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[200px]">
-        <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-10 h-10 animate-spin" />
+      <div className="py-10">
+        <div className="flex justify-center items-center mb-6">
+          <div>
+            <h1 className="mt-6 font-semibold text-Forange text-2xl text-center">
+              Similar Food
+            </h1>
+            <h2 className="mt-4 mb-8 font-semibold text-Fbrown text-3xl text-center">
+              Finding items you might like
+            </h2>
+          </div>
+        </div>
+        <div className="flex justify-center items-center h-48">
+          <Loader />
+        </div>
       </div>
     );
   }
 
   if (err) {
     return (
-      <div className="text-destructive text-center">
-        {err}{" "}
-        <button className="underline" onClick={() => fetchSnacks()}>
-          Retry
-        </button>
-      </div>
+      <FetchStateCard
+        variant="error"
+        title="We couldn’t load similar food"
+        message={
+          <>
+            Something went wrong while loading recommendations. Please try again.
+            <br />
+            <span className="font-medium text-red-700">Details:</span> {err}
+          </>
+        }
+        action={{ label: "Retry", onClick: () => fetchSnacks() }}
+        className="py-10"
+      />
     );
   }
 
   if (mapped.length === 0) {
     return (
-      <p className="mt-6 text-muted-foreground text-center">
-        No similar items found for this category.
-      </p>
+      <FetchStateCard
+        variant="empty"
+        title="No similar items found"
+        message="We couldn’t find more items in this category."
+        className="py-10"
+      />
     );
   }
 
+  /* ---------------- Normal render ---------------- */
   return (
     <div>
-      <div className="gap-5 grid grid-cols-3 mt-10">
+      <div className="gap-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mt-10">
         {visible.map((item, index) => (
           <motion.div
             initial={{ x: "100px", y: "100px", opacity: 0 }}
@@ -148,7 +183,7 @@ const MenuProductDetails: React.FC<Props> = ({
             viewport={{ once: true }}
             transition={{ duration: 1, type: "spring", delay: 0.2 }}
             key={index}
-            className="p-1 w-[100%]"
+            className="p-1 w-full"
           >
             <TheCard items={item} />
           </motion.div>
@@ -156,7 +191,7 @@ const MenuProductDetails: React.FC<Props> = ({
       </div>
 
       {displayCount < mapped.length && (
-        <div className="mt-10">
+        <div className="flex justify-center mt-10">
           <Button
             variant="outline"
             className="bg-Fwhite px-[40px] py-[23px] border-Forange hover:border-Fbrown w-[168px] font-semibold text-[18.5px] text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer"
