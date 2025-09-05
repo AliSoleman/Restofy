@@ -13,7 +13,7 @@ import Loader from "@/components/general/Loader";
 import FetchStateCard from "@/components/general/FetchStateCard";
 
 type CartItemApi = {
-  snack: string;     // snack name
+  snack: string;     // snack name (display name)
   price: number;     // unit price
   discount: number;  // percent or absolute
   count: number;     // quantity
@@ -30,12 +30,17 @@ type GetFromCartResponse = {
 };
 
 const fmtMoney = (n: number) =>
-  new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(n || 0);
+  new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(n || 0);
 
 const CartPage: React.FC = () => {
   const { resName } = useParams() as { resName: string };
   const { data: session, status } = useSession();
-  const userEmail = (session?.user as { email?: string } | undefined)?.email || "";
+  const userEmail =
+    (session?.user as { email?: string } | undefined)?.email || "";
 
   const [items, setItems] = useState<CartItemApi[]>([]);
   const [totalPrice, setTotalPrice] = useState<number>(0);
@@ -64,12 +69,29 @@ const CartPage: React.FC = () => {
         if (axios.isCancel(e)) return;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const anyErr = e as any;
-        setErr(anyErr?.response?.data?.message || anyErr?.message || "Failed to load cart.");
+        setErr(
+          anyErr?.response?.data?.message ||
+            anyErr?.message ||
+            "Failed to load cart."
+        );
       } finally {
         setLoading(false);
       }
     },
     [resName, userEmail]
+  );
+
+  // Optimistic remove + sync
+  const handleRemoved = useCallback(
+    (name: string) => {
+      // 1) Optimistically remove the item from UI
+      setItems((prev) =>
+        prev.filter((it) => it.snack.toLowerCase() !== name.toLowerCase())
+      );
+      // 2) Refetch to sync totals and server truth
+      fetchCart();
+    },
+    [fetchCart]
   );
 
   useEffect(() => {
@@ -201,7 +223,11 @@ const CartPage: React.FC = () => {
                 key={`${card.name}-${index}`}
                 className="p-1 w-full"
               >
-                <TheCard items={card} isCartPage />
+                <TheCard
+                  items={card}
+                  isCartPage
+                  onRemoved={(name) => handleRemoved(name)}
+                />
               </motion.div>
             ))}
           </div>
@@ -209,7 +235,8 @@ const CartPage: React.FC = () => {
           {/* Summary + Checkout */}
           <div className="flex sm:flex-row flex-col justify-between items-center gap-4 mt-10">
             <p className="font-semibold text-Fbrown text-xl">
-              Total: <span className="text-Forange">{fmtMoney(totalPrice)}</span>
+              Total:{" "}
+              <span className="text-Forange">{fmtMoney(totalPrice)}</span>
             </p>
 
             <Button
@@ -228,7 +255,10 @@ const CartPage: React.FC = () => {
             variant="empty"
             title="Your cart is empty"
             message="Browse meals and add your favorites."
-            action={{ label: "Browse Meals", href: `/${encodeURIComponent(resName)}` }}
+            action={{
+              label: "Browse Meals",
+              href: `/${encodeURIComponent(resName)}`,
+            }}
             className="py-12"
           />
         </div>
