@@ -28,6 +28,7 @@ const Footer = () => {
     pathname === "/otp" ||
     pathname === "/subscriptions" ||
     pathname === "/profile" ||
+    pathname === "/restaurants" ||
     pathname === "/orders"
       ? Pages
       : PagesRes;
@@ -58,6 +59,7 @@ const Footer = () => {
           pathname === "/otp" ||
           pathname === "/subscriptions" ||
           pathname === "/profile" ||
+          pathname === "/restaurants" ||
           pathname === "/orders" ? (
             <Link href={`/`} scroll={false}>
               <h1 className="my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer">

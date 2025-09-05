@@ -27,6 +27,7 @@ const NavBar = () => {
       }
     };
     fetchRestaurantName();
+    console.log(session);
   }, [isAuthenticated, session]);
 
   // Conditionally select the menu array based on the current pathname
@@ -39,6 +40,7 @@ const NavBar = () => {
     pathname === "/otp" ||
     pathname === "/subscriptions" ||
     pathname === "/profile" ||
+    pathname === "/restaurants" ||
     pathname === "/orders"
       ? Pages
       : PagesRes;
@@ -77,6 +79,7 @@ const NavBar = () => {
         pathname === "/otp" ||
         pathname === "/profile" ||
         pathname === "/subscriptions" ||
+        pathname === "/restaurants" ||
         pathname === "/orders" ? (
           <Link href={`/`} scroll={false}>
             <h1 className="my-auto p-3 font-medium text-[27.5px] text-Forange [&>span]:hover:text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer">
@@ -151,20 +154,21 @@ const NavBar = () => {
         pathname === "/otp" ||
         pathname === "/profile" ||
         pathname === "/subscriptions" ||
+        pathname === "/restaurants" ||
         pathname === "/orders" ? (
           <div>
             {isAuthenticated &&
             session?.user?.role === "Restaurant" &&
             resName ? (
+              <Link href={`/${resName}`} scroll={false}>
               <Button
                 variant={"default"}
                 className="bg-transparent hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-base transition-all duration-500 ease-in-out"
               >
-                <Link href={`/${resName}`} scroll={false}>
                 {/* here chanege the name (put the res name ) */}
                   {formatSnackName(resName)}
-                </Link>
               </Button>
+              </Link>
             ) : (
               <Link href={`/demo`} scroll={false} target="_blank">
                 <Button
@@ -202,7 +206,9 @@ const NavBar = () => {
               pathname === "/otp" ||
               pathname === "/profile" ||
               pathname === "/subscriptions" ||
-              (pathname === "/orders" ? (
+              pathname === "/restaurants" ||
+              pathname === "/orders" ||
+              pathname === "/orders" ? (
                 <></>
               ) : (
                 <Link
@@ -213,7 +219,7 @@ const NavBar = () => {
                     <FaCartShopping size={27} />
                   </div>
                 </Link>
-              ))}
+              )}
             <Link
               href="/profile"
               className="mx-[10px] font-semibold text-Fbrown"

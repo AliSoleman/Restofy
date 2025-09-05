@@ -14,6 +14,8 @@ import {
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import Loader from "@/components/general/Loader";
 
 const OrdersPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -26,6 +28,7 @@ const OrdersPage = () => {
     if (status === "authenticated" && username) {
       fetchOrders();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, username]);
 
   const fetchOrders = async () => {
@@ -71,35 +74,40 @@ const OrdersPage = () => {
     return snacks.reduce((total, snack) => total + snack.PriceItem, 0);
   };
 
-
   // Session loading UI
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-orange-500 mx-auto mb-4"></div>
-          <p className="text-orange-600 text-lg font-semibold">Loading...</p>
+      <div className="p-6">
+            <div className="flex justify-center items-center mb-6">
+              <div>
+                <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+                  Loading...
+                </h1>
+              </div>
+            </div>
+            <div className="flex justify-center items-center h-64">
+              <Loader />
+            </div>
         </div>
-      </div>
     );
   }
 
   // Not signed in
   if (status === "unauthenticated" || !username) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50 flex items-center justify-center">
-        <Card className="max-w-md mx-auto text-center">
+      <div className="flex justify-center items-center bg-gradient-to-br from-orange-50 to-red-50 min-h-screen">
+        <Card className="mx-auto max-w-md text-center">
           <CardContent className="pt-6">
-            <div className="text-orange-500 text-6xl mb-4">🔒</div>
-            <h3 className="text-xl font-semibold text-orange-700 mb-2">
+            <div className="mb-4 text-orange-500 text-6xl">🔒</div>
+            <h3 className="mb-2 font-semibold text-orange-700 text-xl">
               Authentication Required
             </h3>
-            <p className="text-gray-600 mb-4">
+            <p className="mb-4 text-gray-600">
               Please sign in to view your orders.
             </p>
             <Link
               href="/login"
-              className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg transition-colors inline-block"
+              className="inline-block bg-orange-500 hover:bg-orange-600 px-6 py-2 rounded-lg text-white transition-colors"
             >
               Sign In
             </Link>
@@ -111,30 +119,34 @@ const OrdersPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-orange-500 mx-auto mb-4"></div>
-          <p className="text-orange-600 text-lg font-semibold">
-            Loading orders...
-          </p>
+      <div className="p-6">
+            <div className="flex justify-center items-center mb-6">
+              <div>
+                <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+                  Loading orders...
+                </h1>
+              </div>
+            </div>
+            <div className="flex justify-center items-center h-64">
+              <Loader />
+            </div>
         </div>
-      </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50 flex items-center justify-center">
-        <Card className="max-w-md mx-auto text-center">
+      <div className="flex justify-center items-center bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+        <Card className="mx-auto max-w-md text-center">
           <CardContent className="pt-6">
-            <div className="text-red-500 text-6xl mb-4">⚠️</div>
-            <h3 className="text-xl font-semibold text-red-700 mb-2">
+            <div className="mb-4 text-red-500 text-6xl">⚠️</div>
+            <h3 className="mb-2 font-semibold text-red-700 text-xl">
               An Error Occurred
             </h3>
-            <p className="text-gray-600 mb-4">{error}</p>
+            <p className="mb-4 text-gray-600">{error}</p>
             <button
               onClick={fetchOrders}
-              className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg transition-colors"
+              className="bg-orange-500 hover:bg-orange-600 px-6 py-2 rounded-lg text-white transition-colors"
             >
               Retry
             </button>
@@ -145,49 +157,49 @@ const OrdersPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-red-50 to-yellow-50 p-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 min-h-screen">
+      <div className="mx-auto max-w-7xl">
         {/* Header Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+        <div className="mb-8 text-center">
+          <h1 className="mb-4 font-bold text-gray-800 text-4xl md:text-5xl">
             🍽️ My Orders
           </h1>
-          <p className="text-xl text-gray-600 mb-6">
+          <p className="mb-6 text-gray-600 text-xl">
             Track all your orders and monitor delivery status
           </p>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            <div className="transform hover:scale-105 transition-transform duration-300">
+          <div className="gap-4 grid grid-cols-1 md:grid-cols-4 mb-8">
+            <div className="hover:scale-105 transition-transform duration-300 transform">
               <Card className="bg-gradient-to-r from-orange-400 to-red-400 text-white">
                 <CardContent className="p-4 text-center">
-                  <ShoppingBag className="w-8 h-8 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">{orders.length}</div>
-                  <div className="text-sm opacity-90">Total Orders</div>
+                  <ShoppingBag className="mx-auto mb-2 w-8 h-8" />
+                  <div className="font-bold text-2xl">{orders.length}</div>
+                  <div className="opacity-90 text-sm">Total Orders</div>
                 </CardContent>
               </Card>
             </div>
 
-            <div className="transform hover:scale-105 transition-transform duration-300">
+            <div className="hover:scale-105 transition-transform duration-300 transform">
               <Card className="bg-gradient-to-r from-blue-400 to-purple-400 text-white">
                 <CardContent className="p-4 text-center">
-                  <Package className="w-8 h-8 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">
+                  <Package className="mx-auto mb-2 w-8 h-8" />
+                  <div className="font-bold text-2xl">
                     {orders.reduce(
                       (total, order) => total + order.snacks.length,
                       0
                     )}
                   </div>
-                  <div className="text-sm opacity-90">Total Products</div>
+                  <div className="opacity-90 text-sm">Total Products</div>
                 </CardContent>
               </Card>
             </div>
 
-            <div className="transform hover:scale-105 transition-transform duration-300">
+            <div className="hover:scale-105 transition-transform duration-300 transform">
               <Card className="bg-gradient-to-r from-green-400 to-teal-400 text-white">
                 <CardContent className="p-4 text-center">
-                  <TrendingUp className="w-8 h-8 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">
+                  <TrendingUp className="mx-auto mb-2 w-8 h-8" />
+                  <div className="font-bold text-2xl">
                     {orders
                       .reduce(
                         (total, order) =>
@@ -196,16 +208,16 @@ const OrdersPage = () => {
                       )
                       .toFixed(2)}
                   </div>
-                  <div className="text-sm opacity-90">Total Spending</div>
+                  <div className="opacity-90 text-sm">Total Spending</div>
                 </CardContent>
               </Card>
             </div>
 
-            <div className="transform hover:scale-105 transition-transform duration-300">
+            <div className="hover:scale-105 transition-transform duration-300 transform">
               <Card className="bg-gradient-to-r from-purple-400 to-pink-400 text-white">
                 <CardContent className="p-4 text-center">
-                  <Star className="w-8 h-8 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">
+                  <Star className="mx-auto mb-2 w-8 h-8" />
+                  <div className="font-bold text-2xl">
                     {orders.length > 0
                       ? (
                           orders.reduce(
@@ -224,7 +236,7 @@ const OrdersPage = () => {
                         ).toFixed(1)
                       : "0"}
                   </div>
-                  <div className="text-sm opacity-90">Average Rating</div>
+                  <div className="opacity-90 text-sm">Average Rating</div>
                 </CardContent>
               </Card>
             </div>
@@ -236,11 +248,11 @@ const OrdersPage = () => {
           {orders.map((order) => (
             <div
               key={order._id}
-              className="w-full transform hover:scale-[1.02] transition-all duration-300"
+              className="w-full hover:scale-[1.02] transition-all duration-300 transform"
             >
-              <Card className="overflow-hidden hover:shadow-2xl transition-all duration-300 border-0 bg-white/80 backdrop-blur-sm">
+              <Card className="bg-white/80 hover:shadow-2xl backdrop-blur-sm border-0 overflow-hidden transition-all duration-300">
                 <CardHeader className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+                  <div className="flex md:flex-row flex-col md:justify-between md:items-center">
                     <div className="flex items-center space-x-4 space-x-reverse">
                       <div className="bg-white/20 p-2 rounded-full">
                         <Package className="w-6 h-6" />
@@ -249,7 +261,7 @@ const OrdersPage = () => {
                         <CardTitle className="text-xl">
                           Order #{order._id.slice(-6)}
                         </CardTitle>
-                        <div className="flex items-center space-x-2 space-x-reverse text-sm opacity-90">
+                        <div className="flex items-center space-x-2 space-x-reverse opacity-90 text-sm">
                           <Calendar className="w-4 h-4" />
                           <span>{formatDate(order.createdAt)}</span>
                         </div>
@@ -259,64 +271,64 @@ const OrdersPage = () => {
                 </CardHeader>
 
                 <CardContent className="p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    <div className="text-center p-4 bg-orange-50 rounded-lg">
-                      <div className="text-2xl font-bold text-orange-600">
+                  <div className="gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
+                    <div className="bg-orange-50 p-4 rounded-lg text-center">
+                      <div className="font-bold text-orange-600 text-2xl">
                         {order.snacks.length}
                       </div>
-                      <div className="text-sm text-gray-600">
+                      <div className="text-gray-600 text-sm">
                         Products Count
                       </div>
                     </div>
-                    <div className="text-center p-4 bg-green-50 rounded-lg">
-                      <div className="text-2xl font-bold text-green-600">
+                    <div className="bg-green-50 p-4 rounded-lg text-center">
+                      <div className="font-bold text-green-600 text-2xl">
                         {calculateTotalOrder(order.snacks).toFixed(2)} USD
                       </div>
-                      <div className="text-sm text-gray-600">Order Total</div>
+                      <div className="text-gray-600 text-sm">Order Total</div>
                     </div>
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
-                      <div className="text-2xl font-bold text-blue-600">
+                    <div className="bg-blue-50 p-4 rounded-lg text-center">
+                      <div className="font-bold text-blue-600 text-2xl">
                         {order.snacks.reduce(
                           (total, snack) => total + snack.count,
                           0
                         )}
                       </div>
-                      <div className="text-sm text-gray-600">
+                      <div className="text-gray-600 text-sm">
                         Total Quantity
                       </div>
                     </div>
                   </div>
 
                   {/* Snacks Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                     {order.snacks.map((snack) => (
                       <div
                         key={snack._id}
-                        className="bg-gradient-to-br from-white to-gray-50 rounded-xl p-4 border border-gray-100 hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+                        className="bg-gradient-to-br from-white to-gray-50 hover:shadow-lg p-4 border border-gray-100 rounded-xl hover:scale-105 transition-all duration-300 transform"
                       >
                         <div className="relative mb-3">
                           <Image
-                          width={100}
-                          loading="lazy"
-                          height={100}
+                            width={100}
+                            loading="lazy"
+                            height={100}
                             src={snack.img}
                             alt={snack.snack}
-                            className="w-full h-32 object-cover rounded-lg"
+                            className="rounded-lg w-full h-32 object-cover"
                           />
                           {snack.discount > 0 && (
-                            <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            <div className="top-2 right-2 absolute bg-red-500 px-2 py-1 rounded-full font-bold text-white text-xs">
                               -{snack.discount}%
                             </div>
                           )}
                         </div>
 
-                        <h4 className="font-semibold text-gray-800 mb-2 text-lg">
+                        <h4 className="mb-2 font-semibold text-gray-800 text-lg">
                           {snack.snack}
                         </h4>
 
                         <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm text-gray-600">
+                          <div className="flex justify-between items-center">
+                            <span className="text-gray-600 text-sm">
                               Price:
                             </span>
                             <span className="font-semibold text-gray-800">
@@ -324,8 +336,8 @@ const OrdersPage = () => {
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm text-gray-600">
+                          <div className="flex justify-between items-center">
+                            <span className="text-gray-600 text-sm">
                               Quantity:
                             </span>
                             <span className="font-semibold text-orange-600">
@@ -333,8 +345,8 @@ const OrdersPage = () => {
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm text-gray-600">
+                          <div className="flex justify-between items-center">
+                            <span className="text-gray-600 text-sm">
                               Total Price:
                             </span>
                             <span className="font-semibold text-green-600">
@@ -342,16 +354,16 @@ const OrdersPage = () => {
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between">
+                          <div className="flex justify-between items-center">
                             <div className="flex items-center space-x-1 space-x-reverse">
-                              <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                              <span className="text-sm text-gray-600">
+                              <Star className="fill-current w-4 h-4 text-yellow-500" />
+                              <span className="text-gray-600 text-sm">
                                 {snack.rate}
                               </span>
                             </div>
                             <div className="flex items-center space-x-1 space-x-reverse">
                               <Users className="w-4 h-4 text-blue-500" />
-                              <span className="text-sm text-gray-600">
+                              <span className="text-gray-600 text-sm">
                                 {snack.clients}
                               </span>
                             </div>
@@ -368,17 +380,22 @@ const OrdersPage = () => {
 
         {/* Empty State */}
         {orders.length === 0 && !loading && (
-          <div className="text-center py-16">
-            <div className="text-8xl mb-6">🛒</div>
-            <h3 className="text-2xl font-semibold text-gray-700 mb-4">
+          <div className="py-16 text-center">
+            <div className="mb-6 text-8xl">🛒</div>
+            <h3 className="mb-4 font-semibold text-gray-700 text-2xl">
               No Orders Yet
             </h3>
-            <p className="text-gray-500 mb-6">
+            <p className="mb-6 text-gray-500">
               Start shopping and discover amazing restaurants!
             </p>
-            <button className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-lg text-lg font-semibold transition-colors">
-              Browse Restaurants
-            </button>
+            <Button
+              variant={"default"}
+              className="bg-Forange hover:bg-Fbrown m-3 px-[40px] py-[20px] border-2 border-Forange font-semibold text-white text-base transition-colors duration-500 ease-in-out cursor-pointer"
+            >
+              <Link href={"/restaurants"}>
+                Browse Restaurants
+              </Link>
+            </Button>
           </div>
         )}
       </div>

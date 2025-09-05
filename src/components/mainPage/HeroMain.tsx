@@ -21,23 +21,23 @@ const HeroMain = () => {
   );
 
   const handleMouseEnter = () => {
-    autoplayInstance.current.stop(); // Stop autoplay when hovered
+    autoplayInstance.current.stop();
   };
 
   const handleMouseLeave = () => {
-    autoplayInstance.current.play(); // Resume autoplay when hover ends
+    autoplayInstance.current.play();
   };
 
   return (
     <div className="max-w-screen overflow-hidden">
       <div
-        className="max-w-screen h-[calc(100vh-70px)] overflow-hidden"
+        className="max-w-screen h-[80vh] md:h-[calc(100vh-70px)] overflow-hidden"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
         <Carousel
-          className="h-[calc(100vh-70px)]"
-          plugins={[autoplayInstance.current]} // Pass the autoplay instance here
+          className="h-[80vh] md:h-[calc(100vh-70px)]"
+          plugins={[autoplayInstance.current]}
           opts={{
             loop: true,
           }}
@@ -45,7 +45,7 @@ const HeroMain = () => {
           <CarouselContent>
             {HeroMainPics.map((Pic, index) => (
               <CarouselItem key={index}>
-                <div className="relative h-[calc(100vh-70px)]">
+                <div className="relative h-[80vh] md:h-[calc(100vh-70px)]">
                   <Image
                     src={Pic.pic}
                     alt="Hero-Main-Pics"
@@ -53,47 +53,52 @@ const HeroMain = () => {
                     height={10000}
                     className="w-full h-full object-center object-cover"
                     quality={100}
+                    priority={index === 0}
                   />
 
-                  {/* the backdrip above the pic  */}
-                  <div className="top-0 left-0 z-[2] absolute bg-[rgba(10,10,10,.7)] w-screen h-[calc(100vh-70px)]" />
+                  {/* backdrop over the image */}
+                  <div className="top-0 left-0 z-[2] absolute bg-[rgba(10,10,10,.7)] w-screen h-[80vh] md:h-[calc(100vh-70px)]" />
 
-                  {/* the text and the button */}
-                  <div className="top-[50%] left-[50%] z-[3] absolute text-white text-center translate-x-[-50%] translate-y-[-50%]">
-                    <h1 className="flex justify-center font-bold text-[43px] cursor-default">
+                  {/* text + button */}
+                  <div className="top-1/2 left-1/2 z-[3] absolute px-4 md:px-0 text-white text-center -translate-x-1/2 -translate-y-1/2">
+                    <h1 className="flex flex-wrap md:flex-nowrap justify-center font-bold text-[28px] md:text-[43px] leading-tight cursor-default">
                       {Pic.mainText}{" "}
                       <motion.p
                         initial={{ scale: 0 }}
                         whileInView={{ scale: 1 }}
                         transition={{ duration: 0.5, type: "spring" }}
                         viewport={{ once: true }}
-                        className="ml-2.5 text-Forange"
+                        className="md:ml-2.5 text-Forange"
                       >
-                        {" "}
                         {Pic.resNameF}
                         <span className="text-Fwhite">{Pic.resNameL}</span>
                       </motion.p>
                     </h1>
-                    <h3 className="mx-auto my-3 w-[90%] font-medium text-2xl cursor-default">
+
+                    <h3 className="mx-auto my-3 w-[95%] md:w-[90%] font-medium text-lg md:text-2xl cursor-default">
                       {Pic.seconderyText}
                     </h3>
-                    <p className="mx-auto mb-5 w-[67%] cursor-default">
+
+                    <p className="mx-auto mb-5 w-[92%] md:w-[67%] text-sm md:text-base cursor-default">
                       {Pic.lastText}
                     </p>
-                    <Button
-                      variant={"default"}
-                      className="bg-Forange hover:bg-Fbrown m-3 px-[40px] py-[20px] border-2 border-Forange font-semibold text-white text-base transition-colors duration-500 ease-in-out cursor-pointer"
-                    >
-                      <Link href={Pic.buttonLink} scroll={false}>
+
+                    <Link href={Pic.buttonLink} scroll={false}>
+                      <Button
+                        variant={"default"}
+                        className="bg-Forange hover:bg-Fbrown m-3 px-5 md:px-[40px] py-3 md:py-[20px] border-2 border-Forange font-semibold text-white text-sm md:text-base transition-colors duration-500 ease-in-out cursor-pointer"
+                      >
                         {Pic.buttonText}
-                      </Link>
-                    </Button>
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               </CarouselItem>
             ))}
           </CarouselContent>
-          <div className="bottom-[10%] left-[50%] absolute translate-x-[-50%]">
+
+          {/* dots */}
+          <div className="bottom-6 md:bottom-[10%] left-1/2 absolute -translate-x-1/2">
             <CarouselDots />
           </div>
         </Carousel>

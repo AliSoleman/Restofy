@@ -1,5 +1,6 @@
 "use client"
 import { RestaurantCard } from "@/components";
+import Loader from "@/components/general/Loader";
 import {
   mapToRestaurant,
   Restaurant,
@@ -50,13 +51,20 @@ const Page = () => {
   if (loading) {
     return (
       <div className="p-6">
-        <div className="flex items-center mb-6">
-          <h1 className="font-bold text-gray-800 text-2xl">Restaurants</h1>
-        </div>
-        <div className="flex justify-center items-center h-64">
-          <div className="border-t-2 border-b-2 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
+      <div className="flex justify-center items-center mb-6">
+        <div>
+          <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+            Restaurant
+          </h1>
+          <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+            Our restaurants an unforgettable dining experience
+          </h2>
         </div>
       </div>
+      <div className="flex justify-center items-center h-64">
+        <Loader />
+      </div>
+    </div>
     );
   }
 
@@ -83,7 +91,18 @@ const Page = () => {
   }
 
   return (
-    <div className="mx-[10%] grid grid-cols-4 gap-5 my-10">
+    <>
+    <div className="flex justify-center items-center mb-0">
+    <div>
+      <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
+        Restaurant
+      </h1>
+      <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+        Our restaurants an unforgettable dining experience
+      </h2>
+    </div>
+  </div>
+    <div className="gap-5 grid grid-cols-4 mx-[10%] my-10">
       {restaurants.map((res) => (
           <div key={res.id} className="p-1 w-full">
             <RestaurantCard
@@ -97,6 +116,7 @@ const Page = () => {
           </div>
       ))}
     </div>
+    </>
   );
 };
 
