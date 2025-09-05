@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { RestaurantCard } from "@/components";
 import Loader from "@/components/general/Loader";
 import {
@@ -6,85 +6,86 @@ import {
   Restaurant,
   RestaurantsResponse,
 } from "@/components/mainPage/RestaurantMain";
+import FetchStateCard from "@/components/general/FetchStateCard";
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 const Page = () => {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Change this if your API base differs, or set NEXT_PUBLIC_API_BASE_URL in .env.local
+  const fetchRestaurants = useCallback(async (signal?: AbortSignal) => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const { data } = await axios.get<RestaurantsResponse>(`/api/restaurant`, {
+        headers: { "Content-Type": "application/json" },
+        signal,
+      });
+
+      const items = (data?.restaurants ?? []).map(mapToRestaurant);
+      setRestaurants(items);
+    } catch (err: unknown) {
+      if (axios.isCancel(err)) return;
+      setError((err as Error)?.message || "Failed to fetch restaurants. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-
-    async function fetchRestaurants() {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const { data } = await axios.get<RestaurantsResponse>(
-          `/api/restaurant`,
-          {
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-          }
-        );
-        console.log(data);
-        const items = (data?.restaurants ?? []).map(mapToRestaurant);
-        setRestaurants(items);
-      } catch (err: unknown) {
-        if (axios.isCancel(err)) return;
-        setError(
-          (err as Error)?.message || "Failed to fetch restaurants. Try again."
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchRestaurants();
+    fetchRestaurants(controller.signal);
     return () => controller.abort();
-  }, []);
+  }, [fetchRestaurants]);
 
   if (loading) {
     return (
-      <div className="p-6">
-      <div className="flex justify-center items-center mb-6">
-        <div>
-          <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
-            Restaurant
-          </h1>
-          <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
-            Our restaurants an unforgettable dining experience
-          </h2>
+      <div className="px-4 sm:px-6 lg:px-8 py-6">
+        <div className="flex justify-center items-center mb-6">
+          <div>
+            <h1 className="mt-10 font-semibold text-Forange text-xl sm:text-2xl text-center">
+              Restaurant
+            </h1>
+            <h2 className="mt-3 sm:mt-4 mb-8 sm:mb-10 font-semibold text-Fbrown text-xl sm:text-3xl text-center leading-snug">
+              Our restaurants — an unforgettable dining experience
+            </h2>
+          </div>
+        </div>
+        <div className="flex justify-center items-center h-56 sm:h-64">
+          <Loader />
         </div>
       </div>
-      <div className="flex justify-center items-center h-64">
-        <Loader />
-      </div>
-    </div>
     );
   }
 
   if (error) {
     return (
-      <div className="py-16 w-full text-center">
-        <p className="mb-3 text-destructive">{error}</p>
-        <button
-          onClick={() => location.reload()}
-          className="underline underline-offset-4"
-        >
-          Reload
-        </button>
+      <div className="flex justify-center items-center px-4 sm:px-6 lg:px-8 py-8 min-h-[60vh]">
+        <div className="mx-auto w-full max-w-xl">
+          <FetchStateCard
+            variant="error"
+            title="We couldn’t load restaurants"
+            message={
+              <>
+                Something went wrong while fetching the list. Please try again.
+                <br />
+                <span className="font-medium text-red-700">Details:</span> {error}
+              </>
+            }
+            action={{ label: "Retry", onClick: () => fetchRestaurants() }}
+            className="py-6"
+          />
+        </div>
       </div>
     );
   }
 
   if (restaurants.length === 0) {
     return (
-      <div className="py-16 w-full text-center">
+      <div className="px-4 sm:px-6 lg:px-8 py-16 w-full text-center">
         <p className="text-muted-foreground text-sm">No restaurants found.</p>
       </div>
     );
@@ -92,30 +93,40 @@ const Page = () => {
 
   return (
     <>
-    <div className="flex justify-center items-center mb-0">
-    <div>
-      <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
-        Restaurant
-      </h1>
-      <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
-        Our restaurants an unforgettable dining experience
-      </h2>
-    </div>
-  </div>
-    <div className="gap-5 grid grid-cols-4 mx-[10%] my-10">
-      {restaurants.map((res) => (
-          <div key={res.id} className="p-1 w-full">
-            <RestaurantCard
-              image={res.image || ""}
-              client={String(res.client || 0)}
-              dish={String(res.dish || 0)}
-              link={res.link}
-              name={res.name}
-              starNum={String(res.starNum)}
-            />
-          </div>
-      ))}
-    </div>
+      {/* Section header */}
+      <div className="flex justify-center items-center mb-2 px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-5xl">
+          <h1 className="mt-10 font-semibold text-Forange text-xl sm:text-2xl text-center">
+            Restaurant
+          </h1>
+          <h2 className="mt-3 sm:mt-4 mb-6 sm:mb-8 font-semibold text-Fbrown text-xl sm:text-3xl text-center leading-snug">
+            Our restaurants — an unforgettable dining experience
+          </h2>
+        </div>
+      </div>
+
+      {/* Grid */}
+      <div className="mx-auto px-4 sm:px-6 lg:px-8 pb-10 max-w-7xl">
+        <div
+          className="gap-4 sm:gap-5 lg:gap-6 grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
+        >
+          {restaurants.map((res) => (
+            <div key={res.id} className="w-full">
+              {/* Wrap card to enforce consistent image aspect on mobile */}
+              <div className="bg-white border rounded-xl h-full overflow-hidden">
+                <RestaurantCard
+                  image={res.image || ""}
+                  client={String(res.client || 0)}
+                  dish={String(res.dish || 0)}
+                  link={res.link}
+                  name={res.name}
+                  starNum={String(res.starNum)}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </>
   );
 };
