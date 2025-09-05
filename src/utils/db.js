@@ -20,7 +20,7 @@ const connect = async () => {
 
   if (!cached.promise) {
     cached.promise = mongoose.connect(MONGODB_URI, {
-      dbName: "DB",
+      dbName: "RestofyTeam",
       bufferCommands: false,
       serverSelectionTimeoutMS: 30000,
       socketTimeoutMS: 45000,

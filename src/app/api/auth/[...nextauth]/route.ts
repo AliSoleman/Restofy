@@ -100,7 +100,7 @@ const handler = NextAuth({
         session.user.role = token.role as string;
 
         let restName = session.user.name || "";
-
+        console.log("next-auth : " + token.email);
         if (token.role === "Restaurant" && token.email) {
           try {
             await connect();
@@ -111,6 +111,7 @@ const handler = NextAuth({
           } catch (err) {
             console.error("Error fetching restaurant:", err);
           }
+          console.log(restName);
         }
 
         // Add restName to session

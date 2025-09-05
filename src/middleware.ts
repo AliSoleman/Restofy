@@ -26,6 +26,7 @@ export async function middleware(request: NextRequest) {
     '/forget-password',
     '/otb',
     '/new-passwords',
+    '/restaurants',
   ]
 
   // Allow unauthenticated access to public paths
@@ -85,10 +86,15 @@ export async function middleware(request: NextRequest) {
       return new NextResponse('Internal Server Error', { status: 500 })
     }
   }
-
-  if (pathSegments.length >= 1 && pathSegments[0] !== 'profile' && pathSegments[0] !== 'subscriptions'&& pathSegments[0] !== 'orders') {
+  const p = [
+    '/profile',
+    '/subscriptions',
+    '/orders',
+    '/restaurants'
+  ]
+  if (pathSegments.length >= 1 && !p.includes(pathname) ) {
     const resName = decodeURIComponent(pathSegments[0])
-    console.log("HELLOO")
+    console.log("Url : " + resName)
     try {
       const availabilityResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-availability`, {
         method: 'POST',
