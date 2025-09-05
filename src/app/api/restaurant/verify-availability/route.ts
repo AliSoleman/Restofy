@@ -9,6 +9,7 @@ export async function POST(req: NextRequest) {
     await connect();
     
     const { restaurantName , userId } = await req.json();
+    console.log("Verify availability")
 
     if (!restaurantName) {
       return NextResponse.json(
@@ -30,8 +31,9 @@ export async function POST(req: NextRequest) {
 
     // Check subscription status
     const subscription = await Subscription.findOne({ 
-      customer_email: restaurant.email 
+      _id : restaurant.subscriptionId 
     });
+    // console.log(subscription);
     const currentTime = new Date();
     const isSubscriptionActive = subscription && 
                                 subscription.status === 'active' && 
