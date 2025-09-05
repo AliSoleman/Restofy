@@ -8,7 +8,6 @@ export const config = {
     '/login',
     '/signup',
     '/:restaurant/dashboard/:path*',
-    '/profile/:path*',
     '/:restaurant'
   ]
 }
@@ -26,7 +25,7 @@ export async function middleware(request: NextRequest) {
     '/signup',
     '/forget-password',
     '/otb',
-    '/new-passwords'
+    '/new-passwords',
   ]
 
   // Allow unauthenticated access to public paths
@@ -87,9 +86,9 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (pathSegments.length >= 1) {
+  if (pathSegments.length >= 1 && pathSegments[0] !== 'profile' && pathSegments[0] !== 'subscriptions'&& pathSegments[0] !== 'orders') {
     const resName = decodeURIComponent(pathSegments[0])
-
+    console.log("HELLOO")
     try {
       const availabilityResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-availability`, {
         method: 'POST',
@@ -113,7 +112,7 @@ export async function middleware(request: NextRequest) {
 
       if (!availabilityData.isActive) {
         if (availabilityData.isOwner) {
-          return NextResponse.redirect(new URL(`/${resName}/subscriptions`, request.url))
+          return NextResponse.redirect(new URL(`/subscriptions`, request.url))
         } else {
           return NextResponse.redirect(new URL('/', request.url))
         }
