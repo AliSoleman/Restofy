@@ -85,9 +85,13 @@ const Page = () => {
 
   if (restaurants.length === 0) {
     return (
-      <div className="py-16 w-full text-center">
-        <p className="text-muted-foreground text-sm">No restaurants found.</p>
-      </div>
+      <FetchStateCard
+      variant="empty"
+      title="There are no restaurants yet"
+      message="Stay tuned and come back later to browse our amazing collection!"
+      action={{ label: "Home page", href: "/" }}
+      className="py-16"
+    />
     );
   }
 

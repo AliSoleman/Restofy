@@ -154,7 +154,7 @@ const OTPPage = () => {
 
         <h3 className='flex justify-center items-center my-3 ml-0 w-full font-bold text-[40px] cursor-default'>
           Verify your email for
-          <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='mx-2.5 text-Fbrown'> Resto<span className='text-Forange'>fy </span></motion.p>
+          <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}}  className='mx-2.5 text-Fbrown'> Resto<span className='text-Forange'>fy </span></motion.p>
         </h3>
         <p className='mb-5 ml-0 w-full font-semibold text-xl cursor-default'>
           We&apos;ve sent a 6-digit verification code to your email address.
@@ -169,20 +169,20 @@ const OTPPage = () => {
           <h1 className="font-semibold text-[27px] text-Forange text-center">Enter Verification Code</h1>
 
           {/* Back to Forget Password */}
-          <Link href="/forget-password" className="flex items-center gap-2 mt-3 mb-5 text-gray-600 text-sm hover:text-orange-500 transition-colors">
+          <Link href="/forget-password" className="flex items-center gap-2 mt-3 mb-5 text-gray-600 hover:text-orange-500 text-sm transition-colors">
             <FaArrowLeft />
             Back to Forget Password
           </Link>
 
           {/* Email info */}
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 text-blue-700 rounded flex items-center gap-2">
+          <div className="flex items-center gap-2 bg-blue-50 mb-4 p-3 border border-blue-200 rounded text-blue-700">
             <FaShieldAlt />
             <span className="text-sm">Code sent to: {email}</span>
           </div>
           
           {/* Error message */}
           {error && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+            <div className="bg-red-100 mb-4 p-3 border border-red-400 rounded text-red-700">
               {error}
             </div>
           )}
@@ -194,7 +194,7 @@ const OTPPage = () => {
 
                 {/* OTP Inputs */}
                 <div className="space-y-2">
-                  <FormLabel className="!text-black text-left block">Verification Code</FormLabel>
+                  <FormLabel className="block !text-black text-left">Verification Code</FormLabel>
                   <div className="flex justify-between gap-2">
                     {[0, 1, 2, 3, 4, 5].map((index) => (
                       <FormField
@@ -209,7 +209,7 @@ const OTPPage = () => {
                                 ref={inputRefs[index]}
                                 type="text"
                                 maxLength={1}
-                                className="w-12 h-12 text-center text-lg font-semibold border-2 focus:border-orange-500"
+                                className="border-2 focus:border-orange-500 w-12 h-12 font-semibold text-lg text-center"
                                 onChange={(e) => handleOTPChange(index, e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(index, e)}
                                 disabled={isLoading}
@@ -248,7 +248,7 @@ const OTPPage = () => {
               <button
                 onClick={handleResendCode}
                 disabled={resendLoading}
-                className="text-orange-500 text-sm hover:underline disabled:opacity-50"
+                className="disabled:opacity-50 text-orange-500 text-sm hover:underline"
               >
                 {resendLoading ? "Sending..." : "Resend Code"}
               </button>

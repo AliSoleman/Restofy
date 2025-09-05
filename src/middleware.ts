@@ -24,8 +24,8 @@ export async function middleware(request: NextRequest) {
     '/login',
     '/signup',
     '/forget-password',
-    '/otb',
-    '/new-passwords',
+    '/otp',
+    '/new-password',
     '/restaurants',
   ]
 

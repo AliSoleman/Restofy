@@ -11,8 +11,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { FcGoogle } from "react-icons/fc";
-import { FaFacebookSquare, FaApple, FaLock, FaEnvelope ,FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaLock, FaEnvelope ,FaEye, FaEyeSlash } from "react-icons/fa";
 import Link from "next/link";
 
 // 1) Define your schema
@@ -79,6 +78,7 @@ const Page = () => {
       // Login successful, redirect to home page
       router.push("/");
       router.refresh();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
     } catch (err) {
       setError("An error occurred during login");
     } finally {
@@ -104,39 +104,17 @@ const Page = () => {
                   
           {/* Title */}
           <h1 className="font-semibold text-[27px] text-Forange text-center">Login</h1>
-
-          {/* Social Icons */}
-          <div className="flex justify-between mx-auto mt-5 mb-2 w-[30%] text-3xl">
-            <a
-              href="#"
-              className="flex flex-col items-center hover:scale-110 transition-transform"
-            >
-              <FcGoogle />
-            </a>
-            <a
-              href="#"
-              className="flex flex-col items-center text-[#1a78f3] hover:scale-110 transition-transform"
-            >
-              <FaFacebookSquare />
-            </a>
-            <a
-              href="#"
-              className="flex flex-col items-center text-black hover:scale-110 transition-transform"
-            >
-              <FaApple />
-            </a>
-          </div>
           
           {/* Success message after registration */}
           {registeredUser && (
-            <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded">
+            <div className="bg-green-100 mb-4 p-3 border border-green-400 rounded text-green-700">
               Registration successful! Please login with your credentials.
             </div>
           )}
           
           {/* Error message */}
           {error && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+            <div className="bg-red-100 mb-4 p-3 border border-red-400 rounded text-red-700">
               {error}
             </div>
           )}

@@ -112,11 +112,11 @@ const NewPasswordPage = () => {
         <div className='top-0 left-0 z-[2] absolute bg-[rgba(36,60,54,0.4)] w-screen h-[calc(100vh-70px)]'/>
         
         <div className='top-[50%] left-[50%] z-10 absolute bg-Fwhite shadow-2xl px-8 py-10 rounded-2xl w-[400px] text-center scale-[-1] translate-x-[-50%] translate-y-[-50%]'>
-          <div className="text-green-500 text-6xl mb-4">
+          <div className="mb-4 text-green-500 text-6xl">
             <FaCheckCircle className="mx-auto" />
           </div>
-          <h1 className="font-bold text-2xl text-gray-800 mb-4">Password Reset Successfully!</h1>
-          <p className="text-gray-600 mb-6">
+          <h1 className="mb-4 font-bold text-gray-800 text-2xl">Password Reset Successfully!</h1>
+          <p className="mb-6 text-gray-600">
             Your password has been reset successfully. You will be redirected to the login page shortly.
           </p>
           <Link href="/login">
@@ -137,7 +137,7 @@ const NewPasswordPage = () => {
       <div className='top-[50%] left-[5%] z-[3] isolate absolute bg-white/15 backdrop-blur-sm p-8 rounded-xl ring-1 ring-black/5 w-[45%] text-white text-center scale-[-1] translate-x-[-0%] translate-y-[-50%]'>
 
         <h3 className='flex justify-center items-center my-3 ml-0 w-full font-bold text-[40px] cursor-default'>
-          Create new password for <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='mx-2.5 text-Fbrown'> Resto<span className='text-Forange'>fy </span></motion.p>
+          Create new password for <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}}  className='mx-2.5 text-Fbrown'> Resto<span className='text-Forange'>fy </span></motion.p>
         </h3>
         <p className='mb-5 ml-0 w-full font-semibold text-xl cursor-default'>
           Choose a strong password that you haven&apos;t used before.
@@ -152,14 +152,14 @@ const NewPasswordPage = () => {
           <h1 className="font-semibold text-[27px] text-Forange text-center">New Password</h1>
 
           {/* Back to OTP */}
-          <Link href={`/otp?email=${encodeURIComponent(email)}`} className="flex items-center gap-2 mt-3 mb-5 text-gray-600 text-sm hover:text-orange-500 transition-colors">
+          <Link href={`/otp?email=${encodeURIComponent(email)}`} className="flex items-center gap-2 mt-3 mb-5 text-gray-600 hover:text-orange-500 text-sm transition-colors">
             <FaArrowLeft />
             Back to Verification
           </Link>
           
           {/* Error message */}
           {error && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+            <div className="bg-red-100 mb-4 p-3 border border-red-400 rounded text-red-700">
               {error}
             </div>
           )}
@@ -183,14 +183,14 @@ const NewPasswordPage = () => {
                             type={showPassword ? "text" : "password"}
                             placeholder="Enter new password"
                             {...field}
-                            className="-mt-1 pl-9 pr-10"
+                            className="-mt-1 pr-10 pl-9"
                             disabled={isLoading}
                           />
                         </FormControl>
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="top-1/2 right-3 absolute text-gray-400 hover:text-gray-600 -translate-y-1/2 z-10 cursor-pointer p-1"
+                          className="top-1/2 right-3 z-10 absolute p-1 text-gray-400 hover:text-gray-600 -translate-y-1/2 cursor-pointer"
                           tabIndex={-1}
                         >
                           {showPassword ? <FaEye /> : <FaEyeSlash />}
@@ -199,7 +199,7 @@ const NewPasswordPage = () => {
                       
                       {/* Password Strength Indicator */}
                       {field.value && (
-                        <div className="mt-2 space-y-1">
+                        <div className="space-y-1 mt-2">
                           <div className="flex gap-1">
                             {[1, 2, 3, 4, 5].map((level) => (
                               <div
@@ -212,7 +212,7 @@ const NewPasswordPage = () => {
                               />
                             ))}
                           </div>
-                          <p className="text-xs text-gray-600">
+                          <p className="text-gray-600 text-xs">
                             Strength: {strengthLabels[Math.min(passwordStrength - 1, 4)] || 'Very Weak'}
                           </p>
                         </div>
@@ -237,14 +237,14 @@ const NewPasswordPage = () => {
                             type={showConfirmPassword ? "text" : "password"}
                             placeholder="Confirm new password"
                             {...field}
-                            className="-mt-1 pl-9 pr-10"
+                            className="-mt-1 pr-10 pl-9"
                             disabled={isLoading}
                           />
                         </FormControl>
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="top-1/2 right-3 absolute text-gray-400 hover:text-gray-600 -translate-y-1/2 z-10 cursor-pointer p-1"
+                          className="top-1/2 right-3 z-10 absolute p-1 text-gray-400 hover:text-gray-600 -translate-y-1/2 cursor-pointer"
                           tabIndex={-1}
                         >
                           {showConfirmPassword ? <FaEye /> : <FaEyeSlash />}
@@ -257,22 +257,22 @@ const NewPasswordPage = () => {
 
                 {/* Password Requirements */}
                 <div className="bg-gray-50 p-3 rounded text-left">
-                  <p className="font-medium text-gray-700 text-sm mb-2">Password must contain:</p>
-                  <ul className="space-y-1 text-xs text-gray-600">
+                  <p className="mb-2 font-medium text-gray-700 text-sm">Password must contain:</p>
+                  <ul className="space-y-1 text-gray-600 text-xs">
                     <li className={`flex items-center gap-2 ${form.watch('password')?.length >= 8 ? 'text-green-600' : ''}`}>
-                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                      <span className="bg-gray-400 rounded-full w-1 h-1"></span>
                       At least 8 characters
                     </li>
                     <li className={`flex items-center gap-2 ${/[a-z]/.test(form.watch('password') || '') ? 'text-green-600' : ''}`}>
-                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                      <span className="bg-gray-400 rounded-full w-1 h-1"></span>
                       One lowercase letter
                     </li>
                     <li className={`flex items-center gap-2 ${/[A-Z]/.test(form.watch('password') || '') ? 'text-green-600' : ''}`}>
-                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                      <span className="bg-gray-400 rounded-full w-1 h-1"></span>
                       One uppercase letter
                     </li>
                     <li className={`flex items-center gap-2 ${/\d/.test(form.watch('password') || '') ? 'text-green-600' : ''}`}>
-                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                      <span className="bg-gray-400 rounded-full w-1 h-1"></span>
                       One number
                     </li>
                   </ul>

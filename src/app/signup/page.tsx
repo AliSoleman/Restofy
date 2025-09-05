@@ -10,8 +10,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox"; // If you have a Checkbox component
-import { FcGoogle } from "react-icons/fc";
-import { FaFacebookSquare, FaApple, FaUserAlt, FaLock, FaEnvelope ,FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaUserAlt, FaLock, FaEnvelope ,FaEye, FaEyeSlash } from "react-icons/fa";
 import Link from "next/link";
 
 // 1) Define your schema
@@ -75,8 +74,8 @@ const Page = () => {
 
       // Registration successful, redirect to login page
       router.push("/login?registered=true");
-    } catch (err) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
@@ -101,28 +100,7 @@ const Page = () => {
                   
           {/* Title */}
           <h1 className="font-semibold text-[27px] text-Forange text-center">Get Started</h1>
-
-          {/* Social Icons */}
-          <div className="flex justify-between mx-auto mt-5 mb-2 w-[30%] text-3xl">
-            <a
-              href="#"
-              className="flex flex-col items-center hover:scale-110 transition-transform"
-            >
-              <FcGoogle />
-            </a>
-            <a
-              href="#"
-              className="flex flex-col items-center text-[#1a78f3] hover:scale-110 transition-transform"
-            >
-              <FaFacebookSquare />
-            </a>
-            <a
-              href="#"
-              className="flex flex-col items-center text-black hover:scale-110 transition-transform"
-            >
-              <FaApple />
-            </a>
-          </div>  
+ 
           {/* Error message */}
           {error && (
             <div className="bg-red-100 mb-4 p-3 border border-red-400 rounded text-red-700">
