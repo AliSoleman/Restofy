@@ -194,7 +194,7 @@ const SpecialOffer: React.FC = () => {
   if (cards.length === 0) {
     return (
       <>
-        <div className="flex justify-center items-center mb-0">
+        <div className="flex justify-center items-center mb-4">
           <div>
             <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
               Special Offer

@@ -69,7 +69,7 @@ const Menu: React.FC<MenuProps> = ({ items, selected, onSelect }) => {
                 <Image
                   src={type.image}
                   alt={type.imgAlt}
-                  className="w-[65px] object-cover"
+                  className="w-[55px] object-cover"
                   width={650}
                   height={650}
                   quality={100}

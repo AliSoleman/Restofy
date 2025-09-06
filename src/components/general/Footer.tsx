@@ -68,7 +68,7 @@ const Footer = () => {
           {isCorePage ? (
             <Link href={`/`} scroll={false}>
               <h1 className="my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer">
-                Resto<span className="text-Fwhite">fy</span>
+                Resto<span className="text-Fwhite transition-colors duration-500 ease-in-out">fy</span>
               </h1>
             </Link>
           ) : (
@@ -77,11 +77,11 @@ const Footer = () => {
                 {brandLabel ? (
                   <>
                     {brandLabel.slice(0, 2)}
-                    <span className="text-Fwhite">{brandLabel.slice(2)}</span>
+                    <span className="text-Fwhite transition-colors duration-500 ease-in-out">{brandLabel.slice(2)}</span>
                   </>
                 ) : (
                   <>
-                    De<span className="text-Fwhite">mo</span>
+                    De<span className="text-Fwhite transition-colors duration-500 ease-in-out">mo</span>
                   </>
                 )}
               </h1>
