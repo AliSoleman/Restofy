@@ -3,16 +3,14 @@ import { NextRequest } from "next/server";
 import nodemailer from 'nodemailer';
 import { NextResponse } from 'next/server';
 import connect from '@/utils/db';
-export async function POST(
-    request: NextRequest,
-    { params }: { params: { resName: string } }) {
+export async function POST(request: NextRequest) {
     try {
         
         await connect();
-        const { message, email } = await request.json();
-        const name = params.resName;
+        const { message, email ,RestaurantName } = await request.json();
+        const name = RestaurantName;
         const restaurant = await Resturant.findOne({ name });
-        const ResturantEmail = restaurant.customer_email;
+        const ResturantEmail = restaurant.metadata.customer_email;
 
         const transporter = nodemailer.createTransport({
             service: 'gmail',
@@ -28,14 +26,14 @@ export async function POST(
             subject: 'From Her Customer',
             html: `
         <div style="font-family: Arial, sans-serif; padding: 10px; line-height: 1.6;">
-            <h2 style="color: #4CAF50;">📩 رسالة جديدة من زبون</h2>
-            <p><strong البريد الإلكتروني:</strong> ${email}</p>
-            <p><strong>الرسالة:</strong></p>
+            <h2 style="color: #4CAF50;">📩New Message From Customer </h2>
+            <p><strong Email :</strong> ${email}</p>
+            <p><strong>Message:</strong></p>
             <blockquote style="border-left: 3px solid #4CAF50; padding-left: 10px; color: #555;">
                 ${message}
             </blockquote>
             <hr />
-            <p style="font-size: 12px; color: #999;">هذه الرسالة أرسلت تلقائياً من موقع المطعم 🍽️</p>
+            <p style="font-size: 12px; color: #999;">This message was sent automatically from Restaurant's Website🍽️</p>
         </div>
     `,
         })
