@@ -3,7 +3,6 @@ import connect from "@/utils/db";
 import Restaurant from "@/models/Restaurant";
 import User from "@/models/User";
 import CommentRestaurant from "@/models/CommentRestaurant";
-
 //add new comment to restaurant page
 export const POST = async (request: NextRequest) => {
     try {
@@ -75,8 +74,6 @@ export const GET = async (request: NextRequest) => {
         const allCommentsCount = await CommentRestaurant.countDocuments({});
         console.log(`Total comments in database: ${allCommentsCount}`);
 
-        // Debug: Find all comments without filtering
-        const allComments = await CommentRestaurant.find({}).limit(5);
         // console.log("Sample of all comments:", allComments);
 
         // Find comments for this restaurant
