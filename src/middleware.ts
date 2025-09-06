@@ -27,6 +27,10 @@ export async function middleware(request: NextRequest) {
     '/otp',
     '/new-password',
     '/restaurants',
+    '/demo',
+    '/demo/cart',
+    '/demo/product-details',
+
   ]
 
   // Allow unauthenticated access to public paths
