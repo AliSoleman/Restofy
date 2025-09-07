@@ -111,18 +111,18 @@ const Footer = () => {
 
   return (
     <div>
-      <div className="relative flex justify-between bg-[url(/resources/Footer1.webp)] px-[10%] pt-[50px] w-full h-[421px]">
+      <div className="relative flex flex-col lg:flex-row justify-between bg-[url(/resources/Footer1.webp)] px-4 sm:px-6 lg:px-[10%] pt-8 sm:pt-12 lg:pt-[50px] w-full min-h-[421px] lg:h-[421px] max-lg:pb-4">
         {/* Left: Brand + Social */}
-        <div className="w-[33%]">
+        <div className="w-full lg:w-[33%] mb-8 lg:mb-0">
           {isCorePage ? (
             <Link href={`/`} scroll={false}>
-              <h1 className="my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl transition-colors duration-500 ease-in-out cursor-pointer">
+              <h1 className="my-auto p-2 sm:p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-2xl sm:text-3xl transition-colors duration-500 ease-in-out cursor-pointer">
                 Resto<span className="text-Fwhite transition-colors duration-500 ease-in-out">fy</span>
               </h1>
             </Link>
           ) : (
             <Link href={`/${dynamicName || "demo"}`} scroll={false}>
-              <h1 className="my-auto p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-3xl capitalize transition-colors duration-500 ease-in-out cursor-pointer">
+              <h1 className="my-auto p-2 sm:p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-2xl sm:text-3xl capitalize transition-colors duration-500 ease-in-out cursor-pointer">
                 {brandLabel ? (
                   <>
                     {brandLabel.slice(0, 2)}
@@ -137,15 +137,15 @@ const Footer = () => {
             </Link>
           )}
 
-          <p className="mb-10 px-3 font-normal text-Fwhite text-xl">
+          <p className="mb-6 sm:mb-8 lg:mb-10 px-2 sm:px-3 font-normal text-Fwhite text-base sm:text-lg lg:text-xl">
             We are here to serve you, contact us today and find out how we can
             help you!
           </p>
 
-          <div className="flex justify-between items-center px-3 w-[65%]">
+          <div className="flex justify-start sm:justify-between items-center px-2 sm:px-3 w-full sm:w-[65%] gap-4 sm:gap-0">
             <a
               href="#"
-              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[40px] text-[27px] transition-colors duration-300 ease-in-out"
+              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
               aria-label="Facebook"
             >
               <span>
@@ -154,7 +154,7 @@ const Footer = () => {
             </a>
             <a
               href="#"
-              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[40px] text-[27px] transition-colors duration-300 ease-in-out"
+              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
               aria-label="Email"
             >
               <span>
@@ -163,7 +163,7 @@ const Footer = () => {
             </a>
             <a
               href="#"
-              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[40px] text-[27px] transition-colors duration-300 ease-in-out"
+              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
               aria-label="Instagram"
             >
               <span>
@@ -172,7 +172,7 @@ const Footer = () => {
             </a>
             <a
               href="#"
-              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[40px] text-2xl transition-colors duration-300 ease-in-out"
+              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-2xl transition-colors duration-300 ease-in-out"
               aria-label="LinkedIn"
             >
               <span>
@@ -183,12 +183,12 @@ const Footer = () => {
         </div>
 
         {/* Middle: Quick Links */}
-        <div className="flex justify-center w-[33%]">
+        <div className="flex justify-center w-full lg:w-[33%] mb-8 lg:mb-0">
           <div>
-            <h1 className="my-auto p-3 font-medium text-Fwhite text-2xl transition-colors duration-500 ease-in-out">
+            <h1 className="my-auto p-2 sm:p-3 font-medium text-Fwhite text-xl sm:text-2xl transition-colors duration-500 ease-in-out">
               Quick Links
             </h1>
-            <div className="flex flex-col justify-around px-6 h-[65%] text-Fwhite">
+            <div className="flex flex-col justify-around px-3 sm:px-6 h-auto lg:h-[65%] text-Fwhite gap-2 sm:gap-0">
               {quickLinks.map((Page, i) => {
                 // base is "/" or restaurant root depending on where we are
                 const targetBase = isCorePage ? Page.path : `/${dynamicName ?? ""}`;
@@ -207,7 +207,7 @@ const Footer = () => {
                     <p
                       className={`${
                         Page.name === "Contact us" && "hidden"
-                      } font-medium hover:text-Forange text-xl transition-colors duration-300 ease-in-out`}
+                      } font-medium hover:text-Forange text-lg sm:text-xl transition-colors duration-300 ease-in-out`}
                     >
                       {Page.name}
                     </p>
@@ -219,48 +219,48 @@ const Footer = () => {
         </div>
 
         {/* Right: Contact Form */}
-        <div className="w-[33%]">
-          <h1 className="my-auto p-3 font-medium text-Fwhite text-2xl transition-colors duration-500 ease-in-out">
+        <div className="w-full lg:w-[33%]">
+          <h1 className="my-auto p-2 sm:p-3 font-medium text-Fwhite text-xl sm:text-2xl transition-colors duration-500 ease-in-out">
             Contact Us
           </h1>
-          <form onSubmit={handleSubmit} className="px-[15px]">
+          <form onSubmit={handleSubmit} className="px-2 sm:px-[15px]">
             <div>
-              <p className="mb-2 font-medium text-Fwhite text-xl transition-colors duration-300 ease-in-out">
+              <p className="mb-2 font-medium text-Fwhite text-lg sm:text-xl transition-colors duration-300 ease-in-out">
                 Email
               </p>
               <input 
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-FlightGray p-3 !border-none rounded-md !outline-none w-full" 
+                className="bg-FlightGray p-2 sm:p-3 !border-none rounded-md !outline-none w-full text-sm sm:text-base" 
                 required
               />
             </div>
-            <div className="my-4">
-              <p className="mb-2 font-medium text-Fwhite text-xl transition-colors duration-300 ease-in-out">
+            <div className="my-3 sm:my-4">
+              <p className="mb-2 font-medium text-Fwhite text-lg sm:text-xl transition-colors duration-300 ease-in-out">
                 Message
               </p>
               <textarea 
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="bg-FlightGray p-3 !border-none rounded-md !outline-none w-full h-[78px] resize-none" 
+                className="bg-FlightGray p-2 sm:p-3 !border-none rounded-md !outline-none w-full h-[60px] sm:h-[78px] resize-none text-sm sm:text-base" 
                 required
               />
             </div>
             
             {/* Status Messages */}
             {submitStatus === "success" && (
-              <p className="mb-2 text-green-400 text-sm">Message sent successfully!</p>
+              <p className="mb-2 text-green-400 text-xs sm:text-sm">Message sent successfully!</p>
             )}
             {submitStatus === "error" && (
-              <p className="mb-2 text-red-400 text-sm">Failed to send message. Please try again.</p>
+              <p className="mb-2 text-red-400 text-xs sm:text-sm">Failed to send message. Please try again.</p>
             )}
             
             <Button
               type="submit"
               variant={"default"}
               disabled={submitting}
-              className="bg-Forange hover:bg-FlightGray px-[40px] py-[20px] font-semibold text-white hover:text-Fbrown text-lg transition-colors duration-500 ease-in-out cursor-pointer disabled:opacity-50"
+              className="bg-Forange hover:bg-FlightGray px-6 sm:px-[40px] py-3 sm:py-[20px] font-semibold text-white hover:text-Fbrown text-base sm:text-lg transition-colors duration-500 ease-in-out cursor-pointer disabled:opacity-50 w-full sm:w-auto"
             >
               {submitting ? "Sending..." : "Send"}
             </Button>
@@ -268,8 +268,8 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="bottom-[7.5px] left-[50%] absolute text-white translate-x-[-50%]">
-          <p className="opacity-90 font-light text-base tracking-wide cursor-default">
+        <div className="bottom-2 sm:bottom-[7.5px] left-[50%] absolute text-white translate-x-[-50%] w-full px-4">
+          <p className="opacity-90 font-light text-sm sm:text-base tracking-wide cursor-default text-center">
             Copyright © 2025 | Restofy
           </p>
         </div>
