@@ -4,7 +4,6 @@ import bcrypt from "bcryptjs";
 import connect from "@/utils/db";
 import User from "@/models/User";
 import Restaurant from "@/models/Restaurant";
-
 declare module "next-auth" {
   interface Session {
     user: {
@@ -115,7 +114,7 @@ const handler = NextAuth({
         }
 
         // Add restName to session
-        (session as any).restName = restName;
+        (session).restName = restName;
       }
 
       return session;

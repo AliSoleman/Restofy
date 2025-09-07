@@ -11,7 +11,6 @@ export const GET = async (req : NextRequest) => {
       const p = pathname.split("/");
       const encodedName = p[3];
       const resName = decodeURIComponent(encodedName);
-      console.log(resName);
       const res = await Resturant.findOne({name : resName});
       if ( !res ) {
         return NextResponse.json(
@@ -62,7 +61,6 @@ export const POST = async (req : NextRequest) => {
             {status : 400},
         );
       }
-      const existingChef = await Chef.findOne({})
       const chef = new Chef({
         name ,
         bio ,
