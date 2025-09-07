@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FaFacebookF } from "react-icons/fa";
 import { MdOutlineEmail } from "react-icons/md";
 import { FaInstagram } from "react-icons/fa";
@@ -43,6 +43,39 @@ const Footer = () => {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+
+  // Restaurant data state
+  const [restaurantData, setRestaurantData] = useState<{
+    facebook?: string;
+    email?: string;
+    instagram?: string;
+    linkedIn?: string;
+  } | null>(null);
+
+  // Fetch restaurant data for social media links
+  useEffect(() => {
+    const fetchRestaurantData = async () => {
+      if (!dynamicName || isCorePage) return;
+      
+      try {
+        const response = await axios.get(`/api/restaurant/${encodeURIComponent(dynamicName)}/getRestaurantInfo`);
+        const restaurant = response.data.restaurant || response.data.restaurants?.[0];
+        
+        if (restaurant) {
+          setRestaurantData({
+            facebook: restaurant.facebook,
+            email: restaurant.email,
+            instagram: restaurant.instagram,
+            linkedIn: restaurant.linkedIn,
+          });
+        }
+      } catch (error) {
+        console.error("Failed to fetch restaurant data:", error);
+      }
+    };
+
+    fetchRestaurantData();
+  }, [dynamicName, isCorePage]);
 
   const handleScroll = (id: string, targetBasePath: string) => {
     // full-page routes (no hash sections)
@@ -143,42 +176,56 @@ const Footer = () => {
           </p>
 
           <div className="flex justify-start sm:justify-between items-center px-2 sm:px-3 w-full sm:w-[65%] gap-4 sm:gap-0">
-            <a
-              href="#"
-              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
-              aria-label="Facebook"
-            >
-              <span>
-                <FaFacebookF />
-              </span>
-            </a>
-            <a
-              href="#"
-              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
-              aria-label="Email"
-            >
-              <span>
-                <MdOutlineEmail />
-              </span>
-            </a>
-            <a
-              href="#"
-              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
-              aria-label="Instagram"
-            >
-              <span>
-                <FaInstagram />
-              </span>
-            </a>
-            <a
-              href="#"
-              className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-2xl transition-colors duration-300 ease-in-out"
-              aria-label="LinkedIn"
-            >
-              <span>
-                <FaLinkedinIn />
-              </span>
-            </a>
+            {restaurantData?.facebook && (
+              <a
+                href={restaurantData.facebook.startsWith('http') ? restaurantData.facebook : `https://${restaurantData.facebook}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
+                aria-label="Facebook"
+              >
+                <span>
+                  <FaFacebookF />
+                </span>
+              </a>
+            )}
+            {restaurantData?.email && (
+              <a
+                href={`mailto:${restaurantData.email}`}
+                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
+                aria-label="Email"
+              >
+                <span>
+                  <MdOutlineEmail />
+                </span>
+              </a>
+            )}
+            {restaurantData?.instagram && (
+              <a
+                href={restaurantData.instagram.startsWith('http') ? restaurantData.instagram : `https://${restaurantData.instagram}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
+                aria-label="Instagram"
+              >
+                <span>
+                  <FaInstagram />
+                </span>
+              </a>
+            )}
+            {restaurantData?.linkedIn && (
+              <a
+                href={restaurantData.linkedIn.startsWith('http') ? restaurantData.linkedIn : `https://${restaurantData.linkedIn}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-2xl transition-colors duration-300 ease-in-out"
+                aria-label="LinkedIn"
+              >
+                <span>
+                  <FaLinkedinIn />
+                </span>
+              </a>
+            )}
           </div>
         </div>
 
