@@ -5,7 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Pages, PagesRes } from "../../utils/navbar";
 import { useSession } from "next-auth/react";
-import { FaCartShopping } from "react-icons/fa6";
+import { FaCartShopping, FaBars } from "react-icons/fa6";
+import { FaTimes } from "react-icons/fa";
 import Image from "next/image";
 
 export function formatSnackName(slug: string): string {
@@ -27,12 +28,18 @@ const NavBar = () => {
   const isAuthenticated = status === "authenticated";
 
   const [resName, setResName] = useState<string | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated && session?.user?.role === "Restaurant") {
       setResName(session.restName as string);
     }
   }, [isAuthenticated, session]);
+
+  // Close mobile menu when route changes
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   const isCorePage = CORE_PATHS.has(pathname || "/");
 
@@ -44,6 +51,9 @@ const NavBar = () => {
   const brandLabel = dynamicName ? formatSnackName(dynamicName) : null;
 
   const handleScroll = (id: string, targetPath: string) => {
+    // Close mobile menu when navigating
+    setIsMobileMenuOpen(false);
+    
     // special routes that are full pages
     if (targetPath === "/subscriptions" || targetPath === "/orders") {
       router.push(targetPath);
@@ -68,17 +78,17 @@ const NavBar = () => {
 
   return (
     <div className="bg-transparent">
-      <div className={`flex justify-between items-center mx-auto min-w-[80%] h-[76px] w-[80%]`}>
+      <div className={`flex items-center mx-auto px-4 sm:px-6 lg:px-8 h-[60px] sm:h-[76px] w-full max-w-7xl`}>
         {/* Logo */}
         {isCorePage ? (
           <Link href={`/`} scroll={false}>
-            <h1 className="my-auto p-3 font-medium text-[27.5px] text-Forange [&>span]:hover:text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer">
+            <h1 className="my-auto p-2 sm:p-3 font-medium text-xl sm:text-2xl lg:text-[27.5px] text-Forange [&>span]:hover:text-Forange hover:text-Fbrown transition-colors duration-500 ease-in-out cursor-pointer">
               Resto<span className='text-Fbrown transition-colors duration-500 ease-in-out'>fy</span>
             </h1>
           </Link>
         ) : (
           <Link href={`/${dynamicName ?? ""}`} scroll={false}>
-            <h1 className="my-auto p-3 font-medium text-[27.5px] text-Forange [&>span]:hover:text-Forange hover:text-Fbrown capitalize transition-colors duration-500 ease-in-out cursor-pointer">
+            <h1 className="my-auto p-2 sm:p-3 font-medium text-xl sm:text-2xl lg:text-[27.5px] text-Forange [&>span]:hover:text-Forange hover:text-Fbrown capitalize transition-colors duration-500 ease-in-out cursor-pointer">
               {brandLabel ? (
                 <>
                   {brandLabel.slice(0, 2)}
@@ -93,8 +103,8 @@ const NavBar = () => {
           </Link>
         )}
 
-        {/* Navigation Links */}
-        <div className="flex justify-between items-center">
+        {/* Desktop Navigation Links */}
+        <div className="hidden md:flex justify-center items-center flex-1">
           {navPages.map((Page, i) => {
             // base path logic: main site vs restaurant site
             const targetBase = isCorePage ? Page.path : `/${dynamicName ?? ""}`;
@@ -106,12 +116,12 @@ const NavBar = () => {
                   Page.name === "Orders" && !isAuthenticated && "hidden"
                 } ${
                   Page.name === "Orders" && session?.user?.role === "Restaurant" && "hidden"
-                } relative [&>span]:hover:bg-Forange p-5 [&>span]:hover:w-full [&>span]:w-0 [&>p]:hover:text-Forange cursor-pointer`}
+                } relative [&>span]:hover:bg-Forange p-3 lg:p-5 [&>span]:hover:w-full [&>span]:w-0 [&>p]:hover:text-Forange cursor-pointer`}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && handleScroll(Page.link, targetBase)}
               >
-                <p className={`${Page.name === "Home" && "hidden"} mb-1 font-semibold text-[17.3px] duration-300 whitespace-nowrap`}>
+                <p className={`${Page.name === "Home" && "hidden"} mb-1 font-semibold text-sm lg:text-[17.3px] duration-300 whitespace-nowrap`}>
                   {Page.name}
                 </p>
                 <span className={`${Page.name === "Home" && "hidden"} block mx-auto -mt-1.5 w-0 h-0.5 duration-300`} />
@@ -121,71 +131,164 @@ const NavBar = () => {
         </div>
 
         {/* Right Side Buttons */}
-        {isCorePage ? (
-          <div>
-            {isAuthenticated && session?.user?.role === "Restaurant" && resName ? (
-              <Link href={`/${resName}`} scroll={false}>
-                <Button
-                  variant={"default"}
-                  className="bg-transparent hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-base transition-all duration-500 ease-in-out"
-                >
-                  {formatSnackName(resName)}
-                </Button>
-              </Link>
-            ) : (
-              <Link href={`/demo`} scroll={false} target="_blank">
-                <Button
-                  variant={"outline"}
-                  className="bg-transparent hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-base transition-all duration-500 ease-in-out"
-                >
-                  Demo
-                </Button>
-              </Link>
-            )}
-          </div>
-        ) : (
-          <div>
-            {isAuthenticated && session?.user?.role === "Restaurant" && resName && (
-              <Link href={`/${resName}/dashboard`} scroll={false}>
-                <Button
-                  variant={"default"}
-                  className="bg-transparent hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-base transition-all duration-500 ease-in-out"
-                >
-                  Dashboard
-                </Button>
-              </Link>
-            )}
-          </div>
-        )}
+        <div className="flex items-center gap-2 sm:gap-4 ml-auto">
+          {isCorePage ? (
+            <div className="hidden sm:block">
+              {isAuthenticated && session?.user?.role === "Restaurant" && resName ? (
+                <Link href={`/${resName}`} scroll={false}>
+                  <Button
+                    variant={"default"}
+                    className="bg-transparent hover:bg-Fbrown px-4 sm:px-6 lg:px-[50px] py-2 sm:py-3 lg:py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-sm sm:text-base transition-all duration-500 ease-in-out"
+                  >
+                    {formatSnackName(resName)}
+                  </Button>
+                </Link>
+              ) : (
+                <Link href={`/demo`} scroll={false} target="_blank">
+                  <Button
+                    variant={"outline"}
+                    className="bg-transparent hover:bg-Fbrown px-4 sm:px-6 lg:px-[50px] py-2 sm:py-3 lg:py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-sm sm:text-base transition-all duration-500 ease-in-out"
+                  >
+                    Demo
+                  </Button>
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="hidden sm:block">
+              {isAuthenticated && session?.user?.role === "Restaurant" && resName && (
+                <Link href={`/${resName}/dashboard`} scroll={false}>
+                  <Button
+                    variant={"default"}
+                    className="bg-transparent hover:bg-Fbrown px-4 sm:px-6 lg:px-[50px] py-2 sm:py-3 lg:py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white text-sm sm:text-base transition-all duration-500 ease-in-out"
+                  >
+                    Dashboard
+                  </Button>
+                </Link>
+              )}
+            </div>
+          )}
 
-        {isAuthenticated && (
-          <div className="flex items-center gap-x-2">
-            {isCorePage ? null : (
-              <Link href={`/${dynamicName}/cart`} className="mx-[10px] font-semibold text-Fbrown">
-                <div className="flex justify-center items-center hover:bg-Forange p-3 border hover:border-Fbrown border-transparent rounded-full size-[50px] transition-all duration-500 ease-in-out">
-                  <FaCartShopping size={27} />
+          {isAuthenticated && (
+            <div className="flex items-center gap-x-1 sm:gap-x-2">
+              {isCorePage ? null : (
+                <Link href={`/${dynamicName}/cart`} className="font-semibold text-Fbrown">
+                  <div className="flex justify-center items-center hover:bg-Forange p-2 sm:p-3 border hover:border-Fbrown border-transparent rounded-full size-[40px] sm:size-[50px] transition-all duration-500 ease-in-out">
+                    <FaCartShopping size={20} className="sm:hidden" />
+                    <FaCartShopping size={27} className="hidden sm:block" />
+                  </div>
+                </Link>
+              )}
+              <Link href="/profile" className="font-semibold text-Fbrown">
+                <div className="hover:bg-Forange p-2 sm:p-3 border hover:border-Fbrown border-transparent rounded-full size-[40px] sm:size-[50px] transition-all duration-500 ease-in-out">
+                  <Image src={"/resources/user.png"} alt="Profile" width={24} height={24} className="sm:w-8 sm:h-8" />
                 </div>
               </Link>
-            )}
-            <Link href="/profile" className="mx-[10px] font-semibold text-Fbrown">
-              <div className="hover:bg-Forange p-3 border hover:border-Fbrown border-transparent rounded-full size-[50px] transition-all duration-500 ease-in-out">
-                <Image src={"/resources/user.png"} alt="Profile" width={32} height={32} className="min-size-[30px]" />
-              </div>
-            </Link>
-          </div>
-        )}
+            </div>
+          )}
 
-        {!isAuthenticated && (
-          <Link href={`/login`} scroll={false}>
-            <Button
-              variant={"default"}
-              className="bg-Forange hover:bg-Fbrown px-[50px] py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-white text-base transition-all duration-500 ease-in-out"
-            >
-              Login
-            </Button>
-          </Link>
-        )}
+          {!isAuthenticated && (
+            <Link href={`/login`} scroll={false}>
+              <Button
+                variant={"default"}
+                className="bg-Forange hover:bg-Fbrown px-4 sm:px-6 lg:px-[50px] py-2 sm:py-3 lg:py-[20px] border-2 border-Forange hover:border-Fbrown font-semibold text-white text-sm sm:text-base transition-all duration-500 ease-in-out"
+              >
+                Login
+              </Button>
+            </Link>
+          )}
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="md:hidden p-2 text-Fbrown hover:text-Forange transition-colors duration-300"
+            aria-label="Toggle mobile menu"
+          >
+            {isMobileMenuOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile Menu */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-white/95 backdrop-blur-sm border-t border-gray-200 shadow-lg overflow-hidden">
+          <div className="px-4 py-4 space-y-2">
+            {/* Mobile Navigation Links */}
+            {navPages.map((Page, i) => {
+              const targetBase = isCorePage ? Page.path : `/${dynamicName ?? ""}`;
+              return (
+                <div
+                  key={i}
+                  onClick={() => handleScroll(Page.link, targetBase)}
+                  className={`${Page.name === "Home" && "hidden"} ${
+                    Page.name === "Orders" && !isAuthenticated && "hidden"
+                  } ${
+                    Page.name === "Orders" && session?.user?.role === "Restaurant" && "hidden"
+                  } p-3 rounded-lg hover:bg-Forange/10 cursor-pointer transition-colors duration-300`}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && handleScroll(Page.link, targetBase)}
+                >
+                  <p className="font-semibold text-Fbrown hover:text-Forange transition-colors duration-300">
+                    {Page.name}
+                  </p>
+                </div>
+              );
+            })}
+            
+            {/* Mobile Buttons */}
+            <div className="pt-4 border-t border-gray-200 space-y-3">
+              {isCorePage ? (
+                <>
+                  {isAuthenticated && session?.user?.role === "Restaurant" && resName ? (
+                    <Link href={`/${resName}`} scroll={false} className="block">
+                      <Button
+                        variant={"default"}
+                        className="w-full bg-transparent hover:bg-Fbrown border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white transition-all duration-500 ease-in-out"
+                      >
+                        {formatSnackName(resName)}
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link href={`/demo`} scroll={false} target="_blank" className="block">
+                      <Button
+                        variant={"outline"}
+                        className="w-full bg-transparent hover:bg-Fbrown border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white transition-all duration-500 ease-in-out"
+                      >
+                        Demo
+                      </Button>
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <>
+                  {isAuthenticated && session?.user?.role === "Restaurant" && resName && (
+                    <Link href={`/${resName}/dashboard`} scroll={false} className="block">
+                      <Button
+                        variant={"default"}
+                        className="w-full bg-transparent hover:bg-Fbrown border-2 border-Forange hover:border-Fbrown font-semibold text-Fbrown hover:text-white transition-all duration-500 ease-in-out"
+                      >
+                        Dashboard
+                      </Button>
+                    </Link>
+                  )}
+                </>
+              )}
+              
+              {!isAuthenticated && (
+                <Link href={`/login`} scroll={false} className="block">
+                  <Button
+                    variant={"default"}
+                    className="w-full bg-Forange hover:bg-Fbrown border-2 border-Forange hover:border-Fbrown font-semibold text-white transition-all duration-500 ease-in-out"
+                  >
+                    Login
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

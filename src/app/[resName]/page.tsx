@@ -15,6 +15,7 @@ import {
 } from "@/components";
 import Loader from "@/components/general/Loader";
 import FetchStateCard from "@/components/general/FetchStateCard";
+import SplashScreen from "@/components/general/SplashScreen";
 
 /* ---------- API types ---------- */
 type RestaurantInfoApi = {
@@ -63,6 +64,7 @@ const Page: React.FC = () => {
   const [data, setData] = useState<RestaurantInfoApi | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
+  const [showSplash, setShowSplash] = useState(true);
 
   const [resNameF, resNameL] = useMemo(
     () => splitFancy(data?.name),
@@ -132,6 +134,13 @@ const Page: React.FC = () => {
   if (loading) {
     return (
       <div>
+        {showSplash && (
+          <SplashScreen 
+            onComplete={() => setShowSplash(false)} 
+            restaurantName={data?.name || resName}
+          />
+        )}
+        
         <div id="heroRes" className="mb-6">
           <div className="relative bg-FlightGray w-full h-[250px] animate-pulse" />
         </div>
@@ -197,6 +206,13 @@ const Page: React.FC = () => {
   /* ---------------- Normal render ---------------- */
   return (
     <div>
+      {showSplash && (
+        <SplashScreen 
+          onComplete={() => setShowSplash(false)} 
+          restaurantName={data?.name}
+        />
+      )}
+      
       <div id="heroRes">
         <Hero
           pic={data.logo || "/resources/resMain1.webp"}

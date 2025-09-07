@@ -111,6 +111,7 @@ const SpecialOffer: React.FC = () => {
     },
     [resName]
   );
+  console.log("snacks" , snacks)
 
   useEffect(() => {
     const controller = new AbortController();
@@ -133,6 +134,8 @@ const SpecialOffer: React.FC = () => {
 
   /* ---- map to card data ---- */
   const cards = useMemo(() => specialOnly.map(toCard), [specialOnly]);
+
+console.log("card" , cards)
 
   const handleSelect = (label: string) => {
     setSelectedLabel(label);
