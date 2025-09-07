@@ -5,6 +5,7 @@ import User from "@/models/User";
 import AddToCart from "@/models/AddToCart"
 import Order from "@/models/Order"
 import Snack from "@/models/Snack";
+import nodemailer from 'nodemailer';
 export const DELETE = async (request: NextRequest) => {
     try {
         await connect();
@@ -47,6 +48,7 @@ export const DELETE = async (request: NextRequest) => {
 
         let totalPrice = 0;
         const items = [];
+        const test = [];
 
         for (const item of cartItems) {
             const snack = item.snack;
@@ -69,6 +71,11 @@ export const DELETE = async (request: NextRequest) => {
                 PriceItem: Number(rawPriceItem.toFixed(2)),
 
             });
+            test.push({
+                snack: snack.name,
+                count,
+                PriceItem: Number(rawPriceItem.toFixed(2)),
+            })
         }
         totalPrice = Number(totalPrice.toFixed(2));
 
@@ -89,6 +96,40 @@ export const DELETE = async (request: NextRequest) => {
             )
         );
         await Promise.all(snackUpdatePromises);
+        //  Send Email 
+        const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+                user: process.env.EMAIL_SENDER,
+                pass: process.env.EMAIL_PASSWORD,
+            },
+        });
+        try {
+            await transporter.sendMail({
+                from: process.env.EMAIL_SENDER,
+                to: restaurant.email,
+                subject: 'Order Snacks',
+                html: `
+                <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee;">
+               <h2 style="color: #333;">Hi ${restaurant.name || ""},</h2>
+                <p>The user ${user.name} requested to order snacks. His Order is:</p>
+                <ul style="font-size: 16px; color: #2d3748; background: #f7fafc; padding: 10px; border-radius: 8px; list-style: none;">
+                    ${test.map(item => `
+                    <li style="margin-bottom: 8px;">
+                    <strong>${item.snack}</strong> - ${item.count} x \$${item.PriceItem}
+                </li>
+                `).join('')}
+                </ul>
+                <p><strong>Total Price:</strong> \$${totalPrice}</p>
+                <p style="font-size: 12px; color: #999;">Thanks,<br/>Your App Team</p>
+                </div>
+                `,
+            });
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : "We can not send email ";
+            // console.error("Stripe Error:", errorMessage);
+            return NextResponse.json({ Message: errorMessage }, { status: 500 })
+        }
         await AddToCart.deleteMany({
             user: user._id,
             restaurant: restaurant._id
