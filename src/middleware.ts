@@ -98,7 +98,6 @@ export async function middleware(request: NextRequest) {
   ]
   if (pathSegments.length >= 1 && !p.includes(pathname) ) {
     const resName = decodeURIComponent(pathSegments[0])
-    console.log("Url : " + resName)
     try {
       const availabilityResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-availability`, {
         method: 'POST',

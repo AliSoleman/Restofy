@@ -3,13 +3,20 @@ import { NextRequest } from "next/server";
 import nodemailer from 'nodemailer';
 import { NextResponse } from 'next/server';
 import connect from '@/utils/db';
+import Restaurant from "@/models/Restaurant";
 export async function POST(
     request: NextRequest) {
     try {
 
         await connect();
         const { message, email } = await request.json();
-
+        const res = await Restaurant.findOne({
+            "metadata.customer_email":email
+        });
+        let user = 'Customer' ;
+        if(res){
+            user = 'Restaurant';
+        }
         const transporter = nodemailer.createTransport({
             service: 'gmail',
             auth: {
@@ -21,17 +28,17 @@ export async function POST(
         await transporter.sendMail({
             from: process.env.EMAIL_SENDER,
             to: 'haidarissa21@gmail.com',
-            subject: 'From His Customer',
+            subject: 'New Message From Website',
             html: `
         <div style="font-family: Arial, sans-serif; padding: 10px; line-height: 1.6;">
-            <h2 style="color: #4CAF50;">📩 رسالة جديدة من زبون</h2>
-            <p><strong البريد الإلكتروني:</strong> ${email}</p>
-            <p><strong>الرسالة:</strong></p>
+            <h2 style="color: #4CAF50;">📩New Message From ${user}</h2>
+            <p><strong  Email :</strong> ${email}</p>
+            <p><strong>Message :</strong></p>
             <blockquote style="border-left: 3px solid #4CAF50; padding-left: 10px; color: #555;">
                 ${message}
             </blockquote>
             <hr />
-            <p style="font-size: 12px; color: #999;">هذه الرسالة أرسلت تلقائياً من موقع المطعم 🍽️</p>
+            <p style="font-size: 12px; color: #999;">This message was sent automatically from Restofy Website🍽️</p>
         </div>
     `,
         })

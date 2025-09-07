@@ -4,7 +4,6 @@ import Restaurant from "@/models/Restaurant";
 import { NextRequest, NextResponse } from "next/server";
 import User from "@/models/User";
 import Subscription from "@/models/Subscription"
-
 // Show all snacks related to this restaurant
 export const GET = async (req: NextRequest) => {
   try {
@@ -69,7 +68,7 @@ export const POST = async (request: NextRequest) => {
     const { pathname } = new URL(request.url);
     const encodedRestaurantName = pathname.split("/").pop() as string;
     const rest_name = decodeURIComponent(encodedRestaurantName);
-    const { name, info, rate, img, price, isAvailable,discount,type, popular } = await request.json();
+    const { name, info, img, price, isAvailable,discount,type, popular } = await request.json();
     const res = await Restaurant.findOne({ name: rest_name });
     if (!res) {
       return NextResponse.json(
@@ -106,6 +105,7 @@ export const POST = async (request: NextRequest) => {
         name,
         info,
         rate : Math.floor(Math.random() * 5) + 1, 
+        discount,
         price,
         isAvailable,
         img,

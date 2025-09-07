@@ -8,6 +8,29 @@ import User from '@/models/User';
 import Stripe from 'stripe';
 
 export async function POST(request: NextRequest) {
+    function getPlanFeatures(planType: string) {
+        const plans = {
+            basic: {
+                productsLimit: 25,
+                customDomain: false,
+                analytics: false,
+                support: 'basic'
+            },
+            premium: {
+                productsLimit: 50,
+                customDomain: true,
+                analytics: true,
+                support: 'priority'
+            },
+            enterprise: {
+                productsLimit: 9999,
+                customDomain: true,
+                analytics: true,
+                support: '24/7'
+            }
+        }
+        return plans[planType as keyof typeof plans] || plans.basic;
+    }
     try {
         await connect();
 
@@ -22,43 +45,21 @@ export async function POST(request: NextRequest) {
         console.log(event.type);
         switch (event.type) {
             case 'payment_intent.succeeded': {
-                function getPlanFeatures(planType: string) {
-                    const plans = {
-                        basic: {
-                            productsLimit: 25,
-                            customDomain: false,
-                            analytics: false,
-                            support: 'basic'
-                        },
-                        premium: {
-                            productsLimit: 50,
-                            customDomain: true,
-                            analytics: true,
-                            support: 'priority'
-                        },
-                        enterprise: {
-                            productsLimit: 9999,
-                            customDomain: true,
-                            analytics: true,
-                            support: '24/7'
-                        }
-                    }
-                    return plans[planType as keyof typeof plans] || plans.basic;
-                }
+
                 const paymentIntent = event.data.object as Stripe.PaymentIntent;
                 const customer_email = paymentIntent.metadata.customer_email;
                 const planType = paymentIntent.metadata.subscriptionType;
                 const planPrices = {
-                    basic: 1999,
-                    premium: 4999,
-                    enterprise: 9999
+                    basic: 19.99,
+                    premium: 49.99,
+                    enterprise: 99.99
                 };
                 const price = planPrices[planType as keyof typeof planPrices] || planPrices.basic;
 
                 const find_subscription = await Subscription.findOne({ customer_email });
 
                 if (find_subscription) {
-                    if (find_subscription.price > price && find_subscription.status == 'active') {
+                    if (parseFloat(find_subscription.price) > price || parseFloat(find_subscription.price) < price && find_subscription.status == 'active') {
                         return NextResponse.json({
                             message: `You cannot do this now because your subscription is on a higher plan. Please wait ${Math.ceil((find_subscription.currentPeriodEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))} dayes`
                         }, { status: 500 });
