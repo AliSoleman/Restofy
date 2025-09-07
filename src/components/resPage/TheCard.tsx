@@ -22,6 +22,7 @@ interface TheCardProps {
   onRemoved?: (name: string) => void;
 }
 
+
 const slugify = (text: string) =>
   text.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
 
@@ -37,6 +38,7 @@ const TheCard: React.FC<TheCardProps> = ({
 }) => {
   const params = useParams();
   const resName = (params?.resName as string) || '';
+
 
   const { data: session, status } = useSession();
   const userEmail =
@@ -113,8 +115,10 @@ const TheCard: React.FC<TheCardProps> = ({
 
   const BannerIcon =
     notice?.type === 'success' ? CheckCircle2 : notice?.type === 'error' ? XCircle : Info;
-
-  return (
+    const newPriceAfterDiscount = items.oldPrice
+    ? Number((items.oldPrice * (1 - (items.discount || 0) / 100)).toFixed(2))
+    : Number(items.price?.toFixed(2));
+    return (
     <div>
       <div className="relative flex flex-col justify-around items-center bg-FlightGray p-5 rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-full h-[458px] overflow-hidden text-center">
         {/* NEW OFFER ribbon */}
@@ -172,9 +176,10 @@ const TheCard: React.FC<TheCardProps> = ({
         {/* Price + meta */}
         <div className="flex justify-between items-center mt-3 w-full">
           <h2 className={`${items.price == null ? 'hidden' : ''} font-semibold text-3xl`}>
-            <span className="text-Forange">{items.price}$</span>
+            <span className="text-Forange">{newPriceAfterDiscount}$</span>
+            
             <span
-              className={`${items.oldPrice == null ? 'hidden' : ''} ml-3 text-FdarkGray line-through`}
+              className={`${items.oldPrice == null || items.oldPrice === newPriceAfterDiscount ? 'hidden' : ''} ml-3 text-FdarkGray line-through`}
             >
               {items.oldPrice}$
             </span>

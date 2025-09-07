@@ -11,6 +11,7 @@ import {
 } from "@/components";
 import Loader from "@/components/general/Loader";
 import FetchStateCard from "@/components/general/FetchStateCard";
+import SplashScreen from "@/components/general/SplashScreen";
 
 type MainInfoResponse = {
   message: string;
@@ -23,6 +24,7 @@ const Home: React.FC = () => {
   const [meals, setMeals] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
+  const [showSplash, setShowSplash] = useState(true);
 
   const fetchMainInfo = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -63,6 +65,10 @@ const Home: React.FC = () => {
 
   return (
     <div className="bg-Fwhite font-robo">
+      {showSplash && (
+        <SplashScreen onComplete={() => setShowSplash(false)} />
+      )}
+      
       <div id="hero">
         <HeroMain />
       </div>

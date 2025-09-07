@@ -48,6 +48,7 @@ const toCard = (s: SnackApiItem): SpecialOffersType => {
     dish: "",
     client: s.numberOfUser != null ? `+${s.numberOfUser}` : "",
     link: s._id,
+    discount: s.discount ?? null,
   };
 };
 

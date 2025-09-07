@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import { FaFacebookF } from "react-icons/fa";
 import { MdOutlineEmail } from "react-icons/md";
 import { FaInstagram } from "react-icons/fa";
@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 import { Pages, PagesRes } from "../../utils/navbar";
 import { usePathname, useRouter } from "next/navigation";
 import { formatSnackName } from "./NavBar";
+import axios from "axios";
 
 const CORE_PATHS = new Set([
   "/",
@@ -37,6 +38,12 @@ const Footer = () => {
   // Pick menu set based on page kind
   const quickLinks = isCorePage ? Pages : PagesRes;
 
+  // Contact form state
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+
   const handleScroll = (id: string, targetBasePath: string) => {
     // full-page routes (no hash sections)
     if (targetBasePath === "/subscriptions" || targetBasePath === "/orders") {
@@ -58,6 +65,48 @@ const Footer = () => {
 
     // different page → push with hash (your Home already reads hash and scrolls)
     router.push(`${targetBasePath}#${id}`);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!email.trim() || !message.trim()) {
+      setSubmitStatus("error");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      setSubmitStatus("idle");
+
+      if (isCorePage) {
+        // For Restofy main site
+        await axios.post("/api/ContactUs/ContactUsRestofy", {
+          email: email.trim(),
+          message: message.trim(),
+        });
+      } else {
+        // For restaurant pages
+        await axios.post("/api/ContactUs/ContactUsRestaurant", {
+          RestaurantName: dynamicName,
+          email: email.trim(),
+          message: message.trim(),
+        });
+        console.log("Message sent to restaurant");
+        console.log("RestaurantName", dynamicName);
+        console.log("email", email.trim());
+        console.log("message", message.trim());
+      }
+
+      setSubmitStatus("success");
+      setEmail("");
+      setMessage("");
+    } catch (error) {
+      console.error("Contact form error:", error);
+      setSubmitStatus("error");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -174,26 +223,48 @@ const Footer = () => {
           <h1 className="my-auto p-3 font-medium text-Fwhite text-2xl transition-colors duration-500 ease-in-out">
             Contact Us
           </h1>
-          <div className="px-[15px]">
+          <form onSubmit={handleSubmit} className="px-[15px]">
             <div>
               <p className="mb-2 font-medium text-Fwhite text-xl transition-colors duration-300 ease-in-out">
                 Email
               </p>
-              <input className="bg-FlightGray p-3 !border-none rounded-md !outline-none w-full" />
+              <input 
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-FlightGray p-3 !border-none rounded-md !outline-none w-full" 
+                required
+              />
             </div>
             <div className="my-4">
               <p className="mb-2 font-medium text-Fwhite text-xl transition-colors duration-300 ease-in-out">
                 Message
               </p>
-              <textarea className="bg-FlightGray p-3 !border-none rounded-md !outline-none w-full h-[78px] resize-none" />
+              <textarea 
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                className="bg-FlightGray p-3 !border-none rounded-md !outline-none w-full h-[78px] resize-none" 
+                required
+              />
             </div>
+            
+            {/* Status Messages */}
+            {submitStatus === "success" && (
+              <p className="mb-2 text-green-400 text-sm">Message sent successfully!</p>
+            )}
+            {submitStatus === "error" && (
+              <p className="mb-2 text-red-400 text-sm">Failed to send message. Please try again.</p>
+            )}
+            
             <Button
+              type="submit"
               variant={"default"}
-              className="bg-Forange hover:bg-FlightGray px-[40px] py-[20px] font-semibold text-white hover:text-Fbrown text-lg transition-colors duration-500 ease-in-out cursor-pointer"
+              disabled={submitting}
+              className="bg-Forange hover:bg-FlightGray px-[40px] py-[20px] font-semibold text-white hover:text-Fbrown text-lg transition-colors duration-500 ease-in-out cursor-pointer disabled:opacity-50"
             >
-              Send
+              {submitting ? "Sending..." : "Send"}
             </Button>
-          </div>
+          </form>
         </div>
 
         {/* Bottom Bar */}

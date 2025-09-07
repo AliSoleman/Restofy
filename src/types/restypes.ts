@@ -16,6 +16,7 @@ export interface MenuItem {
       dish:string|null,
       client:string,
       link:string|null,
+      discount?:number|null,
   }
 
 export interface OrderSnack {
