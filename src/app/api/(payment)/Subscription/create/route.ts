@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
 
         const price = planPrices[planType as keyof typeof planPrices] || planPrices.basic;
         if (subscription) {
-            if (subscription.price > price && subscription.status == 'active') {
+            if (parseFloat(subscription.price) > price || parseFloat(subscription.price)< price && subscription.status == 'active') {
                 return NextResponse.json({
                     message: `You cannot do this now because your subscription is on a higher plan. Please wait ${Math.ceil((subscription.currentPeriodEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))} dayes`
                 }, { status: 500 });
@@ -62,38 +62,6 @@ export async function POST(request: NextRequest) {
             }
         });
         console.log('payment created !')
-        // const subscription = new Subscription({
-        //     customer_email: paymentIntent.metadata.customer_email,
-        //     restaurantId: '',
-        //     planType,
-        //     paymentIntentId: paymentIntent.id,
-        //     status : 'inactive',
-        //     currentPeriodStart: Date.now(),
-        //     currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        //     price,
-        //     currency: 'usd',
-        //     features: getPlanFeatures(planType)
-        // });
-
-        // await subscription.save();
-        // console.log('subscription created');
-
-        // const restaurant = new Restaurant({
-        //     name: RestaurantName,
-        //     email: email,
-        //     user : user._id,
-        //     subscriptionId: subscription.id.toString(),
-        //     isActive: false,
-        //     metadata: {
-        //         customer_email: paymentIntent.metadata.customer_email
-        //     },
-        // });
-
-        // await restaurant.save();
-
-        // console.log('restaurant created !');
-        // subscription.restaurantId = restaurant._id.toString() ;
-        // subscription.save();
 
         return NextResponse.json({
             success: true,
@@ -104,29 +72,6 @@ export async function POST(request: NextRequest) {
             status: 201
         })
 
-        // function getPlanFeatures(planType: string) {
-        //     const plans = {
-        //         basic: {
-        //             productsLimit: 25,
-        //             customDomain: false,
-        //             analytics: false,
-        //             support: 'basic'
-        //         },
-        //         premium: {
-        //             productsLimit: 50,
-        //             customDomain: true,
-        //             analytics: true,
-        //             support: 'priority'
-        //         },
-        //         enterprise: {
-        //             productsLimit: 9999,
-        //             customDomain: true,
-        //             analytics: true,
-        //             support: '24/7'
-        //         }
-        //     }
-        //     return plans[planType as keyof typeof plans] || plans.basic;
-        // }
     } catch (error) {
         console.log("Error in create Subscription", error);
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
