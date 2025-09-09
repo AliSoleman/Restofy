@@ -189,8 +189,8 @@ const Page: React.FC = () => {
         onRetry={() => fetchData()}
       />
 
-      <div className="mx-[10%] mt-[60px] mb-[60px]">
-        <h1 className="flex justify-center font-semibold text-[30px] text-Fbrown">
+      <div className="mx-[10%] max-md:mx-0 mt-[60px] mb-[60px]">
+        <h1 className="flex justify-center font-semibold text-[30px] text-Fbrown max-md:text-xl">
           Similar Food
         </h1>
         <MenuProductDetails

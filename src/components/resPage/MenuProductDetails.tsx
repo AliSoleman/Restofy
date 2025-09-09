@@ -131,7 +131,7 @@ const MenuProductDetails: React.FC<Props> = ({
             <h1 className="mt-6 font-semibold text-Forange text-2xl text-center">
               Similar Food
             </h1>
-            <h2 className="mt-4 mb-8 font-semibold text-Fbrown text-3xl text-center">
+            <h2 className="mt-4 mb-8 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
               Finding items you might like
             </h2>
           </div>

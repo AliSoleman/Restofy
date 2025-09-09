@@ -46,7 +46,6 @@ type ReviewProductProps = {
 /** ---------- Component (no fetching inside) ---------- */
 const ReviewProduct: React.FC<ReviewProductProps> = ({
   items,
-  avatarFallback = malek,
   heading = "Testimonial",
   subheading = "What Are Saying Our Customers",
   loading = false,
@@ -135,7 +134,7 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
             <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
               {heading}
             </h1>
-            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
               {subheading}
             </h2>
           </div>
@@ -155,7 +154,7 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
             <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
               {heading}
             </h1>
-            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
               {subheading}
             </h2>
           </div>
@@ -189,7 +188,7 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
         <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
           {heading}
         </h1>
-        <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+        <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
           {subheading}
         </h2>
       </div>
@@ -197,7 +196,7 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
       {list.length > 0 ? (
         <Carousel
           opts={{ align: "start", loop: true }}
-          className="mx-auto w-[35%]"
+          className="mx-auto w-[35%] max-md:w-[75%]"
         >
           <CarouselContent>
             {list.map((t) => (
@@ -220,7 +219,7 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
         </Carousel>
       ) : (
         // --- EMPTY STATE (polished + CTA) ---
-        <div className="mx-auto w-[35%]">
+        <div className="mx-auto w-[35%] max-md:w-[90%]">
           <div className="bg-orange-50/50 shadow-sm p-8 border border-orange-200/70 rounded-2xl text-center">
             <div className="flex justify-center items-center bg-white shadow mx-auto mb-4 rounded-full w-14 h-14">
               <svg
@@ -261,7 +260,7 @@ const ReviewProduct: React.FC<ReviewProductProps> = ({
 
       {/* Write a Review — visible only when logged in */}
       {isAuthed && status !== "loading" && (
-        <div className="mx-auto mt-7 w-[35%]">
+        <div className="mx-auto mt-7 w-[35%] max-md:w-[90%]">
           <h4 className="mb-2 font-semibold text-gray-800 text-lg">
             Write a Review
           </h4>
