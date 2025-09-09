@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export class Logger {
     static logPaymentEvent(event: string, data: any) {
         const logEntry = {

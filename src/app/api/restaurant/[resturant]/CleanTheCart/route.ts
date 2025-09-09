@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
 import Restaurant from "@/models/Restaurant";

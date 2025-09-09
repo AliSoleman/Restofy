@@ -5,16 +5,16 @@ import React, {
     useEffect,
     useState
   } from 'react'
-  import { EmblaCarouselType } from 'embla-carousel'
-  
   type UseDotButtonType = {
     selectedIndex: number
     scrollSnaps: number[]
+    // eslint-disable-next-line no-unused-vars
     onDotButtonClick: (index: number) => void
   }
   
   export const useDotButton = (
-    emblaApi: EmblaCarouselType | undefined
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    emblaApi: any | undefined
   ): UseDotButtonType => {
     const [selectedIndex, setSelectedIndex] = useState(0)
     const [scrollSnaps, setScrollSnaps] = useState<number[]>([])
@@ -27,11 +27,13 @@ import React, {
       [emblaApi]
     )
   
-    const onInit = useCallback((emblaApi: EmblaCarouselType) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const onInit = useCallback((emblaApi: any) => {
       setScrollSnaps(emblaApi.scrollSnapList())
     }, [])
   
-    const onSelect = useCallback((emblaApi: EmblaCarouselType) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const onSelect = useCallback((emblaApi: any) => {
       setSelectedIndex(emblaApi.selectedScrollSnap())
     }, [])
   

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import React from 'react';
 
 interface BillingToggleProps {
@@ -7,7 +8,7 @@ interface BillingToggleProps {
 
 const BillingToggle: React.FC<BillingToggleProps> = ({ billingPeriod, onToggle }) => {
   return (
-    <div className="flex items-center justify-center mb-12">
+    <div className="flex justify-center items-center mb-12">
       <span className={`mr-3 ${billingPeriod === 'monthly' ? 'text-gray-800 font-semibold' : 'text-gray-500'}`}>
         Monthly
       </span>
@@ -25,7 +26,7 @@ const BillingToggle: React.FC<BillingToggleProps> = ({ billingPeriod, onToggle }
       </button>
       <span className={`ml-3 ${billingPeriod === 'yearly' ? 'text-gray-800 font-semibold' : 'text-gray-500'}`}>
         Yearly
-        <span className="ml-1 text-green-600 font-bold">(-20%)</span>
+        <span className="ml-1 font-bold text-green-600">(-20%)</span>
       </span>
     </div>
   );

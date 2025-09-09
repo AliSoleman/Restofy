@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 "use client";
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -244,7 +245,7 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-gray-800">
+          <DialogTitle className="font-bold text-gray-800 text-2xl">
             Subscribe to {planName}
           </DialogTitle>
           <DialogDescription className="text-gray-600">
@@ -255,12 +256,12 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
         <form onSubmit={handleSubmit} className="space-y-6 mt-4">
           {/* Restaurant Information Section */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+            <h3 className="pb-2 border-b font-semibold text-gray-800 text-lg">
               Restaurant Information
             </h3>
             
             <div className="space-y-2">
-              <Label htmlFor="restaurantName" className="text-sm font-medium text-gray-700">
+              <Label htmlFor="restaurantName" className="font-medium text-gray-700 text-sm">
                 Restaurant Name *
               </Label>
               <Input
@@ -273,12 +274,12 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
                 disabled={isLoading}
               />
               {errors.restaurantName && (
-                <p className="text-sm text-red-600">{errors.restaurantName}</p>
+                <p className="text-red-600 text-sm">{errors.restaurantName}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+              <Label htmlFor="email" className="font-medium text-gray-700 text-sm">
                 Email Address *
               </Label>
               <Input
@@ -291,24 +292,24 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
                 disabled={isLoading}
               />
               {errors.email && (
-                <p className="text-sm text-red-600">{errors.email}</p>
+                <p className="text-red-600 text-sm">{errors.email}</p>
               )}
             </div>
           </div>
 
           {/* Payment Information Section */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+            <h3 className="pb-2 border-b font-semibold text-gray-800 text-lg">
               Payment Information
             </h3>
             
             {/* Card Number */}
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700 flex items-center">
+              <Label className="flex items-center font-medium text-gray-700 text-sm">
                 <FaCreditCard className="mr-2 text-gray-500" />
                 Card Number *
               </Label>
-              <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+              <div className="p-3 border border-gray-300 focus-within:border-orange-500 rounded-md focus-within:ring-1 focus-within:ring-orange-500">
                 <CardNumberElement 
                   options={{
                     style: {
@@ -331,13 +332,13 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
             </div>
 
             {/* Expiry and CVC */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="gap-4 grid grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-gray-700 flex items-center">
+                <Label className="flex items-center font-medium text-gray-700 text-sm">
                   <FaCalendar className="mr-2 text-gray-500" />
                   Expiration Date *
                 </Label>
-                <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+                <div className="p-3 border border-gray-300 focus-within:border-orange-500 rounded-md focus-within:ring-1 focus-within:ring-orange-500">
                   <CardExpiryElement 
                     options={{
                       style: {
@@ -360,11 +361,11 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
               </div>
               
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-gray-700 flex items-center">
+                <Label className="flex items-center font-medium text-gray-700 text-sm">
                   <FaLock className="mr-2 text-gray-500" />
                   Security Code *
                 </Label>
-                <div className="p-3 border border-gray-300 rounded-md focus-within:border-orange-500 focus-within:ring-1 focus-within:ring-orange-500">
+                <div className="p-3 border border-gray-300 focus-within:border-orange-500 rounded-md focus-within:ring-1 focus-within:ring-orange-500">
                   <CardCvcElement 
                     options={{
                       style: {
@@ -389,8 +390,8 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
           </div>
 
           {/* Plan Summary */}
-          <div className="bg-gray-50 p-4 rounded-lg border">
-            <h4 className="font-semibold text-gray-800 mb-2">Order Summary</h4>
+          <div className="bg-gray-50 p-4 border rounded-lg">
+            <h4 className="mb-2 font-semibold text-gray-800">Order Summary</h4>
             <div className="flex justify-between items-center">
               <span className="text-gray-600">Selected Plan:</span>
               <span className="font-semibold text-gray-800">{planName}</span>
@@ -399,7 +400,7 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
               <span className="text-gray-600">Monthly Price:</span>
               <span className="font-bold text-orange-500 text-lg">${planPrice}</span>
             </div>
-            <div className="border-t mt-2 pt-2">
+            <div className="mt-2 pt-2 border-t">
               <div className="flex justify-between items-center">
                 <span className="font-semibold text-gray-800">Total Due Today:</span>
                 <span className="font-bold text-green-600 text-xl">${planPrice}</span>
@@ -409,7 +410,7 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
 
           {/* Error Messages */}
           {paymentMessage && (
-            <div className="p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
+            <div className="bg-red-100 p-3 border border-red-400 rounded-md text-red-700">
               {paymentMessage}
             </div>
           )}
@@ -427,12 +428,12 @@ const SubscriptionDialog: React.FC<SubscriptionDialogProps> = ({
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+              className="flex-1 bg-gradient-to-r from-orange-500 hover:from-orange-600 to-red-500 hover:to-red-600 text-white"
               disabled={isLoading || !stripe}
             >
               {isLoading ? (
-                <div className="flex items-center justify-center">
-                  <FaSpinner className="animate-spin mr-2" />
+                <div className="flex justify-center items-center">
+                  <FaSpinner className="mr-2 animate-spin" />
                   Processing Payment...
                 </div>
               ) : (

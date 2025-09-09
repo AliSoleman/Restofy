@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import React from 'react';
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
@@ -45,8 +46,8 @@ const PricingCard: React.FC<PricingCardProps> = ({
       className={`relative ${popular ? 'scale-105' : ''}`}
     >
       {popular && (
-        <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-          <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-2 rounded-full text-sm font-semibold shadow-lg">
+        <div className="-top-4 left-1/2 z-10 absolute -translate-x-1/2 transform">
+          <div className="bg-gradient-to-r from-orange-500 to-red-500 shadow-lg px-6 py-2 rounded-full font-semibold text-white text-sm">
             Most Popular
           </div>
         </div>
@@ -55,26 +56,26 @@ const PricingCard: React.FC<PricingCardProps> = ({
       <Card className={`h-full p-8 relative overflow-hidden ${popular ? 'ring-2 ring-orange-500 shadow-2xl' : 'shadow-lg'}`}>
         <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${color} opacity-10 rounded-full -mr-16 -mt-16`} />
         
-        <div className="relative z-10">
+        <div className="z-10 relative">
           <div className="flex items-center mb-4">
             <div className={`p-3 rounded-lg bg-gradient-to-r ${color} text-white mr-4`}>
               {icon}
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-gray-800">{name}</h3>
+              <h3 className="font-bold text-gray-800 text-2xl">{name}</h3>
               <p className="text-gray-600">{description}</p>
             </div>
           </div>
 
           <div className="mb-6">
             <div className="flex items-baseline">
-              <span className="text-4xl font-bold text-gray-800">${price}</span>
-              <span className="text-gray-500 ml-1">/{period}</span>
+              <span className="font-bold text-gray-800 text-4xl">${price}</span>
+              <span className="ml-1 text-gray-500">/{period}</span>
             </div>
             {originalPrice && (
               <div className="flex items-center mt-1">
-                <span className="text-gray-400 line-through text-lg">${originalPrice}</span>
-                <span className="ml-2 text-green-600 font-semibold">Save 20%</span>
+                <span className="text-gray-400 text-lg line-through">${originalPrice}</span>
+                <span className="ml-2 font-semibold text-green-600">Save 20%</span>
               </div>
             )}
           </div>
@@ -89,8 +90,8 @@ const PricingCard: React.FC<PricingCardProps> = ({
             }`}
           >
             {isLoading ? (
-              <div className="flex items-center justify-center">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+              <div className="flex justify-center items-center">
+                <div className="mr-2 border-white border-b-2 rounded-full w-5 h-5 animate-spin"></div>
                 Processing...
               </div>
             ) : (
@@ -99,29 +100,29 @@ const PricingCard: React.FC<PricingCardProps> = ({
           </Button>
 
           <div className="space-y-4">
-            <h4 className="font-semibold text-gray-800 flex items-center">
-              <FaCheck className="text-green-500 mr-2" />
+            <h4 className="flex items-center font-semibold text-gray-800">
+              <FaCheck className="mr-2 text-green-500" />
               What is Included:
             </h4>
             <ul className="space-y-2">
               {features.map((feature, idx) => (
                 <li key={idx} className="flex items-center text-gray-600">
-                  <FaCheck className="text-green-500 mr-3 flex-shrink-0" />
+                  <FaCheck className="flex-shrink-0 mr-3 text-green-500" />
                   <span>{feature}</span>
                 </li>
               ))}
             </ul>
 
             {limitations.length > 0 && (
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <h4 className="font-semibold text-gray-600 flex items-center mb-2">
-                  <FaTimes className="text-gray-400 mr-2" />
+              <div className="mt-4 pt-4 border-gray-200 border-t">
+                <h4 className="flex items-center mb-2 font-semibold text-gray-600">
+                  <FaTimes className="mr-2 text-gray-400" />
                   Limitations:
                 </h4>
                 <ul className="space-y-1">
                   {limitations.map((limitation, idx) => (
                     <li key={idx} className="flex items-center text-gray-500 text-sm">
-                      <FaTimes className="text-gray-400 mr-3 flex-shrink-0" />
+                      <FaTimes className="flex-shrink-0 mr-3 text-gray-400" />
                       <span>{limitation}</span>
                     </li>
                   ))}

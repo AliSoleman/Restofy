@@ -11,7 +11,7 @@ import AuthProvider from "@/utils/SessionProvider";
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 
-const children = ({ children }: { children: any }) => {
+const Children = ({ children }: { children: any }) => {
   const searchParams = useSearchParams();
   const error = searchParams.get('error');
 
@@ -39,4 +39,4 @@ const children = ({ children }: { children: any }) => {
   )
 }
 
-export default children
+export default Children

@@ -16,6 +16,7 @@ interface TheCardProps {
   /** Optional: quantity to add (default 1) */
   count?: number;
   /** Called after a successful remove so the parent can refetch/optimistically update */
+  // eslint-disable-next-line no-unused-vars
   onRemoved?: (name: string) => void;
   /** Base path for links (default: "/demo"). Pass null to disable links. */
   hrefBase?: string | null;
@@ -71,7 +72,6 @@ const TheCardDemo: React.FC<TheCardProps> = ({
     (session?.user as { email?: string } | undefined)?.email || '';
 
   const slug = slugify(items.name);
-  const href = hrefBase ? `${hrefBase}/${slug}` : '#';
 
   const [submitting, setSubmitting] = useState(false);
 
