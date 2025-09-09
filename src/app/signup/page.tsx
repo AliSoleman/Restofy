@@ -83,20 +83,20 @@ const Page = () => {
 
 
   return (
-    <div className='relative bg-[url(/resources/loginPic1.webp)] bg-cover bg-center w-screen h-[calc(120vh-70px)] scale-[-1]'>
+    <div className='relative bg-[url(/resources/loginPic1.webp)] max-md:h-[110vh] bg-cover bg-center w-screen h-[calc(120vh-70px)] scale-[-1]'>
       
-      <div className='top-0 left-0 z-[2] absolute bg-[rgba(36,60,54,0.4)] w-screen h-[calc(120vh-70px)]'/>
+      <div className='top-0 left-0 z-[2] absolute bg-[rgba(36,60,54,0.4)] max-md:h-[110vh] w-screen h-[calc(120vh-70px)]'/>
 
-      <div className='top-[60%] left-[5%] z-[3] isolate absolute bg-white/15 backdrop-blur-sm p-8 rounded-xl ring-1 ring-black/5 w-[45%] text-white text-center scale-[-1] translate-x-[-0%] translate-y-[-60%]'>
+      <div className='max-md:top-[83%] max-md:left-[9%] max-md:w-[350px] top-[60%] left-[5%] z-[3] isolate absolute bg-white/15 backdrop-blur-sm p-8 rounded-xl ring-1 ring-black/5 w-[45%] text-white text-center scale-[-1] translate-x-[-0%] translate-y-[-60%]'>
 
-        <h3 className='flex justify-center items-center my-3 ml-0 w-full font-bold text-[40px] cursor-default'>Welcome to <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='mx-2.5 text-Fbrown'> Resto<span className='text-Forange'>fy </span></motion.p> !</h3>
+        <h3 className='max-md:block flex justify-center items-center my-3 ml-0 w-full font-bold text-[40px] cursor-default'>Welcome to <motion.p initial={{scale:0}} whileInView={{scale:1}} transition={{duration:0.5 , type:'spring'}} viewport={{once:true}} className='mx-2.5 text-Fbrown'> Resto<span className='text-Forange'>fy </span></motion.p> !</h3>
         <p className='mb-5 ml-0 w-full font-semibold text-xl cursor-default'> Join us today! Create your account and start managing your restaurant easily.</p>
         
       </div>
 
       <div>
 
-        <div className='top-[60%] right-[15%] z-10 absolute bg-Fwhite shadow-2xl px-5 py-7 rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] overflow-hidden text-center scale-[-1] translate-x-[15%] translate-y-[-60%]'>
+        <div className='max-md:top-[35%] max-md:right-[22%] max-md:w-[350px] top-[60%] right-[15%] z-10 absolute bg-Fwhite shadow-2xl px-5 py-7 rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] overflow-hidden text-center scale-[-1] translate-x-[15%] translate-y-[-60%]'>
                   
           {/* Title */}
           <h1 className="font-semibold text-[27px] text-Forange text-center">Get Started</h1>

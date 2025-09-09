@@ -11,7 +11,7 @@ export default function LoaderGreeting({ restaurantName }: LoaderGreetingProps) 
       <div className="flex items-center space-x-2 sm:space-x-3 animate-float">
         <div className="w-10 h-10 sm:w-12 sm:h-12 bg-Forange rounded-full flex items-center justify-center animate-pulse shadow-lg">
           <span className="text-white font-bold text-lg sm:text-xl">
-            {restaurantName ? restaurantName.charAt(0).toUpperCase() : 'L'}
+            {restaurantName ? restaurantName.charAt(0).toUpperCase() : 'R'}
           </span>
         </div>
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-Fbrown font-robo drop-shadow-sm">

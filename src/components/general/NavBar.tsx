@@ -340,16 +340,7 @@ const NavBar = () => {
                 </>
               )}
 
-              {!isAuthenticated && (
-                <Link href={`/login`} scroll={false} className="block">
-                  <Button
-                    variant={"default"}
-                    className="bg-Forange hover:bg-Fbrown border-2 border-Forange hover:border-Fbrown w-full font-semibold text-white transition-all duration-500 ease-in-out"
-                  >
-                    Login
-                  </Button>
-                </Link>
-              )}
+
             </div>
           </div>
         </div>
