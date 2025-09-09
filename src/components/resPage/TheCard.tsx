@@ -175,7 +175,7 @@ const TheCard: React.FC<TheCardProps> = ({
 
         {/* Price + meta */}
         <div className="flex justify-between items-center mt-3 w-full">
-          <h2 className={` font-semibold text-3xl`}>
+          <h2 className={` ${(newPriceAfterDiscount == 0 || isChefCard ==true) ? 'hidden' : ''} font-semibold text-3xl`}>
             <span className="text-Forange">{newPriceAfterDiscount}$</span>
             
             <span

@@ -223,7 +223,7 @@ const NavBar = () => {
                   <Image
                     src={"/resources/user.png"}
                     alt="Profile"
-                    className="size-[30px] object-center object-cover"
+                    className="size-[30px] max-md:size-[24px] object-center object-cover"
                     width={40}
                     height={40}
                   />
