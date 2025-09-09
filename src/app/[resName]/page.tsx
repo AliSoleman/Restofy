@@ -244,7 +244,7 @@ const Page: React.FC = () => {
         />
       </div>
 
-      <div id="Menu">
+      <div className="max-md:mt-[300px]" id="Menu">
         <SpecialOffer />
       </div>
 

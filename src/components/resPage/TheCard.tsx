@@ -175,11 +175,11 @@ const TheCard: React.FC<TheCardProps> = ({
 
         {/* Price + meta */}
         <div className="flex justify-between items-center mt-3 w-full">
-          <h2 className={`${items.price == null ? 'hidden' : ''} font-semibold text-3xl`}>
+          <h2 className={` font-semibold text-3xl`}>
             <span className="text-Forange">{newPriceAfterDiscount}$</span>
             
             <span
-              className={`${items.oldPrice == null || items.oldPrice === newPriceAfterDiscount ? 'hidden' : ''} ml-3 text-FdarkGray line-through`}
+              className={`${items.oldPrice == null? 'hidden' : ''} ml-3 text-FdarkGray line-through`}
             >
               {items.oldPrice}$
             </span>

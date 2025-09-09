@@ -155,7 +155,7 @@ const TestimonialRes: React.FC = () => {
             <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
               Testimonial
             </h1>
-            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
               What Are Saying Our Customers
             </h2>
           </div>
@@ -175,7 +175,7 @@ const TestimonialRes: React.FC = () => {
             <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
               Testimonial
             </h1>
-            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
               What Are Saying Our Customers
             </h2>
           </div>
@@ -206,7 +206,7 @@ const TestimonialRes: React.FC = () => {
         <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
           Testimonial
         </h1>
-        <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+        <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
           What Are Saying Our Customers
         </h2>
       </div>
@@ -214,7 +214,7 @@ const TestimonialRes: React.FC = () => {
       {items.length > 0 ? (
         <Carousel
           opts={{ align: "start", loop: true }}
-          className="mx-auto w-[35%]"
+          className="mx-auto w-[35%] max-md:w-[75%]"
         >
           <CarouselContent>
             {items.map((t) => (
@@ -232,12 +232,12 @@ const TestimonialRes: React.FC = () => {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="!bg-transparent -ml-5 !border-0 text-Forange text-9xl" />
-          <CarouselNext className="!bg-transparent -mr-5 !border-0 text-Forange text-9xl" />
+          <CarouselPrevious className="!bg-transparent md:-ml-5 !border-0 text-Forange text-9xl" />
+          <CarouselNext className="!bg-transparent md:-mr-5 !border-0 text-Forange text-9xl" />
         </Carousel>
       ) : (
         /* --- EMPTY STATE (orange theme) --- */
-        <div className="mx-auto w-[35%]">
+        <div className="mx-auto w-[35%] max-md:w-[90%]">
           <div className="bg-orange-50/50 shadow-sm p-8 border border-orange-200/70 rounded-2xl text-center">
             <div className="flex justify-center items-center bg-white shadow mx-auto mb-4 rounded-full w-14 h-14">
               <svg
@@ -278,7 +278,7 @@ const TestimonialRes: React.FC = () => {
 
       {/* Write a Review — visible only when logged in */}
       {isAuthed && status !== "loading" && (
-        <div className="mx-auto mt-7 w-[35%]">
+        <div className="mx-auto mt-7 w-[35%] max-md:w-[90%]">
           <h4 className="mb-2 font-semibold text-gray-800 text-lg">
             Write a Review
           </h4>

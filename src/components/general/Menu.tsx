@@ -37,7 +37,7 @@ const Menu: React.FC<MenuProps> = ({ items, selected, onSelect }) => {
 
   return (
     <div>
-      <motion.div className="relative flex justify-around items-center" layout>
+      <motion.div className="relative flex justify-around items-center max-md:overflow-x-scroll" layout>
         {items.map((type, index) => {
           const isActive = activeIndex === index;
           return (
@@ -54,7 +54,7 @@ const Menu: React.FC<MenuProps> = ({ items, selected, onSelect }) => {
                 if (e.key === 'ArrowRight') handlePick(Math.min(index + 1, items.length - 1));
                 if (e.key === 'ArrowLeft') handlePick(Math.max(index - 1, 0));
               }}
-              className="relative px-3 py-2 rounded-full outline-none focus:ring-2 focus:ring-Forange/40 cursor-pointer"
+              className="relative px-3 py-2 rounded-full outline-none focus:ring-2 focus:ring-Forange/40 max-md:min-w-[150px] cursor-pointer"
               aria-pressed={isActive}
             >
               {isActive && (
