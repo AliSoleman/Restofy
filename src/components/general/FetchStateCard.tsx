@@ -79,7 +79,7 @@ export default function FetchStateCard({
   const v = VARIANT[variant];
 
   return (
-    <div className={clsx("mx-auto py-10 w-[60%] max-md:w-[90%]", className)}>
+    <div className={clsx("mx-auto py-10 w-[60%] max-md:w-[95%]", className)}>
       <div className={clsx("shadow-sm p-8 border rounded-2xl text-center", v.border, v.bg)}>
         <div className="flex justify-center items-center bg-white shadow-sm mx-auto mb-4 rounded-full w-16 h-16">
           {v.icon}

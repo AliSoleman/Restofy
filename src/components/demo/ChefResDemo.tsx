@@ -176,7 +176,7 @@ const ChefResDemo: React.FC = () => {
 
   /* ---------- Success ---------- */
   return (
-    <div className="mx-[10%]">
+    <div className="mx-[10%] max-md:mx-[12.5%]">
       <div>
         <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
           Chef
@@ -196,8 +196,8 @@ const ChefResDemo: React.FC = () => {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="!bg-transparent -ml-5 !border-0 text-Forange text-9xl" />
-        <CarouselNext className="!bg-transparent -mr-5 !border-0 text-Forange text-9xl" />
+        <CarouselPrevious className="!bg-transparent md:-ml-5 !border-0 text-Forange text-9xl" />
+        <CarouselNext className="!bg-transparent md:-mr-5 !border-0 text-Forange text-9xl" />
       </Carousel>
     </div>
   );
