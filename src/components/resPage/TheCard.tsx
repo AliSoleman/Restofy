@@ -201,7 +201,7 @@ const TheCard: React.FC<TheCardProps> = ({
                 isCartPage ? 'bg-Fbrown hover:bg-Forange' : 'bg-Forange hover:bg-Fbrown'
               } px-[40px] py-[23px] w-1/2 font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer`}
             >
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-2 max-md:text-sm">
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 {isCartPage
                   ? submitting

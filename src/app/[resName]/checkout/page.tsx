@@ -582,7 +582,7 @@ const CheckoutPageContent = () => {
   /* ---------------- Normal render ---------------- */
   return (
     <div className="flex justify-center items-center p-4 min-h-screen">
-      <div className="flex md:flex-row flex-col gap-6 md:pl-[156px] w-full">
+      <div className="flex flex-col-reverse md:flex-row  gap-6 md:pl-[156px] w-full">
         {/* Left: Payment Form */}
         <div className="bg-white shadow-md p-6 rounded-lg w-full md:w-[745px]">
           <h2 className="mb-4 font-semibold text-gray-800 text-2xl">
