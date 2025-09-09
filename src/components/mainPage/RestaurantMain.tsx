@@ -95,7 +95,7 @@ const RestaurantMain: React.FC = () => {
             <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
               Restaurant
             </h1>
-            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
               Our restaurants an unforgettable dining experience
             </h2>
           </div>
@@ -115,7 +115,7 @@ const RestaurantMain: React.FC = () => {
             <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
               Restaurant
             </h1>
-            <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+            <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
               Our restaurants an unforgettable dining experience
             </h2>
           </div>
@@ -155,7 +155,7 @@ const RestaurantMain: React.FC = () => {
         <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
           Restaurant
         </h1>
-        <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+        <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
           Our restaurants an unforgettable dining experience
         </h2>
       </div>
@@ -180,8 +180,8 @@ const RestaurantMain: React.FC = () => {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="!bg-transparent -ml-5 !border-0 text-Forange text-9xl" />
-        <CarouselNext className="!bg-transparent -mr-5 !border-0 text-Forange text-9xl" />
+        <CarouselPrevious className="!bg-transparent md:-ml-5 !border-0 text-Forange text-9xl" />
+        <CarouselNext className="!bg-transparent md:-mr-5 !border-0 text-Forange text-9xl" />
       </Carousel>
 
       {restaurants.length > 3 && (

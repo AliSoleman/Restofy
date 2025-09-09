@@ -81,7 +81,7 @@ const Home: React.FC = () => {
                 <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
                   About
                 </h1>
-                <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+                <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
                   Our story experience and innovation in restaurant management
                 </h2>
               </div>
@@ -97,7 +97,7 @@ const Home: React.FC = () => {
                 <h1 className="mt-14 font-semibold text-Forange text-2xl text-center">
                   About
                 </h1>
-                <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+                <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
                   Our story experience and innovation in restaurant management
                 </h2>
               </div>

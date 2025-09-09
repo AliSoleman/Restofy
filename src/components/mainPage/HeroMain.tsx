@@ -60,7 +60,7 @@ const HeroMain = () => {
                   <div className="top-0 left-0 z-[2] absolute bg-[rgba(10,10,10,.7)] w-screen h-[80vh] md:h-[calc(100vh-70px)]" />
 
                   {/* text + button */}
-                  <div className="top-1/2 left-1/2 z-[3] absolute px-4 md:px-0 text-white text-center -translate-x-1/2 -translate-y-1/2">
+                  <div className="top-1/2 left-1/2 z-[3] absolute px-4 md:px-0 max-md:w-[90vw] text-white text-center -translate-x-1/2 -translate-y-1/2">
                     <h1 className="flex flex-wrap md:flex-nowrap justify-center font-bold text-[28px] md:text-[43px] leading-tight cursor-default">
                       {Pic.mainText}{" "}
                       <motion.p

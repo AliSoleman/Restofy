@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 const FeatureMain = () => {
   return (
     <div>
-      <div className="relative mt-[75px] w-full h-[400px]">
+      <div className="relative mt-[75px] w-full h-[400px] max-md:h-[90vh]">
         <Image
           src={`/resources/Feature1.webp`}
           alt="Hero-Main-Pics"
@@ -23,14 +23,14 @@ const FeatureMain = () => {
             <h1 className="relative mt-14 font-semibold text-Forange text-2xl text-center">
               Feature
             </h1>
-            <h2 className="mt-5 mb-10 font-semibold text-Fwhite text-3xl text-center">
+            <h2 className="mt-5 mb-10 font-semibold text-Fwhite max-md:text-xl text-3xl text-center">
               Our Creative Service
             </h2>
           </div>
 
-          <div className="flex justify-between mx-auto w-[66%]">
+          <div className="flex max-md:flex-col justify-between max-md:gap-y-5 mx-auto w-[66%] max-md:w-[90%]">
             <motion.div
-              className="flex flex-col justify-around items-center bg-FlightGray p-5 border border-Forange rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] h-[168px]"
+              className="flex flex-col justify-around items-center bg-FlightGray p-5 border border-Forange rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] max-md:w-full h-[168px]"
               initial={{ x: "100px", y: "100px", opacity: 0 }}
               whileInView={{ x: "0px", y: "0px", opacity: 1 }}
               viewport={{ once: true }}
@@ -51,7 +51,7 @@ const FeatureMain = () => {
             </motion.div>
 
             <motion.div
-              className="flex flex-col justify-around items-center bg-FlightGray p-5 border border-Forange rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] h-[168px]"
+              className="flex flex-col justify-around items-center bg-FlightGray p-5 border border-Forange rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] max-md:w-full h-[168px]"
               initial={{ x: "100px", y: "100px", opacity: 0 }}
               whileInView={{ x: "0px", y: "0px", opacity: 1 }}
               viewport={{ once: true }}
@@ -71,7 +71,7 @@ const FeatureMain = () => {
             </motion.div>
 
             <motion.div
-              className="flex flex-col justify-around items-center bg-FlightGray p-5 border border-Forange rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] h-[168px]"
+              className="flex flex-col justify-around items-center bg-FlightGray p-5 border border-Forange rounded-tl-[16px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[16px] w-[30%] max-md:w-full h-[168px]"
               initial={{ x: "100px", y: "100px", opacity: 0 }}
               whileInView={{ x: "0px", y: "0px", opacity: 1 }}
               viewport={{ once: true }}

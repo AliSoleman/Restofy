@@ -155,7 +155,7 @@ const NavBar = () => {
                 <span
                   className={`${
                     Page.name === "Home" && "hidden"
-                  } block mx-auto -mt-1.5 w-0 h-0.5 duration-300`}
+                  } block mx-auto -mt-1 w-0 h-[2.5px] duration-300`}
                 />
               </div>
             );

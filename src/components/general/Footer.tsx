@@ -230,7 +230,7 @@ const Footer = () => {
         </div>
 
         {/* Middle: Quick Links */}
-        <div className="flex justify-center mb-8 lg:mb-0 w-full lg:w-[33%]">
+        <div className="flex justify-center max-md:justify-start mb-8 lg:mb-0 w-full lg:w-[33%]">
           <div>
             <h1 className="my-auto p-2 sm:p-3 font-medium text-Fwhite text-xl sm:text-2xl transition-colors duration-500 ease-in-out">
               Quick Links
@@ -266,7 +266,7 @@ const Footer = () => {
         </div>
 
         {/* Right: Contact Form */}
-        <div className="w-full lg:w-[33%]">
+        <div className="max-md:pb-10 w-full lg:w-[33%]">
           <h1 className="my-auto p-2 sm:p-3 font-medium text-Fwhite text-xl sm:text-2xl transition-colors duration-500 ease-in-out">
             Contact Us
           </h1>

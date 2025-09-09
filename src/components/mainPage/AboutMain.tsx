@@ -34,22 +34,22 @@ const AboutMain = ({
           quality={100}
         />
       </div>
-      <div className="mx-auto mt-5 w-[80%]">
+      <div className="mx-auto mt-5 w-[80%] max-md:w-[90%]">
         <h1 className="font-semibold text-Forange text-2xl text-center">
           About
         </h1>
         {name == "Restofy" ? (
-          <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+          <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
             Our story experience and innovation in restaurant management
           </h2>
         ) : (
-          <h2 className="mt-5 mb-10 font-semibold text-Fbrown text-3xl text-center">
+          <h2 className="mt-5 mb-10 font-semibold text-Fbrown max-md:text-xl text-3xl text-center">
             Our story experience and innovation in the food industry{" "}
           </h2>
         )}
 
-        <div className="flex justify-between items-center">
-          <div className="relative w-[45%] h-[calc(330px+288px+55px)]">
+        <div className="flex max-md:flex-col justify-between items-center">
+          <div className="relative w-[45%] max-md:w-full h-[calc(330px+288px+55px)]">
             <motion.div
               className="top-0 left-0 absolute rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] w-[49%] h-[330px] overflow-hidden"
               initial={{ top: "0px", height: "330px" }}
@@ -135,10 +135,10 @@ const AboutMain = ({
               />
             </motion.div>
           </div>
-          <div className="flex flex-col justify-around w-[45%] h-[calc(330px+158px)]">
+          <div className="flex flex-col justify-around max-md:my-5 w-[45%] max-md:w-[90%] h-[calc(330px+158px)]">
             <div className="font-semibold text-FdarkGray text-xl leading-9">
               <h2 className="mb-2">Welcome to {name}!</h2>
-              <p className="w-[85%] leading-10">{description}</p>
+              <p className="w-[85%] max-md:w-full leading-10">{description}</p>
             </div>
             {/* <Button variant={'default'} className='bg-Forange hover:bg-Fbrown -mt-10 px-[40px] py-[23px] w-[35%] font-semibold text-[18.5px] text-white transition-colors duration-500 ease-in-out cursor-pointer'>
                         <Link href={`/about`} scroll={false} >
@@ -146,7 +146,7 @@ const AboutMain = ({
                         </Link>
                   </Button> */}
 
-            <div className="flex justify-between items-center border border-FdarkGray rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] h-[103px]">
+            <div className="flex justify-between items-center border border-FdarkGray rounded-tl-[8px] rounded-tr-[32px] rounded-bl-[32px] rounded-br-[8px] h-[103px] min-h-[100px]">
               <div className="border-Fbrown border-r w-[50%] text-Fbrown text-center">
                 <div className="font-semibold text-[22px]">
                   <RollingCounter targetNumber={customers} />
