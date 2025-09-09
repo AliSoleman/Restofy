@@ -55,7 +55,7 @@ const Footer = () => {
   // Fetch restaurant data for social media links
   useEffect(() => {
     const fetchRestaurantData = async () => {
-      if (!dynamicName || isCorePage) return;
+      if (!dynamicName || isCorePage || dynamicName==="demo") return;
       
       try {
         const response = await axios.get(`/api/restaurant/${encodeURIComponent(dynamicName)}/getRestaurantInfo`);
@@ -144,9 +144,9 @@ const Footer = () => {
 
   return (
     <div>
-      <div className="relative flex flex-col lg:flex-row justify-between bg-[url(/resources/Footer1.webp)] px-4 sm:px-6 lg:px-[10%] pt-8 sm:pt-12 lg:pt-[50px] w-full min-h-[421px] lg:h-[421px] max-lg:pb-4">
+      <div className="relative flex lg:flex-row flex-col justify-between bg-[url(/resources/Footer1.webp)] px-4 sm:px-6 lg:px-[10%] pt-8 sm:pt-12 lg:pt-[50px] max-lg:pb-4 w-full lg:h-[421px] min-h-[421px]">
         {/* Left: Brand + Social */}
-        <div className="w-full lg:w-[33%] mb-8 lg:mb-0">
+        <div className="mb-8 lg:mb-0 w-full lg:w-[33%]">
           {isCorePage ? (
             <Link href={`/`} scroll={false}>
               <h1 className="my-auto p-2 sm:p-3 font-medium text-Forange [&>span]:hover:text-Forange hover:text-Fwhite text-2xl sm:text-3xl transition-colors duration-500 ease-in-out cursor-pointer">
@@ -175,13 +175,13 @@ const Footer = () => {
             help you!
           </p>
 
-          <div className="flex justify-start sm:justify-between items-center px-2 sm:px-3 w-full sm:w-[65%] gap-4 sm:gap-0">
+          <div className="flex justify-start sm:justify-between items-center gap-4 sm:gap-0 px-2 sm:px-3 w-full sm:w-[65%]">
             {restaurantData?.facebook && (
               <a
                 href={restaurantData.facebook.startsWith('http') ? restaurantData.facebook : `https://${restaurantData.facebook}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
+                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] sm:text-[27px] text-lg transition-colors duration-300 ease-in-out"
                 aria-label="Facebook"
               >
                 <span>
@@ -192,7 +192,7 @@ const Footer = () => {
             {restaurantData?.email && (
               <a
                 href={`mailto:${restaurantData.email}`}
-                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
+                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] sm:text-[27px] text-lg transition-colors duration-300 ease-in-out"
                 aria-label="Email"
               >
                 <span>
@@ -205,7 +205,7 @@ const Footer = () => {
                 href={restaurantData.instagram.startsWith('http') ? restaurantData.instagram : `https://${restaurantData.instagram}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] text-lg sm:text-[27px] transition-colors duration-300 ease-in-out"
+                className="flex flex-col justify-center items-center bg-Fwhite hover:bg-Forange rounded-full size-[35px] sm:size-[40px] sm:text-[27px] text-lg transition-colors duration-300 ease-in-out"
                 aria-label="Instagram"
               >
                 <span>
@@ -230,12 +230,12 @@ const Footer = () => {
         </div>
 
         {/* Middle: Quick Links */}
-        <div className="flex justify-center w-full lg:w-[33%] mb-8 lg:mb-0">
+        <div className="flex justify-center mb-8 lg:mb-0 w-full lg:w-[33%]">
           <div>
             <h1 className="my-auto p-2 sm:p-3 font-medium text-Fwhite text-xl sm:text-2xl transition-colors duration-500 ease-in-out">
               Quick Links
             </h1>
-            <div className="flex flex-col justify-around px-3 sm:px-6 h-auto lg:h-[65%] text-Fwhite gap-2 sm:gap-0">
+            <div className="flex flex-col justify-around gap-2 sm:gap-0 px-3 sm:px-6 h-auto lg:h-[65%] text-Fwhite">
               {quickLinks.map((Page, i) => {
                 // base is "/" or restaurant root depending on where we are
                 const targetBase = isCorePage ? Page.path : `/${dynamicName ?? ""}`;
@@ -290,7 +290,7 @@ const Footer = () => {
               <textarea 
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="bg-FlightGray p-2 sm:p-3 !border-none rounded-md !outline-none w-full h-[60px] sm:h-[78px] resize-none text-sm sm:text-base" 
+                className="bg-FlightGray p-2 sm:p-3 !border-none rounded-md !outline-none w-full h-[60px] sm:h-[78px] text-sm sm:text-base resize-none" 
                 required
               />
             </div>
@@ -307,7 +307,7 @@ const Footer = () => {
               type="submit"
               variant={"default"}
               disabled={submitting}
-              className="bg-Forange hover:bg-FlightGray px-6 sm:px-[40px] py-3 sm:py-[20px] font-semibold text-white hover:text-Fbrown text-base sm:text-lg transition-colors duration-500 ease-in-out cursor-pointer disabled:opacity-50 w-full sm:w-auto"
+              className="bg-Forange hover:bg-FlightGray disabled:opacity-50 px-6 sm:px-[40px] py-3 sm:py-[20px] w-full sm:w-auto font-semibold text-white hover:text-Fbrown text-base sm:text-lg transition-colors duration-500 ease-in-out cursor-pointer"
             >
               {submitting ? "Sending..." : "Send"}
             </Button>
@@ -315,8 +315,8 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="bottom-2 sm:bottom-[7.5px] left-[50%] absolute text-white translate-x-[-50%] w-full px-4">
-          <p className="opacity-90 font-light text-sm sm:text-base tracking-wide cursor-default text-center">
+        <div className="bottom-2 sm:bottom-[7.5px] left-[50%] absolute px-4 w-full text-white translate-x-[-50%]">
+          <p className="opacity-90 font-light text-sm sm:text-base text-center tracking-wide cursor-default">
             Copyright © 2025 | Restofy
           </p>
         </div>

@@ -184,7 +184,7 @@ const RestaurantMain: React.FC = () => {
         <CarouselNext className="!bg-transparent -mr-5 !border-0 text-Forange text-9xl" />
       </Carousel>
 
-      {restaurants.length > 2 && (
+      {restaurants.length > 3 && (
         <div className="flex justify-end items-center w-full">
           <Button
             variant="default"
