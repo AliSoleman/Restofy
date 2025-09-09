@@ -1,42 +1,40 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-'use client'
+"use client";
 
-import { Provider } from "react-redux";
-import "./globals.css";
+import { PropsWithChildren, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+
+import { Provider as ReduxProvider } from "react-redux";
 import store from "@/redux/store";
+
 import { QueryClientProvider } from "@tanstack/react-query";
 import queryClient from "@/query/queryClient";
+
 import { Footer, NavBar } from "@/components";
 import AuthProvider from "@/utils/SessionProvider";
-import { useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
 
-const Children = ({ children }: { children: any }) => {
+export default function Children({ children }: PropsWithChildren) {
   const searchParams = useSearchParams();
-  const error = searchParams.get('error');
+  const error = searchParams.get("error");
 
   useEffect(() => {
-    if (error === 'forbidden') {
-      alert('Forbidden - Access Denied');
+    if (error === "forbidden") {
+      alert("Forbidden - Access Denied");
     }
   }, [error]);
+
   return (
     <AuthProvider>
-      <div className='bg-Fwhite font-robo'>
-        <Provider store={store}>
+      <div className="bg-Fwhite font-robo">
+        <ReduxProvider store={store}>
           <QueryClientProvider client={queryClient}>
-            <NavBar/>
-            {/* <AnimatePresence mode="wait"> */}
-              {children}
-            {/* </AnimatePresence> */}
+            <NavBar />
+            {children}
             <div id="contact">
-              <Footer/>
+              <Footer />
             </div>
           </QueryClientProvider>
-        </Provider>
+        </ReduxProvider>
       </div>
     </AuthProvider>
-  )
+  );
 }
-
-export default Children

@@ -7,7 +7,7 @@ import {
   CarouselItem,
 } from "../ui/carousel";
 import Image from "next/image";
-import Autoplay from "embla-carousel-autoplay";
+import Autoplay from "embla-carousel-autoplay"; // ✅ make sure versions match
 import { HeroMainPics } from "../../utils/mainHero";
 import { Button } from "../ui/button";
 import Link from "next/link";
@@ -37,7 +37,7 @@ const HeroMain = () => {
       >
         <Carousel
           className="h-[80vh] md:h-[calc(100vh-70px)]"
-          plugins={[autoplayInstance.current]}
+          plugins={[autoplayInstance.current!]} // ✅ force unwrap
           opts={{
             loop: true,
           }}
