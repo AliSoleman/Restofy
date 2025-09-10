@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 const FeatureMain = () => {
   return (
     <div>
-      <div className="relative mt-[75px] w-full h-[400px] max-md:h-[90vh]">
+      <div className="relative mt-[75px] w-full h-[400px] max-md:h-[110vh]">
         <Image
           src={`/resources/Feature1.webp`}
           alt="Hero-Main-Pics"
