@@ -63,7 +63,7 @@ export async function middleware(request: NextRequest) {
     const resName = decodeURIComponent(pathSegments[0])
 
     try {
-      const verifyResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-ownership`, {
+      const verifyResponse = await fetch(`${process.env.INTERNAL_API_URL || 'http://app:3000'}/api/restaurant/verify-ownership`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -99,7 +99,7 @@ export async function middleware(request: NextRequest) {
   if (pathSegments.length >= 1 && !p.includes(pathname) ) {
     const resName = decodeURIComponent(pathSegments[0])
     try {
-      const availabilityResponse = await fetch(`${request.nextUrl.origin}/api/restaurant/verify-availability`, {
+      const availabilityResponse = await fetch(`${process.env.INTERNAL_API_URL || 'http://app:3000'}/api/restaurant/verify-availability`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -134,3 +134,4 @@ export async function middleware(request: NextRequest) {
 
   return NextResponse.next()
 }
+

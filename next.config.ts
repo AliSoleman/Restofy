@@ -7,9 +7,15 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**", // allow any hostname
+        hostname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
       },
     ],
+    unoptimized: true,
+    domains: ['*'],
   },
   async headers() {
     return [
@@ -30,3 +36,5 @@ const nextConfig = {
 };
 
 module.exports = nextConfig;
+
+
