@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
                 }
 
                 else {
-                    const user = await User.findOne({ email: customer_email });
+                    const user = await User.findOne({ email: customer_email.toLowerCase() });
                     if (!user) {
                         return NextResponse.json(
                             {
@@ -159,7 +159,7 @@ export async function POST(request: NextRequest) {
                         return NextResponse.json({ error: 'Subscription not found' }, { status: 404 });
                     }
 
-                    const x = await User.findOneAndUpdate({ email: customer_email }, { role: "Restaurant" }, { new: true });
+                    const x = await User.findOneAndUpdate({ email: customer_email.toLowerCase() }, { role: "Restaurant" }, { new: true });
                     await x.save();
 
                     // function getPlanFeatures(planType: string) {

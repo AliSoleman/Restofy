@@ -18,8 +18,8 @@ export async function POST(request: NextRequest) {
     // Connect to the database
     await connect();
 
-    // Check if user with the same email already exists
-    const existingUser = await User.findOne({ email });
+    // Check if user with the same email already exists (case-insensitive)
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
       return NextResponse.json(
         { error: "User with this email already exists" },
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     // Create a new user
     const newUser = new User({
       name,
-      email,
+      email: email.toLowerCase(),
       password: hashedPassword,
       role: "User", // Default role
     });

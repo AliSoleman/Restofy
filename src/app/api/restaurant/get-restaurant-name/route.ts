@@ -15,7 +15,7 @@ export const POST = async (request: NextRequest) => {
         { status: 400 }
       );
     }
-    const restaurant = await Restaurant.findOne({email});
+    const restaurant = await Restaurant.findOne({email: email.toLowerCase()});
 
     if (!restaurant) {
       return NextResponse.json(

@@ -11,7 +11,7 @@ export async function PATCH(request: NextRequest) {
             secret: process.env.NEXTAUTH_SECRET,
         });
         const { email, oldPassword, newPassword, newName } = await request.json();
-        const u = await User.findOne({ email });
+        const u = await User.findOne({ email: email.toLowerCase() });
         if (!token?.id) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
@@ -30,7 +30,7 @@ export async function PATCH(request: NextRequest) {
 
         await connect();
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: email.toLowerCase() });
         if (!user) {
             return NextResponse.json(
                 { error: "User not found" },

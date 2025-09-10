@@ -24,7 +24,7 @@ export const DELETE = async (request: NextRequest) => {
             );
         }
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: email.toLowerCase() });
         if (!user) {
             return NextResponse.json(
                 { message: "Invalid email" },

@@ -8,6 +8,7 @@ const userSchema = new Schema(
       type: String,
       unique: true,
       required: true,
+      lowercase: true,
     },
     password: {
       type: String,
