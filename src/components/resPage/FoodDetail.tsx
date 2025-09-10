@@ -92,7 +92,10 @@ const FoodDetail: React.FC<FoodDetailProps> = ({
   const userEmail = (session?.user as { email?: string } | undefined)?.email || "";
 
   const hasDiscount = (discount ?? 0) > 0;
-  const finalPrice = hasDiscount ? Math.max(0, price - discount) : price;
+  // const finalPrice = hasDiscount ? Math.max(0, price - discount) : price;
+  const finalPrice = price
+    ? Number((price * (1 - (discount || 0) / 100)).toFixed(2))
+    : Number(price?.toFixed(2));
   const savingsPct = useMemo(() => {
     if (!hasDiscount || price <= 0) return null;
     return Math.round((discount / price) * 100);
