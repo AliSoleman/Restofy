@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing data" }, { status: 400 });
 
   await connect();
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email: email.toLowerCase() });
 
   if (!user  || user.resetCodeExpires! < new Date()) {
     return NextResponse.json({ error: "Invalid or expired code" }, { status: 400 });

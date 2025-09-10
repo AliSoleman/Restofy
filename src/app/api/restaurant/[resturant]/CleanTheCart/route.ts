@@ -24,7 +24,7 @@ export const DELETE = async (request: NextRequest) => {
             );
         }
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: email.toLowerCase() });
         if (!user) {
             return NextResponse.json(
                 { message: "Invalid email" },
@@ -76,6 +76,7 @@ export const DELETE = async (request: NextRequest) => {
                 snack: snack.name,
                 count,
                 PriceItem: Number(rawPriceItem.toFixed(2)),
+                PriceEach : Number(price.toFixed(2))
             })
         }
         totalPrice = Number(totalPrice.toFixed(2));
@@ -117,7 +118,7 @@ export const DELETE = async (request: NextRequest) => {
                 <ul style="font-size: 16px; color: #2d3748; background: #f7fafc; padding: 10px; border-radius: 8px; list-style: none;">
                     ${test.map(item => `
                     <li style="margin-bottom: 8px;">
-                    <strong>${item.snack}</strong> - ${item.count} x \$${item.PriceItem}
+                    <strong>${item.snack}</strong> - ${item.count} x \$${item.PriceEach}
                 </li>
                 `).join('')}
                 </ul>

@@ -51,8 +51,8 @@ const handler = NextAuth({
           // Connect to the database
           await connect();
 
-          // Find the user with the provided email
-          const user = await User.findOne({ email: credentials.email });
+          // Find the user with the provided email (case-insensitive)
+          const user = await User.findOne({ email: credentials.email.toLowerCase() });
 
           // If user doesn't exist or password doesn't match
           if (!user || !user.password) {
@@ -103,7 +103,7 @@ const handler = NextAuth({
         if (token.role === "Restaurant" && token.email) {
           try {
             await connect();
-            const restaurant = await Restaurant.findOne({ email: token.email });
+            const restaurant = await Restaurant.findOne({ email: token.email?.toLowerCase() });
             if (restaurant) {
               restName = restaurant.name;
             }

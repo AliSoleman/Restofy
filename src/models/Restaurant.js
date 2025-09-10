@@ -41,7 +41,8 @@ const RestaurantSchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      default : ""
+      default: "",
+      lowercase: true,
     },
     title: {
       type: String

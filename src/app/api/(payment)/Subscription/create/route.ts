@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
             console.log("find Subscription !");
         }
 
-        const user = await User.findOne({ email: email });
+        const user = await User.findOne({ email: email.toLowerCase() });
         if (!user) {
             return NextResponse.json(
                 {

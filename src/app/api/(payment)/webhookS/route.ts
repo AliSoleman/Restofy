@@ -50,19 +50,20 @@ export async function POST(request: NextRequest) {
                 const customer_email = paymentIntent.metadata.customer_email;
                 const planType = paymentIntent.metadata.subscriptionType;
                 const planPrices = {
-                    basic: 19.99,
-                    premium: 49.99,
-                    enterprise: 99.99
+                    basic: 1999,
+                    premium: 4999,
+                    enterprise: 9999
                 };
                 const price = planPrices[planType as keyof typeof planPrices] || planPrices.basic;
 
                 const find_subscription = await Subscription.findOne({ customer_email });
 
                 if (find_subscription) {
-                    if (parseFloat(find_subscription.price) > price || parseFloat(find_subscription.price) < price && find_subscription.status == 'active') {
+                    if ((find_subscription.price > price || find_subscription.price < price) && find_subscription.status == 'active') {
+                        console.log('error in create Subscription');
                         return NextResponse.json({
                             message: `You cannot do this now because your subscription is on a higher plan. Please wait ${Math.ceil((find_subscription.currentPeriodEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))} dayes`
-                        }, { status: 500 });
+                        }, { status: 502 });
                     }
                     if (find_subscription.status == 'inactive') {
                         try {
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
                             return NextResponse.json({
                                 error: MessageError
                             }, {
-                                status: 500
+                                status: 501
                             })
                         }
                     }
@@ -89,7 +90,7 @@ export async function POST(request: NextRequest) {
                     }
 
                     await Restaurant.findOneAndUpdate({
-                        customer_email
+                        "metadata.customer_email": customer_email
                     },
                         {
                             isActive: true
@@ -101,7 +102,7 @@ export async function POST(request: NextRequest) {
                 }
 
                 else {
-                    const user = await User.findOne({ email: customer_email });
+                    const user = await User.findOne({ email: customer_email.toLowerCase() });
                     if (!user) {
                         return NextResponse.json(
                             {
@@ -158,32 +159,32 @@ export async function POST(request: NextRequest) {
                         return NextResponse.json({ error: 'Subscription not found' }, { status: 404 });
                     }
 
-                    const x = await User.findOneAndUpdate({ email: customer_email }, { role: "Restaurant" });
+                    const x = await User.findOneAndUpdate({ email: customer_email.toLowerCase() }, { role: "Restaurant" }, { new: true });
                     await x.save();
 
-                    function getPlanFeatures(planType: string) {
-                        const plans = {
-                            basic: {
-                                productsLimit: 25,
-                                customDomain: false,
-                                analytics: false,
-                                support: 'basic'
-                            },
-                            premium: {
-                                productsLimit: 50,
-                                customDomain: true,
-                                analytics: true,
-                                support: 'priority'
-                            },
-                            enterprise: {
-                                productsLimit: 9999,
-                                customDomain: true,
-                                analytics: true,
-                                support: '24/7'
-                            }
-                        }
-                        return plans[planType as keyof typeof plans] || plans.basic;
-                    }
+                    // function getPlanFeatures(planType: string) {
+                    //     const plans = {
+                    //         basic: {
+                    //             productsLimit: 25,
+                    //             customDomain: false,
+                    //             analytics: false,
+                    //             support: 'basic'
+                    //         },
+                    //         premium: {
+                    //             productsLimit: 50,
+                    //             customDomain: true,
+                    //             analytics: true,
+                    //             support: 'priority'
+                    //         },
+                    //         enterprise: {
+                    //             productsLimit: 9999,
+                    //             customDomain: true,
+                    //             analytics: true,
+                    //             support: '24/7'
+                    //         }
+                    //     }
+                    //     return plans[planType as keyof typeof plans] || plans.basic;
+                    // }
                 }
 
                 //for send Email (Payment confirmation) ;
@@ -195,8 +196,9 @@ export async function POST(request: NextRequest) {
                         pass: process.env.EMAIL_PASSWORD
                     }
                 })
-                const subscription = await Subscription.findOne({ customer_email });
-                if (subscription.status == 'active') {
+                const existing_subscription = await Subscription.findOne({ customer_email });
+                // console.log(existing_subscription);
+                if (existing_subscription?.status == 'active') {
                     try {
                         await Transporter.sendMail({
                             from: process.env.EMAIL_SENDER,
