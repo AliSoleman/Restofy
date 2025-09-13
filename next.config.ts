@@ -1,12 +1,21 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Required for Docker standalone build
+  output: 'standalone',
+  
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**", // allow any hostname
+        hostname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
       },
     ],
+    unoptimized: true,
+    domains: ['*'],
   },
   async headers() {
     return [
@@ -27,3 +36,5 @@ const nextConfig = {
 };
 
 module.exports = nextConfig;
+
+

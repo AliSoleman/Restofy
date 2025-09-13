@@ -1,10 +1,11 @@
 // utils/db.ts
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGO_DB;
+// Support both MONGODB_URI and MONGO_DB for compatibility
+const MONGODB_URI = process.env.MONGODB_URI || process.env.MONGO_DB;
 
 if (!MONGODB_URI) {
-  throw new Error("❌ Please define the MONGO_DB environment variable");
+  throw new Error("❌ Please define the MONGODB_URI or MONGO_DB environment variable");
 }
 
 let cached = global.mongoose;
