@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
 "use client";
 
 import Image, { StaticImageData } from "next/image";
@@ -31,7 +33,7 @@ export type FoodDetailProps = {
   rating?: number;        // e.g. 4.8
   reviewCount?: number;   // e.g. 140
   image: string | StaticImageData;
-  // eslint-disable-next-line no-unused-vars
+   
   onAddToCart?: (args: { foodId?: string; quantity: number }) => Promise<void> | void;
 };
 
@@ -178,9 +180,9 @@ const FoodDetail: React.FC<FoodDetailProps> = ({
                 {hasDiscount && (
                   <div className="flex items-center gap-1 bg-white/95 shadow px-2.5 py-1 rounded-full font-medium text-orange-600 text-xs">
                     <Tag className="w-4 h-4" />
-                    <span>Save ${discount.toFixed(2)}</span>
-                    {typeof savingsPct === "number" && (
-                      <span className="opacity-80 ml-1">({savingsPct}% off)</span>
+                    <span>Save  {(price-finalPrice).toFixed(2)}</span>
+                    {discount && (
+                      <span className="opacity-80 ml-1">({discount}% off)</span>
                     )}
                   </div>
                 )}
